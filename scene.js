@@ -85,7 +85,7 @@ window.makeScene = (root, calm) => {
     drawBits(dt);
   };
 
-  const place = o => { const z = o.bug ? api.zoom.x : 1; o.e.style.transform = `translate3d(${(o.at * PACE * api.u).toFixed(2)}px,${(-o.up * api.u).toFixed(2)}px,0)` + (o.bug ? ` rotate(${o.rot.toFixed(2)}deg) scale(${(z * o.sx).toFixed(4)},${(z * o.sy).toFixed(4)})` : '') };
+  const place = o => { const z = o.bug ? api.zoom.x : 1; o.e.style.transform = `translate3d(${((o.at * PACE + (o.dx || 0)) * api.u).toFixed(2)}px,${(-o.up * api.u).toFixed(2)}px,0)` + (o.bug ? ` rotate(${o.rot.toFixed(2)}deg) scale(${(z * o.sx).toFixed(4)},${(z * o.sy).toFixed(4)})` : '') };
   const api = {
     u: 1, cam: spring(0, 9), focus: spring(.5, 6), lift: spring(0, 9), zoom: spring(1, 6), trail, things: new Set(), hooks: new Set(), PACE, FEET,
     // h is the height left for the trail above the panel. It only changes when the window does

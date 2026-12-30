@@ -88,3 +88,10 @@ glakes|water|Name a country on one of Africa’s Great Lakes|KEN UGA TZA RWA COD
 zambez|water|Name a country on the River Zambezi|ZMB AGO NAM BWA ZWE MOZ
 nigerr|water|Name a country on the River Niger|GIN MLI NER BEN NGA
 plate|water|Name a country in the Paraná and River Plate basin|BRA PRY ARG BOL URY
+pacific|ocean|Name a country with a Pacific Ocean coast|CAN USA MEX GTM SLV HND NIC CRI PAN COL ECU PER CHL RUS JPN KOR PRK CHN TWN PHL VNM IDN MYS BRN SGP KHM THA TLS PNG AUS NZL FJI KIR MHL FSM NRU PLW WSM SLB TON TUV VUT FRA
+atlantic|ocean|Name a country with an Atlantic Ocean coast, counting the Caribbean and North Sea|CAN USA MEX BLZ GTM HND NIC CRI PAN COL VEN GUY SUR BRA URY ARG CHL CUB JAM HTI DOM BHS ATG KNA DMA LCA VCT GRD BRB TTO ISL IRL GBR NOR DNK DEU NLD BEL FRA ESP PRT MAR MRT SEN GMB GNB GIN SLE LBR CIV GHA TGO BEN NGA CMR GNQ GAB COG COD AGO NAM ZAF CPV STP
+indian|ocean|Name a country with an Indian Ocean coast, counting the Red Sea and Persian Gulf|ZAF MOZ TZA KEN SOM MDG COM MUS SYC DJI ERI SDN EGY ISR JOR SAU YEM OMN ARE QAT BHR KWT IRQ IRN PAK IND LKA MDV BGD MMR THA MYS SGP IDN TLS AUS
+exbrit|history|Name a country that was once part of the British Empire|USA CAN AUS NZL IRL IND PAK BGD LKA MMR MYS SGP BRN MDV BHR QAT KWT ARE IRQ JOR ISR PSE CYP MLT EGY SDN SSD GMB GHA KEN LSO MWI MUS NGA SYC SLE ZAF SWZ TZA UGA ZMB ZWE BWA CMR SOM YEM ATG BHS BRB BLZ DMA GRD GUY JAM KNA LCA VCT TTO FJI KIR NRU PNG SLB TON TUV VUT WSM
+exfran|history|Name a country that was once ruled by France, anywhere in the world|DZA BEN BFA CMR CAF TCD COM COG CIV DJI GAB GIN MDG MLI MRT MAR NER SEN TGO TUN MUS SYC VNM LAO KHM LBN SYR HTI CAN USA VUT DMA GRD LCA VCT KNA
+exiber|history|Name a country that was once ruled by Spain or Portugal|MEX GTM HND SLV NIC CRI PAN COL VEN ECU PER BOL CHL ARG PRY URY CUB DOM TTO JAM PHL GNQ BRA AGO MOZ CPV GNB STP TLS USA BLZ
+tropic|line|Name a country crossed by the equator or one of the tropics|ECU COL BRA STP GAB COG COD UGA KEN SOM MDV IDN KIR ARG AUS BWA CHL MDG MOZ NAM PRY ZAF MEX BHS MRT MLI DZA NER LBY EGY SAU ARE OMN IND BGD MMR CHN TWN

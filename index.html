@@ -165,6 +165,27 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .days button{padding:8px;line-height:1.25;font-size:15px}.days small{display:block;font-size:14px;font-weight:500}
 
+/* parties */
+.choice{grid-template-columns:minmax(0,1fr)}.choice button{color:#fff}.choice .go{color:var(--ink)}
+.field{display:grid;gap:5px;font-weight:600}
+.field input{min-height:50px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:18px;font-weight:500}
+.field .codebox{font:400 27px/1 "Dela Gothic One",Outfit,sans-serif;text-transform:uppercase;letter-spacing:.14em}.codebox::placeholder{font:500 17px Outfit,sans-serif;letter-spacing:0;text-transform:none;color:#5d7468}
+.warn{color:#b3003f;font-weight:500}.warn:empty{display:none}
+.code{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--deep);border-radius:20px;padding:14px 18px}
+#code{font:400 clamp(34px,9vw,50px)/1 "Dela Gothic One",Outfit,sans-serif;color:var(--sun);letter-spacing:.1em;user-select:all}
+#crowd,.board{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+#crowd li{display:flex;gap:11px;align-items:center;background:var(--soft);border-radius:13px;padding:9px 13px;font-weight:600}
+#crowd span{flex:1;overflow:hidden;text-overflow:ellipsis}#crowd small{font-size:14px;font-weight:500}
+#crowd i,.board i{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.gone{opacity:.5}
+.board{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.board li{display:flex;gap:9px;align-items:center;background:var(--soft);border-radius:11px;padding:5px 11px;font-size:16px}
+.board .me{box-shadow:inset 0 0 0 2.5px var(--ink)}.board b{flex:none}.board span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.board em{font-style:normal}.board strong{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.who{position:absolute;left:50%;top:calc(var(--u)*-26);transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:600;line-height:1.2;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.fly .who,body[data-at=end] .who{visibility:hidden}.away{filter:grayscale(1);opacity:.45!important}
+.meter.small{z-index:2}.meter.small b{font-size:30px;-webkit-text-stroke-width:7px}
+#toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:8;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;font-weight:600;padding:10px 18px;border-radius:14px}
+
 @media(max-width:760px){
  #home{align-content:end}
  #home .txt{width:100%;margin:0;padding:0;gap:0;}
@@ -217,7 +238,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
       <button id="daily" class="go" disabled><b>Daily trail</b><span id="dailyNote">Packing the atlas…</span></button>
       <button id="free" disabled><b>Free play</b><span>Pick a topic</span></button>
       <button id="endless" disabled><b>Endless</b><span>Three lives</span></button>
-      <button id="swarm" disabled><b>Swarm</b><span>2 to 6 players</span></button>
+      <button id="swarm" disabled><b>Swarm</b><span>Online with friends</span></button>
       <button id="past" disabled><b>Past trails</b><span>Missed days</span></button>
     </div>
     <div class="row links"><button id="howBtn">How to play</button><button id="statBtn">Your record</button></div>
@@ -241,16 +262,52 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
   <div class="row"><button class="go" value="go">Set off</button><button class="alt" type="button" data-close>Cancel</button></div>
 </form></dialog>
 
-<dialog id="swarmBox"><form id="swarmForm" method="dialog">
-  <h2>Swarm</h2><p>Everyone answers the same prompt in turn on one device and races down the same trail. Once an answer is taken, nobody else can use it that round.</p>
-  <div class="names" id="names"></div>
-  <div class="row"><button class="alt" type="button" id="more">Add a player</button><button class="alt" type="button" id="less">Remove one</button></div>
-  <div class="row"><button class="go" value="go">Release the swarm</button><button class="alt" type="button" data-close>Cancel</button></div>
-</form></dialog>
+<dialog id="swarmBox">
+  <div data-view="menu">
+    <h2>Swarm</h2><p>Play together online, each on your own phone or computer.</p>
+    <div class="modes choice">
+      <button id="goMake" class="go"><b>Create a party</b><span>Get a code to share with your friends</span></button>
+      <button id="goJoin"><b>Join a party</b><span>Type a friend’s code</span></button>
+      <button id="goLocal"><b>One screen</b><span>Take turns on this device</span></button>
+    </div>
+    <button class="alt" type="button" data-close>Close</button>
+  </div>
+  <form data-view="make" id="makeForm" hidden autocomplete="off">
+    <h2>Create a party</h2>
+    <label class="field">Your name<input id="makeName" maxlength="14" autocorrect="off" spellcheck="false"></label>
+    <p class="warn" id="makeSay" role="status"></p>
+    <div class="row"><button class="go" id="makeGo">Create party</button><button class="alt" type="button" data-back>Back</button></div>
+  </form>
+  <form data-view="join" id="joinForm" hidden autocomplete="off">
+    <h2>Join a party</h2>
+    <label class="field">Party code<input id="joinCode" class="codebox" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="5 characters"></label>
+    <label class="field">Your name<input id="joinName" maxlength="14" autocorrect="off" spellcheck="false"></label>
+    <p class="warn" id="joinSay" role="status"></p>
+    <div class="row"><button class="go" id="joinGo">Join party</button><button class="alt" type="button" data-back>Back</button></div>
+  </form>
+  <div data-view="lobby" hidden>
+    <h2>Your party</h2>
+    <div class="code"><span id="code"></span><button class="go" type="button" id="copyCode">Copy invite</button></div>
+    <ul id="crowd"></ul>
+    <p id="lobbySay" role="status"></p>
+    <p>Everyone gets the same six prompts at the same time. The first to lock in an answer keeps it, then all the mantises leap together.</p>
+    <div class="row"><button class="go" type="button" id="partyGo">Start the game</button><button class="alt" type="button" id="leaveParty">Leave</button></div>
+  </div>
+  <form data-view="local" id="swarmForm" hidden>
+    <h2>One screen</h2><p>Take turns on this device. Once an answer is taken, nobody else can use it that round.</p>
+    <div class="names" id="names"></div>
+    <div class="row"><button class="alt" type="button" id="more">Add a player</button><button class="alt" type="button" id="less">Remove one</button></div>
+    <div class="row"><button class="go" value="go">Release the swarm</button><button class="alt" type="button" data-back>Back</button></div>
+  </form>
+</dialog>
+<dialog id="leaveBox"><div><h2>Leave the party?</h2><p>If you made the party, it ends for everyone.</p><div class="row"><button class="go" id="leaveYes">Leave</button><button class="alt" id="leaveNo">Stay</button></div></div></dialog>
+<div id="toast" role="status" hidden></div>
 
-<dialog id="pastBox"><div><h2>Past trails</h2><p>These don’t count towards your streak.</p><div class="days" id="days"></div><button class="alt" data-close>Close</button></div></dialog>
+<dialog id="pastBox"><div><h2>Past trails</h2><p id="pastNote"></p><div class="days" id="days"></div><button class="alt" data-close>Close</button></div></dialog>
 <dialog id="statBox"><div id="stats"></div></dialog>
 
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 <script src="mantis.js"></script>
 <script src="scene.js"></script>
 <script src="atlas.js"></script>

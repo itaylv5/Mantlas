@@ -23,22 +23,25 @@ $('sound').onclick=()=>{loud=!loud;save('sound',loud);soundLabel()};
 /* ---------- choosing prompts ---------- */
 const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
-const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',inside:'Inside one country'};
-// Mostly countries, then the wider world. One country's own cities or states turn up only now and then
+const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces',inside:'Inside one country'};
+// Countries lead, the wider world follows. Most prompts are wide, with dozens or hundreds of answers.
+// Two in six are narrow, such as one region or one river basin
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
- const extra=()=>{const x=r();return x<.45?'city':x<.88?'wild':'inside'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country','country',extra(),extra()]:Array.from({length:n},()=>r()<.68?'country':extra()),out=[];
+ const extra=()=>{const x=r();return x<.42?'city':x<.78?'wild':x<.92?'region':'inside'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
+ const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.75?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
  // About every other trail holds one challenging prompt
- const tough=n===1?(r()<.12?0:-1):r()<.5?1+Math.floor(r()*(n-1)):-1;
- plan.forEach((g,i)=>{const of=(h,av)=>M.PROMPTS.filter(p=>p.topic===g&&p.hard===h&&!out.includes(p)&&!av.includes(p.id));let all=of(i===tough,avoid);if(!all.length)all=of(false,avoid);if(!all.length)all=of(false,[]);if(!all.length)all=M.PROMPTS.filter(p=>p.topic===g);
+ const tough=n===1?(r()<.12?0:-1):r()<.5?Math.floor(r()*n):-1;
+ plan.forEach((g,i)=>{const of=(h,w,av)=>M.PROMPTS.filter(p=>p.topic===g&&p.hard===h&&(w===null||p.wide===w)&&!out.includes(p)&&!av.includes(p.id)),w=!thin.has(i);let all=of(i===tough,w,avoid);if(!all.length)all=of(false,w,avoid);if(!all.length)all=of(false,null,avoid);if(!all.length)all=of(false,null,[]);if(!all.length)all=M.PROMPTS.filter(p=>p.topic===g);
   const least=Math.min(...all.map(p=>fam[p.fam]||0)),f=pick([...new Set(all.filter(p=>(fam[p.fam]||0)===least).map(p=>p.fam))],r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;out.push(p)});
  return out};
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const LAUNCH='2026-12-30';
 const niceDay=(k,o={day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',o)};
 
 /* ---------- the trail ---------- */
 const S=makeScene($('stage'),calm);
-const COLOURS=[{m:'#a5dd2f',md:'#5f9e1a',ml:'#dcf784',w:'#ff3f86'},{m:'#ff9ec4',md:'#d85a8c',ml:'#ffdcea',w:'#6b2bd9'},{m:'#ff8a3c',md:'#c4541a',ml:'#ffd0a6',w:'#0b6fd6'},{m:'#58c7f3',md:'#1f86b8',ml:'#c6eeff',w:'#ff3f86'},{m:'#c49bff',md:'#7d4fcb',ml:'#e9dcff',w:'#ff8a3c'},{m:'#f4f1e4',md:'#a9a48c',ml:'#ffffff',w:'#d8203f'}],GOLD={m:'#ffd23f',md:'#d98a12',ml:'#fff3b0',w:'#ff3f86'};
+const COLOURS=[{m:'#a5dd2f',md:'#5f9e1a',ml:'#dcf784',w:'#ff3f86'},{m:'#ff9ec4',md:'#d85a8c',ml:'#ffdcea',w:'#6b2bd9'},{m:'#ff8a3c',md:'#c4541a',ml:'#ffd0a6',w:'#0b6fd6'},{m:'#58c7f3',md:'#1f86b8',ml:'#c6eeff',w:'#ff3f86'},{m:'#c49bff',md:'#7d4fcb',ml:'#e9dcff',w:'#ff8a3c'},{m:'#f4f1e4',md:'#a9a48c',ml:'#ffffff',w:'#d8203f'},{m:'#ff6b5e',md:'#b8332c',ml:'#ffc4bd',w:'#ffc832'},{m:'#4fd6b0',md:'#1c8d72',ml:'#c4f7e8',w:'#7d4fcb'}],GOLD={m:'#ffd23f',md:'#d98a12',ml:'#fff3b0',w:'#ff3f86'};
 const paintBug=(b,c)=>{for(const k in c)b.e.style.setProperty('--'+k,c[k])};
 const newBug=(at,c)=>{const b=S.put('bug',at,mantis());paintBug(b,c);return b};
 let run=0;
@@ -74,17 +77,20 @@ const start=(o,resume)=>{
  run++;clearInterval(timer);const to=resume?resume.leaps.reduce((t,l)=>t+l.s,0):0;if(Math.abs(S.cam.x-to)>25)return wipe(()=>begin(o,resume));begin(o,resume)};
 const begin=(o,resume)=>{
  run++;S.clear();
- G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:0,turn:0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
+ G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:o.round>0?o.round:0,turn:o.me||0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
   ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[],signs:[]}))};
  const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.names.length<2?st.best||null:null);
  G.ps.forEach(p=>p.bug=newBug(0,p.c));
+ if(G.mode==='party')G.ps.forEach((p,i)=>{const lane=(i-G.turn+G.ps.length)%G.ps.length;p.bug.dx=-52*lane;p.bug.e.classList.toggle('back',lane>0);const t=document.createElement('span');t.className='who';t.textContent=lane?p.name:'You';p.bug.e.append(t);
+  for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.n&&!lane)placeSign(p,l)}p.bug.move(total(p))});
  if(resume){const p=player();for(const l of resume.leaps){p.leaps.push(l);if(l.n)placeSign(p,l)}G.round=p.leaps.length;p.bug.move(total(p));G.fresh=true}
  S.cam.cut(total(player()));screen('game');head();
- G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
+ if(G.mode==='party'){S.trail.append(player().bug.e);$('readyGo').hidden=true;show('ready');$('readyText').textContent='Get ready, the swarm is off!';return}
+ $('readyGo').hidden=false;G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
 const keep=()=>{if(G.mode!=='daily')return;const p=player();save('trail-'+G.day,{prompts:G.prompts.map(x=>x.id),leaps:p.leaps})};
 const head=()=>{const p=player();
  $('slots').innerHTML=G.mode==='endless'?`<li class="word">${G.lives===1?'Last life':G.lives+' lives'}</li><li class="word">Prompt ${G.round+1}</li>`:G.prompts.map((_,i)=>{const l=p.leaps[i];return`<li class="${l?'t'+tier(l.s):''}${!G.over&&i===p.leaps.length&&i===G.round?' now':''}">${l?l.s:''}</li>`}).join('');
- $('total').textContent=(solo()?'':p.name+' ')+num(total(p))};
+ $('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(total(p))};
 
 // Before the first prompt, and between swarm players, wait for a tap
 const gate=()=>{const p=player();G.ps.forEach(q=>{q.bug.e.classList.toggle('back',q!==p);q.signs.forEach((s,i)=>s.e.classList.toggle('off',q!==p||i<q.signs.length-1))});S.trail.append(p.bug.e);head();
@@ -92,44 +98,45 @@ const gate=()=>{const p=player();G.ps.forEach(q=>{q.bug.e.classList.toggle('back
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
  $('readyGo').focus({preventScroll:true});go(total(p))};
 $('readyGo').onclick=()=>{beep(1,1,.01,'sine',.0011);prompt()};
-const prompt=()=>{const p=player(),q=G.prompts[G.round];show('ask');$('prompt').textContent=q.text;$('answer').value='';$('say').textContent='';$('say').className='';
- p.bug.e.classList.remove('sad');$('answer').focus({preventScroll:true});head();wind();go(total(p));setTimeout(()=>M.scores(q),60)};
+const prompt=left=>{const p=player(),q=G.prompts[G.round];show('ask');$('prompt').textContent=q.text;$('answer').value='';$('say').textContent='';$('say').className='';
+ p.bug.e.classList.remove('sad');$('answer').focus({preventScroll:true});head();wind(left);go(total(p));setTimeout(()=>M.scores(q),60)};
 let bar;
-const wind=()=>{clearInterval(timer);const end=performance.now()+SECONDS*1000;let last=SECONDS;$('ask').classList.remove('hot');$('secs').textContent=SECONDS;if(bar)bar.cancel();
- bar=$('clock').firstElementChild.animate([{transform:'none'},{transform:'scaleX(0)'}],{duration:SECONDS*1000,fill:'forwards'});
+const wind=(T=SECONDS)=>{clearInterval(timer);const end=performance.now()+T*1000;let last=Math.ceil(T);$('ask').classList.remove('hot');$('secs').textContent=last;if(bar)bar.cancel();
+ bar=$('clock').firstElementChild.animate([{transform:`scaleX(${T/SECONDS})`},{transform:'scaleX(0)'}],{duration:T*1000,fill:'forwards'});
  timer=setInterval(()=>{const left=(end-performance.now())/1000,s=Math.ceil(left);if(left<=0)return miss('Time ran out');if(s<last){last=s;$('secs').textContent=s;if(s<=5){$('ask').classList.add('hot');sfx.tick()}}},100)};
 const say=(t,bad)=>{const e=$('say');e.textContent=t;e.className=bad?'bad':'';if(bad){sfx.no();$('form').classList.remove('shake');void $('form').offsetWidth;$('form').classList.add('shake');$('answer').select()}};
 const used=()=>new Set([...G.taken,...player().leaps.filter(l=>l.n).map(l=>l.n)]);
 
 $('form').onsubmit=e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;const text=$('answer').value.trim();if(!text)return;
  const r=M.find(text,G.prompts[G.round],used());
- if(r.hit)return leap(r.hit);
+ if(r.hit)return G.mode==='party'?partyLeap(r.hit):leap(r.hit);
  if(r.taken)return say(`${r.taken.name} is already taken. Try another.`,true);
  if(r.other)return say(`${r.other.name} is real, but it doesn’t fit this prompt.`,true);
  say(`We can’t find “${text}” for this prompt. Check the spelling or try another.`,true)};
 // One leap per answer: crouch, fly, land. Its length is the score, and the nickname climbs on the way
 const PETALS=['#ff5f9b','#ffd23f','#dcf784','#ff9a3c'],DUST=['#e8b77a','#f7dcb0'];
-const fly=(p,from,s,onStep)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(70+s*2,Math.max(55,S.FEET-152*S.zoom.x-(base.w<=760?200:166)/S.u)),D=.5+s*.0195,CROUCH=.2;
- if(calm){b.move(from+s,0);go(from+s);onStep(from+s,0,s);return done(true)}
+const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(70+s*2,Math.max(55,S.FEET-152*S.zoom.x-(base.w<=760?200:166)/S.u)),D=.5+s*.0195,CROUCH=.2;
+ if(calm){b.move(from+s,0);if(lead)go(from+s);onStep(from+s,0,s);return done(true)}
  const sh=S.put('shadow',from);let t=-CROUCH,up=false,down=false;b.e.classList.remove('sad');
  const hook=dt=>{if(me!==run){S.hooks.delete(hook);return done(false)}t+=dt;
   if(t<0){const k=Math.sin(Math.PI/2*(1+t/CROUCH));b.sy=1-.26*k;b.sx=1+.12*k;b.rot=7*k;b.move(from);return}
-  if(!up){up=true;b.e.classList.add('fly');sfx.leap(s);S.burst(from-1,4,10,DUST,{flat:1,v:200,g:40,life:.55,r:8,puff:1,o:.7,wide:60})}
+  if(!up){up=true;b.e.classList.add('fly');if(lead)sfx.leap(s);S.burst(from-1,4,10,DUST,{flat:1,v:200,g:40,life:.55,r:8,puff:1,o:.7,wide:60})}
   const e=Math.min(1,t/D);
-  if(e<1){const x=from+s*e,h=4*H*e*(1-e),k=Math.max(0,1-t*5);b.sy=1+.16*k;b.sx=1-.08*k;b.rot=-19+31*e;b.move(x,h);sh.move(x);go(x);onStep(x,h,Math.round(s*e));if(s*e>=60&&Math.random()<dt*40)S.burst(x-3,h+50,1,s>85?['#fff3b0','#ffd23f']:['#dcf784','#fff6c4'],{v:50,g:90,life:.8,r:5});return}
-  if(!down){down=true;b.e.classList.remove('fly');b.rot=0;go(from+s);sh.drop();S.burst(from+s,4,16,DUST,{flat:1,v:280,g:40,life:.7,r:10,puff:1,o:.75,wide:90});if(s>=85)S.burst(from+s,70,s===100?70:26,PETALS,{v:s===100?460:320,g:460,life:s===100?1.8:1.3,r:9});onStep(from+s,0,s);done(true)}
+  if(e<1){const x=from+s*e,h=4*H*e*(1-e),k=Math.max(0,1-t*5);b.sy=1+.16*k;b.sx=1-.08*k;b.rot=-19+31*e;b.move(x,h);sh.move(x);if(lead)go(x);onStep(x,h,Math.round(s*e));if(s*e>=60&&Math.random()<dt*40)S.burst(x-3,h+50,1,s>85?['#fff3b0','#ffd23f']:['#dcf784','#fff6c4'],{v:50,g:90,life:.8,r:5});return}
+  if(!down){down=true;b.e.classList.remove('fly');b.rot=0;if(lead)go(from+s);sh.drop();S.burst(from+s,4,16,DUST,{flat:1,v:280,g:40,life:.7,r:10,puff:1,o:.75,wide:90});if(s>=85)S.burst(from+s,70,s===100?70:26,PETALS,{v:s===100?460:320,g:460,life:s===100?1.8:1.3,r:9});onStep(from+s,0,s);done(true)}
   const q=t-D,k=Math.exp(-8*q)*Math.cos(21*q)*.3;b.sy=1-k;b.sx=1+k*.5;if(q>.7){b.sy=b.sx=1;S.hooks.delete(hook)}b.move(from+s)};
  S.hooks.add(hook)});
-const leap=async place=>{const p=player(),q=G.prompts[G.round],from=total(p),s=M.score(q,place);clearInterval(timer);if(bar)bar.pause();G.busy=true;$('answer').blur();
+const soar=async(p,l,lead)=>{const from=total(p),s=l.s,meter=S.put(lead?'meter':'meter small',from,'<b></b><span class="tag"></span>'),n=meter.e.firstChild,t=meter.e.lastChild;t.hidden=true;meter.dx=p.bug.dx||0;let seen=0;
+ const ok=await fly(p,from,s,(x,h,v)=>{meter.move(x,h);if(n.textContent===String(v))return;n.textContent=v;if(lead)$('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(from+v);
+  const k=tier(v);if(k!==seen){seen=k;t.hidden=!k||!lead;t.className='tag t'+k;t.textContent=RANKS[k].n;if(!calm&&lead)t.animate([{transform:'scale(.5)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:260});if(k===5){paintBug(p.bug,GOLD);if(lead)sfx.ultra()}else if(k&&lead)sfx.climb(k)}},lead);if(!ok)return false;
+ p.leaps.push(l);keep();if(lead){placeSign(p,l);if(s<100)sfx.land(tier(s))}
+ setTimeout(()=>{meter.e.classList.add('out');setTimeout(()=>meter.drop(),400);paintBug(p.bug,p.c)},s===100?2600:1500);return true};
+const leap=async place=>{const p=player(),q=G.prompts[G.round],s=M.score(q,place);clearInterval(timer);if(bar)bar.pause();G.busy=true;$('answer').blur();
  const l={q:q.id,n:place.name,w:M.where(place),s};G.taken.add(place.name);
- const meter=S.put('meter',from,'<b></b><span class="tag"></span>'),n=meter.e.firstChild,t=meter.e.lastChild;t.hidden=true;
- $('landed').innerHTML=`<div class="row between"><h2 class="sum">${esc(title(l))}</h2><button class="go" style="visibility:hidden">Next</button></div><p class="row"><span class="tag">In the air…</span></p>`;show('landed');let seen=0;
- const ok=await fly(p,from,s,(x,h,v)=>{meter.move(x,h);if(n.textContent===String(v))return;n.textContent=v;$('total').textContent=(solo()?'':p.name+' ')+num(from+v);
-  const k=tier(v);if(k!==seen){seen=k;t.hidden=!k;t.className='tag t'+k;t.textContent=RANKS[k].n;if(!calm)t.animate([{transform:'scale(.5)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:260});if(k===5){paintBug(p.bug,GOLD);sfx.ultra()}else if(k)sfx.climb(k)}});if(!ok)return;
- p.leaps.push(l);keep();placeSign(p,l);if(s<100)sfx.land(tier(s));G.busy=false;result(l);
- setTimeout(()=>{meter.e.classList.add('out');setTimeout(()=>meter.drop(),400);paintBug(p.bug,p.c)},s===100?2600:1500)};
+ $('landed').innerHTML=`<div class="row between"><h2 class="sum">${esc(title(l))}</h2><button class="go" style="visibility:hidden">Next</button></div><p class="row"><span class="tag">In the air…</span></p>`;show('landed');
+ if(!await soar(p,l,true))return;G.busy=false;result(l)};
 const title=l=>l.n+(l.w&&!l.n.includes(l.w)?', '+l.w:'');
-const miss=why=>{clearInterval(timer);sfx.no();$('answer').blur();player().bug.e.classList.add('sad');player().leaps.push({q:G.prompts[G.round].id,s:0});if(G.mode==='endless')G.lives--;keep();result(null,why)};
+const miss=why=>{if(G.mode==='party')return partyOut();clearInterval(timer);sfx.no();$('answer').blur();player().bug.e.classList.add('sad');player().leaps.push({q:G.prompts[G.round].id,s:0});if(G.mode==='endless')G.lives--;keep();result(null,why)};
 
 const ends=()=>G.mode==='endless'?G.lives<1:G.round===G.prompts.length-1&&G.ps.every(q=>q.leaps.length>G.round);
 const result=(l,why)=>{const p=player(),last=ends(),k=l&&tier(l.s);
@@ -157,7 +164,7 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
   sec.innerHTML=`<h3><span class="tag t${tier(v)}">${v} ${RANKS[tier(v)].n}</span> ${num(a.length)} ${a.length===1?'answer':'answers'}</h3>`;list.className='others';btn.className='alt';let shown=0;
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
   btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}};
-const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));if(!one)G.turn=G.ps.indexOf(rankd[0]);const p=player(),t=total(p),avg=t/p.leaps.length;head();
+const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
  const before=load('stats2',{}),newBest=!again&&one&&t>0&&t>(G.mode==='endless'?before.far||0:before.best||0)&&(before.n||before.runs);
  if(!again){sfx.end();if(one)record(p)}
  G.ps.forEach(q=>{q.bug.e.classList.remove('back');q.signs.forEach(s=>s.e.classList.toggle('off',q!==p))});
@@ -169,11 +176,11 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('Deep mantis</b> mantis','Deep mantis</b>').replace('Ultamantis</b> mantis','Ultamantis</b>').replace('a <b>Locked in','a <b>locked-in').replace('an <b>Egg case</b> mantis','a mantis <b>still in its egg case</b>')+`
   <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
   ${G.count?'<p>A new daily trail starts at midnight.</p>':''}${answers}`
- :`<h2 class="sum">${esc(p.name)} wins the swarm</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
-  <div class="row"><button class="go" id="again">Rematch</button><button class="alt" id="toHome">Title screen</button></div>${answers}`;
+ :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
+  <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
  $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Set(G.ps.map(x=>(x.leaps[d.dataset.i]||{}).n)))}});
- $('toHome').onclick=home;$('again').onclick=()=>!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
+ $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
  if(one)$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};
 };
 
@@ -187,7 +194,7 @@ const swarm=names=>{save('names',names);start({mode:'swarm',prompts:choose(Math.
 let homeBug;
 const home=()=>{const back=()=>{run++;clearInterval(timer);G=null;S.clear();S.cam.cut(0);homeBug=newBug(0,COLOURS[0]);screen('home')};if(document.body.dataset.at==='home'||S.cam.x<25)back();else wipe(back);
  const s=trail(dayKey()),n=s?s.leaps.length:0;$('dailyNote').textContent=!n?'Six prompts, the same for everyone today':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
-$('daily').onclick=()=>daily();$('quit').onclick=home;$('endless').onclick=endless;
+$('daily').onclick=()=>daily();$('quit').onclick=()=>P?$('leaveBox').showModal():home();$('endless').onclick=endless;
 
 /* ---------- sheets ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -200,9 +207,116 @@ let crew=load('names',['Ana','Ben','Chidi']);
 const crewDraw=()=>{$('names').innerHTML=crew.map((n,i)=>`<label><i style="background:${COLOURS[i].m}"></i><input id="crew-${i}" maxlength="14" aria-label="Player ${i+1}" value="${esc(n)}"></label>`).join('');$('more').disabled=crew.length>5;$('less').disabled=crew.length<3};
 $('names').oninput=e=>{crew[+e.target.id.slice(5)]=e.target.value};
 $('more').onclick=()=>{crew.push('Player '+(crew.length+1));crewDraw()};$('less').onclick=()=>{crew.pop();crewDraw()};
-$('swarm').onclick=()=>{crewDraw();$('swarmBox').showModal()};
-$('swarmForm').onsubmit=()=>swarm(crew.map((n,i)=>n.trim()||'Player '+(i+1)));
-$('past').onclick=()=>{$('days').innerHTML=Array.from({length:30},(_,i)=>dayKey(i+1)).map(k=>{const s=trail(k),n=s?s.leaps.length:0;return`<button class="${n>=LEAPS?'':'alt'}" data-day="${k}">${niceDay(k,{day:'numeric',month:'short'})}<small>${n>=LEAPS?s.leaps.reduce((t,l)=>t+l.s,0)+' of 600':n?'Leap '+(n+1):'Not played'}</small></button>`}).join('');$('pastBox').showModal()};
+$('swarmForm').onsubmit=e=>{e.preventDefault();$('swarmBox').close();swarm(crew.map((n,i)=>n.trim()||'Player '+(i+1)))};
+
+/* ---------- online swarm ----------
+   The host decides everything: who is in, which prompts, who got an answer first, and when a round ends.
+   Everyone answers at the same moment on their own device, then every mantis leaps together. */
+const Net=makeNet(),MAX=8,VERSION=M.PROMPTS.length+'.'+M.PLACES.length,SITE='https://itaylv5.github.io/Mantlas/';
+let P=null; // the party I am in: {host,net,code,me,ps:[{name,on}],state:'lobby'|'play'|'end'}
+let H=null; // only on the host: {keys,ids,round,taken,got,live,timer,next}
+const tidy=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,14);
+const myKey=(()=>{let k=null;try{k=sessionStorage.getItem('mantlas-key')}catch{}if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('mantlas-key',k)}catch{}}return k})();
+const WHY={nocode:'No party has that code. Check it with whoever made the party, and make sure it is still open.',offline:'We couldn’t connect. Check your internet, then try again. Some school and work networks block online play.',old:'This browser can’t play online. Try an up-to-date Chrome, Safari, Edge or Firefox.',full:'That party is full. Eight players is the most it can hold.',started:'That party is in the middle of a game. Ask them to let you in when it ends.',version:'You and the host have different versions of Mantlas. Refresh the page on both devices, then try again.'};
+const onSite=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+
+/* the menu */
+const swarmView=v=>{document.querySelectorAll('#swarmBox [data-view]').forEach(e=>e.hidden=e.dataset.view!==v);if(!$('swarmBox').open)$('swarmBox').showModal();$('swarmBox').scrollTop=0};
+const oops=(w,view)=>{swarmView(view);$(view==='join'?'joinSay':'makeSay').textContent=(WHY[w]||WHY.offline)+(onSite?'':' Online parties only work on the Mantlas website: '+SITE)};
+const busyOn=(id,on,text)=>{const b=$(id);b.disabled=on;b.textContent=text};
+const drawLobby=()=>{if(!P)return;$('code').textContent=P.code;$('crowd').innerHTML=P.ps.map((p,i)=>`<li class="${p.on?'':'gone'}"><i style="background:${COLOURS[i].m}"></i><span>${esc(p.name)}</span>${i===0?'<small>Host</small>':i===P.me?'<small>You</small>':p.on?'':'<small>Left</small>'}</li>`).join('');
+ const n=P.ps.filter(p=>p.on).length;$('partyGo').hidden=!P.host;$('partyGo').disabled=n<2;$('lobbySay').textContent=P.host?(n<2?'Share the code. You can start once someone joins.':`${n} players are in. Start when everyone is ready.`):`Waiting for ${P.ps[0].name} to start.`};
+const lobby=()=>{swarmView('lobby');drawLobby()};
+$('swarm').onclick=()=>swarmView('menu');
+$('goMake').onclick=()=>{$('makeName').value=load('me','');$('makeSay').textContent='';swarmView('make');$('makeName').focus()};
+const joinView=code=>{$('joinName').value=load('me','');$('joinCode').value=code||'';$('joinSay').textContent='';swarmView('join');(code?$('joinName'):$('joinCode')).focus()};
+$('goJoin').onclick=()=>joinView('');
+$('goLocal').onclick=()=>{crewDraw();swarmView('local')};
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>swarmView('menu'));
+$('swarmBox').addEventListener('cancel',e=>{if(P&&P.state!=='play'){e.preventDefault();$('leaveBox').showModal()}});
+$('leaveParty').onclick=()=>$('leaveBox').showModal();
+$('leaveNo').onclick=()=>$('leaveBox').close();
+$('leaveYes').onclick=()=>{$('leaveBox').close();quitParty();home()};
+$('copyCode').onclick=async()=>{const t=(onSite?location.origin+location.pathname:SITE)+'#party-'+P.code;try{await navigator.clipboard.writeText(`Join my Mantlas swarm! Code ${P.code}\n${t}`);$('copyCode').textContent='Invite copied'}catch{$('copyCode').textContent='Code: '+P.code}setTimeout(()=>$('copyCode').textContent='Copy invite',2200)};
+const quitParty=()=>{const p=P;P=null;if(H){clearTimeout(H.timer);clearTimeout(H.next);H=null}if(p&&p.net)p.net.close();if($('swarmBox').open)$('swarmBox').close()};
+
+/* making a party */
+$('makeForm').onsubmit=async e=>{e.preventDefault();const name=tidy($('makeName').value);if(!name)return $('makeSay').textContent='Type your name first.';save('me',name);$('makeSay').textContent='';busyOn('makeGo',true,'Making the party…');
+ H={keys:[myKey],ids:[null],round:-1,taken:new Map(),got:[],live:false};
+ try{const net=await Net.host({message:hear,leave:id=>{const i=H?H.ids.indexOf(id):-1;if(i>0)gone(i)}});P={host:true,net,code:net.code,me:0,ps:[{name,on:true}],state:'lobby'};lobby()}catch(w){H=null;oops(w,'make')}
+ busyOn('makeGo',false,'Create party')};
+const cast=m=>{P.net.all(m);take(m)};
+const roll=()=>{H.ids.forEach((id,i)=>id&&P.net.send(id,{t:'lobby',code:P.code,you:i,ps:P.ps}));drawLobby()};
+const gone=i=>{if(!P||!P.ps[i])return;H.ids[i]=null;if(P.state==='lobby'){P.ps.splice(i,1);H.ids.splice(i,1);H.keys.splice(i,1);return roll()}P.ps[i].on=false;cast({t:'who',ps:P.ps});if(H.live)check()};
+// Messages from guests. Nothing in them is trusted: names are trimmed and answers are looked up again here
+const hear=(id,m)=>{if(!P||!H)return;const i=H.ids.indexOf(id);
+ if(m.t==='hello'){if(i>=0)return;const no=w=>{P.net.send(id,{t:'no',why:w});P.net.kick(id)},back=H.keys.indexOf(String(m.key));if(m.v!==VERSION)return no('version');
+  if(back>0&&(!P.ps[back].on||!H.ids[back])){H.ids[back]=id;P.ps[back].on=true;P.net.send(id,{t:'lobby',code:P.code,you:back,ps:P.ps});if(P.state==='play')P.net.send(id,{t:'start',prompts:G.prompts.map(q=>q.id),past:G.ps.map(p=>p.leaps),round:H.round,left:H.live&&!H.got[back]?Math.max(1,(H.until-Date.now())/1000-2):0});return cast({t:'who',ps:P.ps})}
+  if(P.state==='play')return no('started');
+  if(P.state==='end'){for(let k=P.ps.length-1;k>0;k--)if(!P.ps[k].on){P.ps.splice(k,1);H.ids.splice(k,1);H.keys.splice(k,1)}}
+  if(P.ps.length>=MAX)return no('full');let name=tidy(m.name)||'Player';if(P.ps.some(p=>p.name===name))name=name.slice(0,12)+' '+(P.ps.length+1);
+  P.ps.push({name,on:true});H.ids.push(id);H.keys.push(String(m.key).slice(0,60));beep(520,780,.16);return roll()}
+ if(i<1)return;if(m.t==='bye')return gone(i);if(m.t==='answer')judge(i,m);if(m.t==='out')give(i,m.r,null)};
+const tell=(i,m)=>i===0?take(m):H.ids[i]&&P.net.send(H.ids[i],m);
+const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round],place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place)return tell(i,{t:'again',r:m.r});
+ const by=H.taken.get(place.name);if(by!=null)return tell(i,{t:'beaten',r:m.r,n:place.name,by:P.ps[by].name});
+ H.taken.set(place.name,i);tell(i,{t:'locked',r:m.r,n:place.name});give(i,m.r,{q:q.id,n:place.name,w:M.where(place),s:M.score(q,place)})};
+const give=(i,r,l)=>{if(!H.live||r!==H.round||H.got[i])return;H.got[i]={l};cast({t:'count',r,in:P.ps.map((p,k)=>!!H.got[k])});check()};
+const check=()=>{if(H.live&&P.ps.every((p,i)=>!p.on||H.got[i]))close()};
+const close=()=>{if(!H.live)return;H.live=false;clearTimeout(H.timer);const last=H.round>=G.prompts.length-1;cast({t:'reveal',r:H.round,last,res:P.ps.map((p,i)=>H.got[i]&&H.got[i].l||null)});clearTimeout(H.next);H.next=setTimeout(onward,last?16000:13000)};
+const onward=()=>{if(!P||!H||H.live||P.state!=='play')return;clearTimeout(H.next);H.round++;if(H.round>=G.prompts.length)return cast({t:'end'});H.taken.clear();H.got=[];H.live=true;H.until=Date.now()+(SECONDS+2.5)*1000;H.timer=setTimeout(close,(SECONDS+2.5)*1000);cast({t:'round',r:H.round})};
+const release=()=>{for(let k=P.ps.length-1;k>0;k--)if(!P.ps[k].on){P.ps.splice(k,1);H.ids.splice(k,1);H.keys.splice(k,1)}
+ if(P.ps.length<2){P.state='lobby';home();return lobby()}clearTimeout(H.next);H.round=-1;H.live=false;P.state='play';roll();const prompts=choose(Math.random,'all',LEAPS,load('seen',[]));save('seen',load('seen',[]).concat(prompts.map(p=>p.id)).slice(-90));cast({t:'start',prompts:prompts.map(p=>p.id)});H.next=setTimeout(onward,3400)};
+$('partyGo').onclick=release;
+
+/* joining one */
+const connect=async(code,name)=>{const net=await Net.join(code,{message:take,leave:lost});net.send({t:'hello',name,key:myKey,v:VERSION});return net};
+$('joinForm').onsubmit=async e=>{e.preventDefault();const name=tidy($('joinName').value),code=Net.clean($('joinCode').value);$('joinSay').textContent='';
+ if(code.length!==5)return $('joinSay').textContent='A party code has five letters and numbers.';if(!name)return $('joinSay').textContent='Type your name first.';save('me',name);busyOn('joinGo',true,'Joining…');
+ try{P={host:false,net:null,code,name,me:-1,ps:[],state:'lobby'};P.net=await connect(code,name)}catch(w){P=null;oops(w,'join')}busyOn('joinGo',false,'Join party')};
+// The line dropped: try to slip back in before giving up
+const lost=async()=>{if(!P||P.host||P.back)return;const p=P;p.back=true;flash('Connection lost. Reconnecting…');
+ for(let i=0;i<4&&P===p;i++){await new Promise(r=>setTimeout(r,1200+i*1500));if(P!==p)return;try{p.net=await connect(p.code,p.name);p.back=false;flash('');return}catch(w){if(w==='nocode'&&i)break}}
+ if(P!==p)return;ended()};
+// The host has gone for good
+const ended=()=>{const p=P;if(!p)return;const mid=p.state==='play'&&G&&G.ps[0].leaps.length;if(p.net)p.net.close();P=null;if(mid){finish();flash('The host left, so the game ended here.')}else{home();swarmView('join');$('joinSay').textContent='The party closed.'}};
+let hush=0;const flash=t=>{const e=$('toast');e.textContent=t;e.hidden=!t;clearTimeout(hush);if(t&&!/Reconn/.test(t))hush=setTimeout(()=>e.hidden=true,4200)};
+
+/* what every player's screen does with the host's messages */
+const mine=()=>G&&G.mode==='party';
+const board=(res)=>`<ol class="board">${G.ps.map((p,i)=>({p,i})).sort((a,b)=>total(b.p)-total(a.p)).map(({p,i})=>`<li class="${i===P.me?'me':''}${P.ps[i]&&P.ps[i].on?'':' gone'}"><i style="background:${p.c.m}"></i><b>${esc(p.name)}</b><span>${res&&res[i]?esc(res[i].n):res?'No answer':''}</span>${res?`<em class="tag t${tier(res[i]?res[i].s:0)}">${res[i]?res[i].s:0}</em>`:''}<strong>${num(total(p))}</strong></li>`).join('')}</ol>`;
+const waiting=(head,ins)=>{$('landed').innerHTML=`<h2 class="sum">${esc(head)}</h2><p id="waits" class="row"></p>`;show('landed');dots(ins||[])};
+const dots=ins=>{const w=$('waits');if(!w)return;const left=P.ps.filter((p,i)=>p.on&&!ins[i]);w.innerHTML=left.length?'Waiting for '+left.map(p=>`<span class="tag">${esc(p.name)}</span>`).join(''):'Everyone is in!'};
+const take=async m=>{if(!P||!m)return;
+ if(m.t==='closed')return P.host?0:ended();
+ if(m.t==='no'){const w=m.why;quitParty();return oops(w,'join')}
+ if(m.t==='lobby'||m.t==='who'){P.ps=(m.ps||[]).slice(0,MAX).map(p=>({name:tidy(p.name)||'Player',on:!!p.on}));if(m.t==='lobby'){P.me=m.you|0;P.code=Net.clean(m.code);if(P.state==='lobby')lobby()}else if(mine()&&!G.over){G.ps.forEach((p,i)=>p.bug.e.classList.toggle('away',!(P.ps[i]&&P.ps[i].on)));dots(P.ins||[])}if($('swarmBox').open)drawLobby();return}
+ if(m.t==='start'){const prompts=(m.prompts||[]).map(i=>M.byId[i]);if(!prompts.length||prompts.some(q=>!q))return;P.state='play';P.ins=[];if($('swarmBox').open)$('swarmBox').close();sfx.end();
+  start({mode:'party',names:P.ps.map(p=>p.name),prompts,me:P.me,past:m.past,round:m.round});if(m.left)setTimeout(()=>take({t:'round',r:m.round,left:m.left}),900);return}
+ if(!mine())return;
+ if(m.t==='round'){P.ins=[];P.pick=null;G.round=m.r;G.busy=false;G.taken.clear();return prompt(m.left)}
+ if(m.t==='count'){P.ins=m.in||[];return dots(P.ins)}
+ if(m.r!=null&&m.r!==G.round)return;
+ if(m.t==='locked'){clearInterval(timer);if(bar)bar.pause();P.pick=m.n;$('answer').blur();beep(392,588,.18);return waiting('Locked in: '+m.n,P.ins)}
+ if(m.t==='beaten'){G.busy=false;return say(`${m.by} got ${m.n} first. Try another!`,true)}
+ if(m.t==='again'){G.busy=false;return say('The host couldn’t read that one. Try another.',true)}
+ if(m.t==='reveal')return reveal(m);
+ if(m.t==='end'){P.state='end';return finish()}};
+const reveal=async m=>{const me=run,r=G.round,ps=G.ps,res=ps.map((_,i)=>{const l=m.res&&m.res[i];return l&&RANKS.some(x=>x.at===l.s)?{q:G.prompts[r].id,n:String(l.n).slice(0,80),w:String(l.w||'').slice(0,80),s:l.s}:null});
+ clearInterval(timer);if(bar)bar.pause();$('answer').blur();G.busy=true;const own=res[P.me];$('landed').innerHTML=`<h2 class="sum">${own?esc(title(own)):'No answer this time'}</h2><p class="row"><span class="tag">In the air…</span></p>`;show('landed');
+ await Promise.all(ps.map(async(p,i)=>{const l=res[i],lead=i===P.me;if(p.leaps.length>r)return;if(!l){p.bug.e.classList.add('sad');p.leaps.push({q:G.prompts[r].id,s:0});if(lead)sfx.no();return}if(!lead&&!calm)await new Promise(f=>setTimeout(f,90*i));if(me===run)await soar(p,l,lead)}));
+ if(me!==run||!P)return;G.busy=false;head();
+ $('landed').innerHTML=`<div class="row between"><h2 class="sum">${own?esc(title(own)):'No answer'}</h2>${P.host?`<button class="go" id="next">${m.last?'Final results':'Next prompt'}</button>`:`<span class="tag">${m.last?'Results coming up':'Next one soon'}</span>`}</div>${board(res)}`;
+ show('landed');if(P.host){$('next').onclick=onward;$('next').focus({preventScroll:true})}};
+const partyLeap=place=>{G.busy=true;const m={t:'answer',r:G.round,n:place.name};P.host?judge(0,m):P.net.send(m)};
+const partyOut=()=>{clearInterval(timer);if(G.busy||P.pick)return;G.busy=true;$('answer').blur();sfx.no();waiting('Time ran out',P.ins);P.host?give(0,G.round,null):P.net.send({t:'out',r:G.round})};
+// A link such as #party-ABCDE opens the join screen with the code filled in
+const invited=()=>{const h=/^#party-([A-Za-z0-9]{5})$/.exec(location.hash);if(!h||P)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}joinView(h[1].toUpperCase())};
+addEventListener('hashchange',invited);addEventListener('pagehide',()=>{if(P&&P.net)P.net.close()});
+
+$('past').onclick=()=>{const list=[];for(let i=1;i<400;i++){const k=dayKey(i);if(k<LAUNCH)break;list.push(k)}
+ $('days').innerHTML=list.map(k=>{const s=trail(k),n=s?s.leaps.length:0;return`<button class="${n>=LEAPS?'':'alt'}" data-day="${k}">${niceDay(k,{day:'numeric',month:'short'})}<small>${n>=LEAPS?s.leaps.reduce((t,l)=>t+l.s,0)+' of 600':n?'Leap '+(n+1):'Not played'}</small></button>`}).join('');
+ $('pastNote').textContent=list.length?'Every trail since launch day, 30 December. These don’t count towards your streak.':'Mantlas launched on 30 December, so today’s trail is the very first. Finished days will collect here.';$('pastBox').showModal()};
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){$('pastBox').close();daily(b.dataset.day,false)}};
 $('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers);
  $('stats').innerHTML='<h2>Your record</h2>'+(s?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${s.n?Math.round(s.sum/s.n):0}</b>average trail</div><div><b class="big">${s.streak||0}</b>day streak, best ${s.top||0}</div><div><b class="big">${num(s.far||0)}</b>furthest endless run</div></div>
@@ -210,7 +324,7 @@ $('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers
  $('stats').querySelector('button').onclick=()=>$('statBox').close();$('statBox').showModal()};
 
 $('count').textContent=`${num(M.PROMPTS.length)} prompts, ${num(Math.floor(M.PLACES.length/1000)*1000)}+ places. `;
-document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
+document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);measure();home();invited();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(f,30));let warm=0;const heat=()=>{for(let i=0;i<900&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose}warm<M.PLACES.length?idle(heat):idle(()=>M.index())};idle(heat);
 Object.assign(M,{state:()=>G,choose,rng,tier,S});
