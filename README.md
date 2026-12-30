@@ -1,5 +1,7 @@
 # Mantlas
 
+**Play it: https://itaylv5.github.io/Mantlas/**
+
 A geography game. Read the prompt, name a real place that fits, and a praying mantis leaps down a jungle trail. The rarer your answer, the further it goes.
 
 - Every answer scores 10, 30, 60, 85 or 100 points.
@@ -9,6 +11,8 @@ A geography game. Read the prompt, name a real place that fits, and a praying ma
 ## Run it
 
 It is a plain web page with no build step and no server code. Open `index.html` in a browser.
+
+Every push to `main` is checked and published to GitHub Pages by `.github/workflows/pages.yml`.
 
 ## Files
 

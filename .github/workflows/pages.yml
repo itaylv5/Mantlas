@@ -1,0 +1,31 @@
+# Checks Mantlas and publishes it to GitHub Pages on every push to main.
+# One-time setup: repository Settings > Pages > Source: GitHub Actions.
+name: Publish site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in atlas prompts scene mantis game; do node --check $f.js; done
+      - run: mkdir _site && cp index.html icon.svg *.js _site/
+      - uses: actions/upload-pages-artifact@v3
+  publish: # separate, so retrying it doesn't upload the site twice
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
