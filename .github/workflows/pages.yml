@@ -13,19 +13,16 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  publish: # one job, so it only waits for one machine
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - run: for f in atlas prompts scene mantis game; do node --check $f.js; done
       - run: mkdir _site && cp index.html icon.svg *.js _site/
       - uses: actions/upload-pages-artifact@v3
-  publish: # separate, so retrying it doesn't upload the site twice
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
