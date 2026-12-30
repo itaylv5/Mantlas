@@ -1,0 +1,30 @@
+Mexico|1
+Bengal|1
+Hudson Bay|1
+San Francisco Bay|1
+Persian Gulf|1
+Biscay|2
+Aden|3
+Oman|3
+Botany Bay|2
+Chesapeake Bay|2
+Guantanamo Bay|2
+Ha Long Bay|2
+Gulf of California|2
+Gulf of Alaska|3
+Gulf of Thailand|3
+Gulf of Tonkin|3
+Gulf of Guinea|3
+Gulf of Suez|3
+Gulf of Aqaba|3
+Gulf of Carpentaria|3
+Great Australian Bight|3
+Bay of Fundy|3
+Tokyo Bay|3
+Galway Bay|3
+Baffin Bay|3
+Cardigan Bay|3
+Gulf of Corinth|4
+Gulf of Bothnia|4
+Gulf of Finland|4
+Table Bay|4

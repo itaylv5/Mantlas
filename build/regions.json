@@ -1,0 +1,113 @@
+[
+{
+"iso": "CAN",
+"text": "Name a Canadian province or territory",
+"base": 14
+},
+{
+"iso": "AUS",
+"text": "Name an Australian state or territory",
+"not": "jervis|macquarie|lord howe|ashmore|coral",
+"base": 11
+},
+{
+"iso": "IND",
+"text": "Name an Indian state or union territory",
+"base": 30
+},
+{
+"iso": "DEU",
+"text": "Name a German state",
+"base": 30,
+"rename": {
+"Free Hanseatic Bremen": "Bremen"
+}
+},
+{
+"iso": "MEX",
+"text": "Name a Mexican state",
+"base": 30,
+"add": [
+[
+"Mexico City/Ciudad de Mexico/CDMX",
+16
+]
+],
+"rename": {
+"Mexico": "State of Mexico/Mexico State/Edomex"
+}
+},
+{
+"iso": "BRA",
+"text": "Name a Brazilian state",
+"base": 28,
+"rename": {
+"Federal": "Federal District/Distrito Federal/Brasilia"
+}
+},
+{
+"iso": "JPN",
+"text": "Name a Japanese prefecture",
+"base": 20
+},
+{
+"iso": "CHN",
+"text": "Name a Chinese province or region",
+"not": "paracel|spratly",
+"base": 22
+},
+{
+"iso": "ITA",
+"by": "region",
+"text": "Name one of Italy’s 20 regions",
+"base": 28,
+"rename": {
+"Piemonte": "Piedmont",
+"Lombardia": "Lombardy",
+"Toscana": "Tuscany",
+"Sardegna": "Sardinia",
+"Valle d'Aosta": "Aosta Valley",
+"Trentino-Alto Adige": "Trentino-South Tyrol/Trentino/South Tyrol",
+"Friuli-Venezia Giulia": "Friuli Venezia Giulia/Friuli",
+"Apulia": "Puglia",
+"Marche": "Marche/Le Marche",
+"Sicily": "Sicily/Sicilia"
+}
+},
+{
+"iso": "ESP",
+"by": "region",
+"text": "Name an autonomous community or city of Spain",
+"base": 28,
+"rename": {
+"Foral de Navarra": "Navarre/Navarra",
+"País Vasco": "Basque Country/Euskadi",
+"Aragón": "Aragon",
+"Cataluña": "Catalonia/Catalunya",
+"Andalucía": "Andalusia",
+"Castilla y León": "Castile and León/Castile and Leon",
+"Valenciana": "Valencian Community/Valencia",
+"Canary Is.": "Canary Islands/Canaries",
+"Islas Baleares": "Balearic Islands/Balearics",
+"Castilla-La Mancha": "Castile-La Mancha/Castilla La Mancha"
+}
+},
+{
+"iso": "FRA",
+"by": "region",
+"text": "Name a region of France",
+"base": 26,
+"rename": {
+"Guyane française": "French Guiana/Guyane",
+"Provence-Alpes-Côte-d'Azur": "Provence-Alpes-Côte d'Azur/Provence/Cote d'Azur/PACA",
+"Auvergne-Rhône-Alpes": "Auvergne-Rhône-Alpes/Auvergne/Rhone-Alpes",
+"Nouvelle-Aquitaine": "Nouvelle-Aquitaine/Aquitaine",
+"Bourgogne-Franche-Comté": "Bourgogne-Franche-Comté/Burgundy/Bourgogne",
+"Bretagne": "Brittany",
+"Normandie": "Normandy",
+"Corse": "Corsica",
+"Île-de-France": "Île-de-France/Paris Region",
+"Centre-Val de Loire": "Centre-Val de Loire/Centre/Loire Valley"
+}
+}
+]

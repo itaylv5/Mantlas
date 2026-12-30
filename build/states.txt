@@ -1,0 +1,5 @@
+1 California|Texas|Florida|New York|Hawaii|Alaska|Washington|Arizona|Nevada
+2 Colorado|Georgia|Illinois|Massachusetts|Michigan|New Jersey|Ohio|Oregon|Pennsylvania|Louisiana|Utah|Tennessee|Virginia|North Carolina
+3 Alabama|Mississippi|Minnesota|Missouri|Montana|New Mexico|South Carolina|Kentucky|Kansas|Oklahoma|Maine|Maryland|Wisconsin|Indiana|Iowa
+4 Arkansas|Idaho|Nebraska|North Dakota|South Dakota|Wyoming|Connecticut|New Hampshire|Vermont|West Virginia
+5 Delaware|Rhode Island

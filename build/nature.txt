@@ -1,0 +1,704 @@
+# river
+Nile|30.1|31.2|1
+Amazon|-2.4|-54.7|1
+Mississippi|32.3|-90.9|1
+Thames|51.5|-0.1|1
+Danube|44.8|20.5|1
+Rhine|50.9|7.0|2
+Seine|48.9|2.3|1
+Ganges/Ganga|25.3|83.0|1
+Yangtze/Chang Jiang|30.6|114.3|1
+Yellow/Huang He|37.8|117.0|2
+Congo/Zaire|-4.3|15.3|1
+Volga|48.7|44.5|2
+Rio Grande/Rio Bravo|27.5|-99.5|2
+Colorado|36.1|-112.1|1
+Missouri|41.3|-95.9|2
+Hudson|41.7|-73.9|2
+Columbia|45.7|-121.5|2
+Mekong|15.1|105.8|2
+Tigris|33.3|44.4|2
+Euphrates|35.0|40.4|2
+Indus|27.7|68.8|2
+Niger|13.5|2.1|3
+Zambezi|-17.9|25.9|3
+Jordan|32.3|35.6|3
+Amur/Heilong|50.2|127.5|3
+Lena|66.8|123.4|3
+Ob|61.0|69.0|3
+Yenisei|66.0|87.0|3
+Loire|47.4|0.7|3
+Rhone|44.0|4.8|3
+Elbe|53.5|10.0|3
+Oder/Odra|52.3|14.6|3
+Vistula/Wisla|52.2|21.0|3
+Dnieper/Dnipro|48.5|35.1|3
+Dniester|47.0|29.0|4
+Don|47.2|39.7|3
+Po|45.0|10.5|3
+Tiber|41.9|12.5|2
+Arno|43.8|11.2|3
+Tagus/Tejo/Tajo|39.5|-8.0|4
+Douro/Duero|41.1|-7.8|4
+Ebro|41.6|-0.9|4
+Guadalquivir|37.4|-6.0|4
+Shannon|52.8|-8.5|3
+Severn|51.9|-2.3|3
+Mersey|53.4|-2.9|3
+Irrawaddy/Ayeyarwady|20.5|94.9|3
+Brahmaputra/Yarlung Tsangpo|26.5|92.5|3
+Limpopo|-22.3|31.0|3
+Orange|-28.7|20.0|3
+Orinoco|8.1|-63.5|3
+Parana|-31.0|-60.0|3
+Murray|-34.5|140.5|3
+Darling|-31.5|143.4|4
+Yukon|64.7|-155.5|2
+Mackenzie|65.3|-126.8|3
+Saint Lawrence/St Lawrence|46.8|-71.2|2
+Ohio|38.0|-86.0|2
+Tennessee|35.1|-86.5|3
+Arkansas|35.5|-94.5|3
+Snake|43.5|-116.0|3
+Potomac|38.9|-77.1|2
+Blue Nile|11.8|34.5|3
+White Nile|10.5|32.4|3
+Senegal|16.5|-14.5|4
+Gambia|13.5|-15.0|4
+Volta|6.5|0.1|4
+Okavango|-18.4|22.0|4
+Ural|47.5|51.8|4
+Irtysh|55.0|73.4|4
+Syr Darya|44.8|65.5|5
+Amu Darya|40.5|62.0|5
+Salween/Thanlwin|20.0|98.0|5
+Chao Phraya|14.5|100.4|4
+Magdalena|8.5|-74.0|4
+Madeira|-6.5|-62.5|4
+Rio Negro|-1.0|-62.0|4
+Tocantins|-5.0|-48.5|5
+Neva|59.9|30.4|4
+Moskva|55.7|37.5|4
+Spree|52.5|13.4|4
+Pearl/Zhu Jiang|23.0|113.3|4
+Waikato|-38.0|175.6|4
+Ouse|53.9|-1.1|4
+Tweed|55.6|-2.5|4
+Clyde|55.8|-4.2|3
+Tay|56.5|-3.7|4
+Spey|57.5|-3.3|5
+Vltava/Moldau|50.1|14.4|4
+Drava|46.4|16.5|5
+Sava|45.1|17.5|5
+Main|50.0|9.2|4
+Meuse/Maas|50.6|5.6|4
+Garonne|44.5|0.2|4
+Godavari|17.5|81.0|4
+Krishna|16.4|79.0|4
+Yamuna|27.2|78.0|3
+# peak
+Mount Everest/Sagarmatha/Chomolungma|27.99|86.93|1
+K2|35.88|76.51|1
+Kilimanjaro|-3.07|37.35|1
+Mont Blanc|45.83|6.86|1
+Matterhorn/Cervino|45.98|7.66|1
+Denali/Mount McKinley|63.07|-151.0|1
+Mount Fuji/Fujiyama|35.36|138.73|1
+Aconcagua|-32.65|-70.01|2
+Mount Elbrus|43.35|42.44|2
+Ben Nevis|56.8|-5.0|2
+Snowdon/Yr Wyddfa|53.07|-4.08|2
+Scafell Pike|54.45|-3.21|3
+Vinson Massif/Mount Vinson|-78.53|-85.62|3
+Puncak Jaya/Carstensz Pyramid|-4.08|137.16|4
+Kosciuszko|-36.46|148.26|3
+Aoraki/Mount Cook/Aoraki Mount Cook|-43.6|170.14|3
+Kangchenjunga|27.7|88.15|3
+Lhotse|27.96|86.93|3
+Makalu|27.89|87.09|4
+Cho Oyu|28.09|86.66|4
+Dhaulagiri|28.7|83.49|4
+Manaslu|28.55|84.56|4
+Nanga Parbat|35.24|74.59|3
+Annapurna|28.6|83.82|3
+Gasherbrum|35.72|76.7|4
+Broad Peak|35.81|76.57|5
+Shishapangma|28.35|85.78|5
+Ama Dablam|27.86|86.86|4
+Mount Olympus|40.09|22.36|2
+Mount Ararat|39.7|44.3|2
+Mount Sinai|28.54|33.98|2
+Mount Kenya|-0.15|37.31|3
+Mount Stanley|0.39|29.87|5
+Ras Dashen|13.24|38.37|5
+Toubkal|31.06|-7.92|4
+Table Mountain|-33.96|18.4|2
+Mount Logan|60.57|-140.4|4
+Pico de Orizaba/Citlaltepetl|19.03|-97.27|4
+Mount Whitney|36.58|-118.29|3
+Mount Rainier|46.85|-121.76|2
+Pikes Peak|38.84|-105.04|3
+Mount Washington|44.27|-71.3|3
+Half Dome|37.75|-119.53|3
+Mount Rushmore|43.88|-103.46|2
+Eiger|46.58|8.01|3
+Jungfrau|46.54|7.96|4
+Monte Rosa|45.94|7.87|4
+Grossglockner|47.07|12.69|4
+Zugspitze|47.42|10.99|4
+Triglav|46.38|13.84|4
+Mulhacen|37.05|-3.31|5
+Aneto|42.63|0.66|5
+Musala|42.18|23.59|5
+Gerlach/Gerlachovsky stit|49.16|20.13|5
+Galdhopiggen|61.64|8.31|5
+Kebnekaise|67.9|18.52|5
+Carrauntoohil|52.0|-9.74|4
+Damavand|35.95|52.11|4
+Belukha|49.81|86.59|5
+Khan Tengri|42.21|80.17|5
+Kinabalu|6.08|116.56|4
+Uluru/Ayers Rock|-25.34|131.04|1
+Huascaran|-9.12|-77.6|4
+Chimborazo|-1.47|-78.82|3
+Roraima|5.14|-60.76|4
+Sugarloaf/Pao de Acucar|-22.95|-43.16|2
+Fitz Roy/Cerro Chalten|-49.27|-73.04|4
+Ojos del Salado|-27.11|-68.54|4
+Illimani|-16.65|-67.78|5
+Kailash|31.07|81.31|4
+Helvellyn|54.5|-3.0|3
+Pen y Fan|51.9|-3.4|3
+Skiddaw|54.7|-3.1|4
+Blencathra|54.6|-3.1|4
+Great Gable|54.5|-3.2|4
+Old Man of Coniston|54.4|-3.1|4
+Ingleborough|54.2|-2.4|4
+Pen-y-ghent|54.2|-2.2|4
+Whernside|54.2|-2.4|4
+Kinder Scout|53.4|-1.9|4
+Mam Tor|53.3|-1.8|4
+Cadair Idris/Cader Idris|52.7|-3.9|3
+Tryfan|53.1|-4.0|4
+Ben Macdui|57.1|-3.7|4
+Cairn Gorm|57.1|-3.6|3
+Ben Lomond|56.2|-4.6|3
+Goat Fell|55.6|-5.2|4
+Schiehallion|56.7|-4.1|4
+Buachaille Etive Mor|56.6|-4.9|4
+Suilven|58.1|-5.1|5
+Liathach|57.6|-5.5|5
+Aonach Mor|56.8|-5.0|5
+Ben Lawers|56.5|-4.2|5
+Arthur's Seat|55.9|-3.2|2
+Slieve Donard|54.2|-5.9|4
+Croagh Patrick|53.8|-9.7|3
+Lugnaquilla|53.0|-6.5|5
+El Capitan|37.7|-119.6|2
+Mount Tamalpais|37.9|-122.6|4
+Stone Mountain|33.8|-84.1|3
+Old Rag|38.6|-78.3|5
+Mount Mansfield|44.5|-72.8|4
+Mount Monadnock|42.9|-72.1|4
+Cerro Torre|-49.3|-73.1|4
+Alpamayo|-8.9|-77.7|5
+Corcovado|-22.95|-43.2|2
+Victoria Peak|22.3|114.1|3
+Lion Rock|22.35|114.2|4
+Weisshorn|46.1|7.7|5
+Monch|46.6|8.0|4
+Dom|46.1|7.9|5
+Marmolada|46.4|11.9|4
+Tre Cime di Lavaredo|46.6|12.3|4
+Barre des Ecrins|44.9|6.4|5
+Aiguille du Midi|45.9|6.9|4
+Piz Bernina|46.4|9.9|4
+Mont Ventoux|44.2|5.3|3
+Mount Pilatus/Pilatus|47.0|8.3|4
+Mount Titlis/Titlis|46.8|8.4|4
+Mount Tabor|32.7|35.4|3
+Mount Hermon|33.4|35.9|3
+Mount Zion|31.8|35.2|2
+Mount Carmel|32.7|35.0|3
+Mount Athos|40.2|24.3|3
+Mount Ida|35.2|24.8|4
+Mount Parnassus|38.5|22.6|3
+Mount Meru|-3.2|36.8|4
+Lion's Head|-33.9|18.4|3
+Devils Tower|44.6|-104.7|3
+Mount Isa|-20.7|139.5|5
+Castle Hill|-19.3|146.8|5
+Mount Tai/Taishan|36.3|117.1|3
+Mount Hua/Huashan|34.5|110.1|4
+Mount Emei/Emeishan|29.5|103.3|4
+Adam's Peak/Sri Pada|6.8|80.5|4
+Mount Apo|7.0|125.3|4
+Mount Koya|34.2|135.6|4
+Pico Viejo|28.3|-16.7|5
+# volcano
+Vesuvius|40.82|14.43|1
+Etna|37.75|15.0|1
+Mount Fuji/Fujiyama|35.36|138.73|1
+Krakatoa/Krakatau|-6.1|105.42|1
+Mount St Helens/Mount Saint Helens|46.2|-122.18|1
+Kilauea|19.42|-155.29|2
+Mauna Loa|19.48|-155.6|2
+Mauna Kea|19.82|-155.47|2
+Kilimanjaro|-3.07|37.35|2
+Yellowstone|44.43|-110.67|2
+Popocatepetl|19.02|-98.62|3
+Stromboli|38.79|15.21|3
+Santorini/Thera|36.4|25.4|3
+Eyjafjallajokull|63.63|-19.62|2
+Hekla|63.99|-19.7|4
+Katla|63.63|-19.05|4
+Pinatubo|15.13|120.35|3
+Mayon|13.26|123.69|4
+Taal|14.0|120.99|4
+Tambora|-8.25|118.0|3
+Merapi|-7.54|110.45|4
+Bromo|-7.94|112.95|4
+Agung|-8.34|115.51|4
+Rinjani|-8.41|116.46|5
+Cotopaxi|-0.68|-78.44|3
+Chimborazo|-1.47|-78.82|4
+Villarrica|-39.42|-71.93|5
+Nevado del Ruiz|4.89|-75.32|4
+Pelee|14.81|-61.17|4
+Soufriere Hills|16.72|-62.18|5
+Paricutin|19.49|-102.25|5
+Arenal|10.46|-84.7|4
+Erebus|-77.53|167.15|4
+Nyiragongo|-1.52|29.25|4
+Mount Cameroon|4.2|9.17|5
+Ol Doinyo Lengai|-2.76|35.91|5
+Teide|28.27|-16.64|3
+Piton de la Fournaise|-21.24|55.71|5
+Ruapehu|-39.28|175.57|4
+Tongariro|-39.13|175.64|4
+Taranaki|-39.3|174.06|4
+Aso|32.88|131.1|5
+Sakurajima|31.59|130.66|4
+Mount Rainier|46.85|-121.76|2
+Mount Hood|45.37|-121.7|3
+Mount Shasta|41.41|-122.19|3
+Klyuchevskaya Sopka|56.06|160.64|5
+Mount Elbrus|43.35|42.44|3
+Surtsey|63.3|-20.6|4
+Fuego|14.47|-90.88|4
+Pacaya|14.38|-90.6|5
+Santa Maria|14.76|-91.55|5
+Colima|19.51|-103.62|4
+Masaya|11.98|-86.16|5
+Poas|10.2|-84.23|4
+Irazu|9.98|-83.85|4
+Galeras|1.22|-77.37|5
+Tungurahua|-1.47|-78.44|5
+Sangay|-2.0|-78.34|5
+Llullaillaco|-24.72|-68.54|5
+Ojos del Salado|-27.11|-68.54|4
+Unzen|32.76|130.3|4
+Semeru|-8.11|112.92|4
+Kelud/Kelut|-7.93|112.31|5
+Sinabung|3.17|98.39|5
+Ijen|-8.06|114.24|4
+Kelimutu|-8.77|121.82|5
+Batur|-8.24|115.38|4
+Krafla|65.72|-16.78|4
+Grimsvotn|64.42|-17.33|4
+Askja|65.03|-16.75|5
+Whakaari/White Island|-37.52|177.18|4
+Ngauruhoe|-39.16|175.63|4
+Haleakala|20.71|-156.25|3
+Lassen Peak|40.49|-121.51|3
+Mount Mazama/Crater Lake|42.93|-122.12|4
+Mount Baker|48.78|-121.81|3
+Mount Adams|46.2|-121.49|4
+Novarupta|58.27|-155.16|5
+Redoubt|60.49|-152.74|5
+Vulcano|38.4|14.96|4
+Campi Flegrei/Phlegraean Fields|40.83|14.14|4
+Nisyros|36.59|27.16|5
+La Soufriere|13.33|-61.18|4
+Karisimbi|-1.51|29.45|5
+Erta Ale|13.6|40.67|5
+Damavand|35.95|52.11|4
+Mount Ararat|39.7|44.3|3
+Cumbre Vieja|28.57|-17.84|4
+Hunga Tonga|-20.55|-175.39|4
+Yasur|-19.53|169.45|5
+Mount Kenya|-0.15|37.31|4
+Nyamuragira|-1.41|29.2|5
+# range
+Himalayas|28.5|84.0|1
+Andes|-20.0|-67.5|1
+Alps|46.5|9.0|1
+Rocky Mountains/Rockies|44.0|-110.0|1
+Appalachians/Appalachian Mountains|37.5|-81.0|1
+Pyrenees|42.7|1.0|2
+Urals/Ural Mountains|60.0|59.5|2
+Atlas Mountains/Atlas|32.0|-5.0|2
+Carpathians/Carpathian Mountains|47.0|25.5|2
+Caucasus|42.7|44.0|3
+Sierra Nevada|37.7|-119.3|2
+Cascades/Cascade Range|46.0|-121.5|3
+Apennines|43.0|13.0|3
+Dolomites|46.4|11.8|3
+Balkans/Stara Planina/Balkan Mountains|42.8|25.0|3
+Karakoram|36.0|76.0|3
+Hindu Kush|35.5|70.5|3
+Pamirs/Pamir|38.5|73.0|4
+Tian Shan/Tien Shan|42.0|80.0|4
+Altai|48.5|89.0|4
+Kunlun|36.0|84.0|4
+Zagros|33.0|48.5|4
+Taurus|37.0|33.5|4
+Elburz/Alborz|36.3|51.5|4
+Drakensberg|-29.3|29.4|3
+Ethiopian Highlands|10.0|38.5|4
+Rwenzori/Mountains of the Moon|0.4|29.9|4
+Great Dividing Range|-31.0|151.0|3
+Southern Alps|-43.5|170.5|3
+Snowdonia/Eryri|53.0|-3.9|3
+Pennines|54.4|-2.2|3
+Cairngorms|57.1|-3.6|3
+Vosges|48.0|7.0|4
+Jura|46.7|6.2|4
+Massif Central|45.0|3.0|4
+Black Forest/Schwarzwald|48.3|8.2|3
+Tatra/Tatras/High Tatras|49.2|20.1|4
+Dinaric Alps|43.7|17.0|4
+Western Ghats|13.0|75.5|4
+Eastern Ghats|15.0|79.5|4
+Ozarks|36.8|-92.5|3
+Smoky Mountains/Great Smoky Mountains|35.6|-83.5|2
+Blue Ridge Mountains/Blue Ridge|36.8|-80.5|3
+Alaska Range|63.0|-151.0|4
+Brooks Range|68.2|-152.0|4
+Sierra Madre/Sierra Madre Occidental|26.0|-106.5|3
+Sierra Madre Oriental|24.0|-100.0|4
+Transantarctic Mountains|-85.0|175.0|4
+Tibesti|20.8|18.0|5
+Hoggar/Ahaggar|23.3|5.8|5
+Verkhoyansk Range|66.0|129.0|5
+Blue Mountains|-33.6|150.3|3
+# desert
+Sahara|23.0|10.0|1
+Gobi|43.0|105.0|1
+Kalahari|-23.0|22.0|2
+Mojave|35.0|-116.0|1
+Atacama|-24.0|-69.3|2
+Namib|-24.0|15.2|3
+Arabian/Arabian Desert|22.0|46.0|2
+Sonoran|32.0|-112.8|2
+Antarctic/Antarctica|-82.0|30.0|2
+Arctic|80.0|-60.0|3
+Great Victoria|-28.5|128.0|3
+Great Sandy|-20.5|124.0|4
+Simpson|-25.0|137.0|4
+Gibson|-24.5|125.0|4
+Tanami|-20.0|130.0|5
+Thar/Great Indian Desert|27.0|71.0|3
+Negev|30.6|34.8|3
+Sinai|29.5|33.8|3
+Syrian|33.0|39.0|3
+Patagonian|-44.0|-68.5|3
+Chihuahuan|28.5|-105.0|3
+Great Basin|39.5|-116.5|3
+Taklamakan|38.5|82.5|3
+Karakum|39.0|60.0|4
+Kyzylkum/Kyzyl Kum|42.5|64.0|4
+Rub al Khali/Empty Quarter|20.0|50.5|3
+Nubian|20.5|33.0|4
+Libyan|24.0|25.0|4
+Danakil|13.5|40.7|4
+Dasht-e Kavir|34.5|54.5|5
+Dasht-e Lut/Lut|30.5|59.0|5
+Karoo|-32.0|22.0|4
+Death Valley|36.5|-117.0|2
+Ordos|39.0|108.5|5
+Tabernas|37.1|-2.4|5
+Chalbi|3.0|37.5|5
+Wadi Rum|29.6|35.4|4
+Sechura|-6.0|-80.3|5
+# island
+Great Britain/Britain|53.0|-1.5|1
+Ireland|53.3|-8.0|1
+Greenland|72.0|-40.0|1
+Madagascar|-19.0|46.7|1
+Iceland|65.0|-18.5|1
+Cuba|21.8|-78.5|1
+Jamaica|18.1|-77.3|1
+Hawaii/Big Island|19.6|-155.5|1
+Sicily|37.6|14.1|1
+Bali|-8.4|115.1|1
+Tasmania|-42.0|146.6|1
+Sri Lanka/Ceylon|7.6|80.7|1
+Honshu|36.5|138.5|2
+Hokkaido|43.4|142.8|2
+Kyushu|32.7|131.0|3
+Shikoku|33.7|133.4|3
+Okinawa|26.5|128.0|2
+Borneo|1.0|114.0|2
+Sumatra|-0.5|101.5|2
+Java|-7.3|110.0|2
+Sulawesi/Celebes|-2.0|120.5|3
+New Guinea|-5.5|141.0|2
+Luzon|16.5|121.1|3
+Mindanao|7.7|125.0|3
+Cebu|10.4|123.8|3
+Palawan|9.8|118.7|3
+Baffin/Baffin Island|68.0|-71.0|3
+Ellesmere|80.0|-79.0|4
+Victoria/Victoria Island|71.0|-110.0|3
+Newfoundland|48.7|-56.0|2
+Vancouver/Vancouver Island|49.7|-125.8|2
+Prince Edward Island|46.4|-63.3|3
+Long Island|40.8|-73.0|2
+Manhattan|40.78|-73.97|1
+Oahu|21.47|-157.98|2
+Maui|20.8|-156.3|2
+Kauai|22.05|-159.5|3
+Puerto Rico|18.2|-66.4|2
+Hispaniola|19.0|-71.0|3
+Barbados|13.2|-59.55|2
+Trinidad|10.4|-61.3|3
+Tobago|11.2|-60.7|3
+Aruba|12.5|-70.0|3
+Curacao|12.2|-69.0|3
+Martinique|14.65|-61.0|3
+Saint Lucia|13.9|-60.97|3
+Corsica|42.1|9.1|2
+Sardinia|40.1|9.0|2
+Crete|35.2|24.9|1
+Rhodes|36.2|28.0|2
+Corfu|39.6|19.8|2
+Mykonos|37.45|25.37|2
+Santorini/Thera|36.4|25.43|1
+Cyprus|35.0|33.2|1
+Malta|35.9|14.4|1
+Gozo|36.05|14.25|4
+Ibiza|38.98|1.43|1
+Mallorca/Majorca|39.6|3.0|1
+Menorca/Minorca|39.95|4.1|3
+Capri|40.55|14.23|2
+Elba|42.77|10.25|3
+Tenerife|28.3|-16.6|2
+Lanzarote|29.0|-13.6|2
+Gran Canaria|27.95|-15.6|3
+Fuerteventura|28.4|-14.0|3
+Madeira|32.75|-17.0|2
+Isle of Wight|50.67|-1.3|2
+Isle of Man|54.2|-4.5|2
+Jersey|49.2|-2.13|2
+Guernsey|49.45|-2.6|3
+Sark|49.43|-2.36|4
+Skye|57.3|-6.2|2
+Mull|56.45|-6.0|3
+Anglesey|53.28|-4.35|3
+Zealand/Sjaelland|55.5|11.8|4
+Gotland|57.5|18.5|4
+Bornholm|55.13|14.9|4
+Svalbard/Spitsbergen|78.5|17.0|3
+Zanzibar|-6.1|39.3|2
+Mauritius|-20.3|57.55|2
+Reunion|-21.1|55.5|3
+Socotra|12.5|53.9|4
+Saint Helena|-15.95|-5.7|3
+Tristan da Cunha|-37.1|-12.3|4
+Easter Island/Rapa Nui|-27.1|-109.35|2
+Tierra del Fuego|-54.0|-68.5|3
+South Georgia|-54.3|-36.8|4
+Tahiti|-17.65|-149.45|2
+Bora Bora|-16.5|-151.74|2
+Guam|13.45|144.8|2
+Pitcairn|-25.07|-130.1|4
+Kangaroo Island|-35.8|137.2|3
+Sakhalin|50.5|143.0|3
+Wrangel|71.2|-179.4|5
+Jeju|33.4|126.55|3
+Hainan|19.2|109.7|3
+Taiwan/Formosa|23.7|121.0|2
+Phuket|7.9|98.35|2
+Komodo|-8.55|119.45|3
+Lombok|-8.6|116.3|3
+Timor|-9.0|125.0|3
+Flores|-8.65|121.0|4
+Bougainville|-6.2|155.2|4
+Guadalcanal|-9.6|160.2|3
+Iwo Jima|24.78|141.32|3
+Alcatraz|37.83|-122.42|2
+Robben Island|-33.81|18.37|3
+Bioko|3.5|8.7|5
+Lesbos|39.2|26.25|3
+Kos|36.85|27.2|3
+# lake
+Superior|47.7|-87.5|1
+Michigan|44.0|-87.0|1
+Huron|44.8|-82.4|1
+Erie|42.2|-81.2|1
+Ontario|43.7|-77.9|1
+Victoria/Victoria Nyanza|-1.0|33.0|1
+Tanganyika|-6.0|29.5|2
+Malawi/Nyasa|-12.0|34.5|2
+Baikal|53.5|108.0|2
+Titicaca|-15.8|-69.4|2
+Loch Ness|57.3|-4.45|1
+Como|46.0|9.25|1
+Garda|45.6|10.65|2
+Maggiore|46.0|8.65|3
+Geneva/Leman/Lac Leman|46.45|6.5|2
+Constance/Bodensee|47.6|9.4|3
+Lucerne|47.0|8.4|3
+Windermere|54.37|-2.93|2
+Lomond/Loch Lomond|56.1|-4.6|2
+Caspian Sea/Caspian|42.0|50.5|2
+Aral Sea|45.0|59.5|3
+Dead Sea|31.5|35.5|2
+Sea of Galilee/Galilee/Kinneret|32.8|35.6|3
+Tahoe|39.1|-120.0|1
+Great Salt Lake|41.2|-112.5|1
+Powell|37.1|-111.3|3
+Mead|36.2|-114.4|3
+Champlain|44.5|-73.3|3
+Okeechobee|26.95|-80.8|3
+Winnipeg|52.0|-97.5|3
+Great Bear|66.0|-121.0|3
+Great Slave|61.7|-114.0|3
+Athabasca|59.2|-109.4|4
+Louise|51.41|-116.22|2
+Nicaragua|11.5|-85.4|3
+Maracaibo|9.8|-71.5|3
+Atitlan|14.7|-91.2|4
+Ladoga|60.8|31.5|4
+Onega|61.7|35.7|4
+Balaton|46.85|17.75|3
+Bled|46.36|14.09|3
+Ohrid|41.0|20.75|4
+Van|38.6|42.9|4
+Urmia|37.7|45.3|4
+Sevan|40.35|45.3|4
+Issyk Kul|42.45|77.2|4
+Balkhash|46.5|75.0|4
+Chad|13.2|14.2|2
+Volta|7.0|0.0|3
+Kariba|-17.0|28.0|3
+Turkana|3.6|36.0|3
+Albert|1.7|30.9|4
+Edward|-0.4|29.6|4
+Kivu|-2.0|29.0|4
+Tana|12.0|37.3|4
+Nasser|23.0|32.8|3
+Naivasha|-0.77|36.35|5
+Taupo|-38.8|175.9|3
+Wanaka|-44.5|169.1|4
+Wakatipu|-45.05|168.5|4
+Eyre/Kati Thanda|-28.4|137.3|3
+Toba|2.6|98.8|4
+Tonle Sap|12.8|104.1|4
+Inle|20.55|96.9|4
+Poyang|29.1|116.3|5
+Qinghai/Koko Nor|36.9|100.2|4
+Khovsgol/Hovsgol|51.1|100.5|5
+Vanern|58.9|13.3|4
+Vattern|58.3|14.5|5
+Saimaa|61.3|28.2|5
+Inari|69.0|27.9|5
+Lough Neagh|54.6|-6.4|3
+Vostok|-77.0|105.0|4
+# sea
+Mediterranean/Mediterranean Sea/The Med|35.0|18.0|1
+Caribbean/Caribbean Sea|15.0|-75.0|1
+Red Sea|20.5|38.5|1
+Black Sea|43.3|34.5|1
+North Sea|56.0|3.0|1
+Dead Sea|31.5|35.5|2
+Baltic|57.5|19.5|1
+Irish Sea|53.8|-5.0|2
+Adriatic|43.0|15.5|2
+Aegean|38.5|25.0|2
+Ionian|38.0|19.0|3
+Tyrrhenian|40.0|12.0|3
+Ligurian|43.5|9.0|4
+Marmara/Sea of Marmara|40.7|28.0|4
+Azov/Sea of Azov|46.0|36.5|4
+Caspian|42.0|50.5|2
+Aral|45.0|59.5|3
+Arabian Sea|15.0|65.0|2
+South China Sea|13.0|114.0|2
+East China Sea|29.0|125.0|3
+Yellow Sea|35.5|123.5|3
+Sea of Japan/East Sea|40.0|135.0|2
+Okhotsk/Sea of Okhotsk|55.0|150.0|4
+Bering Sea|58.0|-178.0|2
+Beaufort|72.0|-140.0|4
+Chukchi|69.0|-172.0|4
+East Siberian|73.0|160.0|5
+Laptev|76.0|126.0|5
+Kara|76.0|75.0|4
+Barents|74.0|38.0|3
+White Sea|65.7|38.0|4
+Norwegian Sea|68.0|0.0|3
+Greenland Sea|77.0|-5.0|4
+Labrador Sea|58.0|-54.0|4
+Sargasso|28.0|-62.0|3
+Celtic Sea|50.0|-8.0|4
+Weddell|-73.0|-45.0|4
+Ross|-75.0|-175.0|4
+Tasman|-39.0|160.0|3
+Coral Sea|-18.0|155.0|2
+Timor Sea|-11.0|127.0|4
+Arafura|-9.5|135.0|4
+Java Sea|-5.0|111.0|4
+Celebes|3.5|122.0|4
+Sulu|8.5|120.0|5
+Banda|-5.5|127.5|5
+Philippine Sea|19.0|132.0|3
+Andaman|10.5|96.0|4
+Solomon Sea|-8.0|154.0|5
+Bismarck Sea|-4.0|148.0|5
+Amundsen|-73.0|-112.0|5
+Bellingshausen|-71.0|-85.0|5
+Salish Sea|48.9|-123.2|4
+Wadden Sea|53.7|7.5|4
+Sea of Galilee/Galilee|32.8|35.6|3
+Salton Sea|33.3|-115.8|4
+# strait
+Gibraltar|35.97|-5.5|1
+Dover|51.0|1.4|2
+Bering|65.8|-169.0|1
+Hormuz|26.6|56.4|2
+Malacca|3.0|100.8|2
+Bosphorus/Bosporus|41.1|29.07|2
+Dardanelles/Hellespont|40.2|26.4|3
+Magellan|-53.5|-70.8|2
+Bab el Mandeb/Bab al Mandab|12.6|43.4|4
+Messina|38.2|15.6|3
+Bonifacio|41.3|9.25|5
+Otranto|40.2|18.9|5
+Skagerrak|57.8|9.0|4
+Kattegat|57.0|11.4|4
+Oresund/The Sound|55.8|12.75|4
+Denmark/Denmark Strait|67.0|-26.0|4
+Davis|65.0|-58.0|4
+Hudson|62.5|-72.0|4
+Belle Isle|51.7|-56.4|5
+Florida/Straits of Florida|24.3|-81.0|3
+Juan de Fuca|48.3|-124.2|4
+Bass/Bass Strait|-39.8|145.8|3
+Cook|-41.2|174.5|3
+Torres|-9.9|142.3|4
+Sunda|-6.0|105.7|4
+Lombok|-8.8|115.7|5
+Makassar|-2.0|118.0|4
+Taiwan/Formosa|24.5|119.5|3
+Korea/Tsushima|34.5|129.5|4
+Tsugaru|41.4|140.6|5
+Palk|9.8|79.7|5
+Mozambique/Mozambique Channel|-18.0|41.0|4
+English Channel/La Manche|50.2|-1.0|1
+Menai|53.2|-4.18|4
+Bristol Channel|51.3|-3.9|4
+Drake Passage|-58.5|-65.0|3
+Kerch|45.3|36.6|4
+Tiran|27.97|34.5|5

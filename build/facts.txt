@@ -1,0 +1,90 @@
+eumem|club|Name a country in the European Union|AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE
+nato|club|Name a country in NATO|ALB BEL BGR CAN HRV CZE DNK EST FIN FRA DEU GRC HUN ISL ITA LVA LTU LUX MNE NLD MKD NOR POL PRT ROU SVK SVN ESP SWE TUR GBR USA
+euro|money|Name a country that uses the euro|AUT BEL BGR HRV CYP EST FIN FRA DEU GRC IRL ITA LVA LTU LUX MLT NLD PRT SVK SVN ESP AND MCO SMR VAT MNE XKX
+asean|club|Name a country in ASEAN, the Southeast Asian bloc|BRN KHM IDN LAO MYS MMR PHL SGP THA VNM TLS
+arab|club|Name a country in the Arab League|DZA BHR COM DJI EGY IRQ JOR KWT LBN LBY MRT MAR OMN PSE QAT SAU SOM SDN SYR TUN ARE YEM
+cw|club|Name a country in the Commonwealth of Nations|ATG AUS BHS BGD BRB BLZ BWA BRN CMR CAN CYP DMA SWZ FJI GAB GMB GHA GRD GUY IND JAM KEN KIR LSO MWI MYS MDV MLT MUS MOZ NAM NRU NZL NGA PAK PNG RWA KNA LCA VCT WSM SYC SLE SGP SLB ZAF LKA TZA TGO TON TTO TUV UGA GBR VUT ZMB
+ussr|history|Name a country that used to be part of the Soviet Union|ARM AZE BLR EST GEO KAZ KGZ LVA LTU MDA RUS TJK TKM UKR UZB
+yugo|history|Name a country that was once part of Yugoslavia|BIH HRV XKX MNE MKD SRB SVN
+capricorn|line|Name a country the Tropic of Capricorn crosses|ARG AUS BWA BRA CHL MDG MOZ NAM PRY ZAF
+cancer|line|Name a country the Tropic of Cancer crosses|MEX BHS MRT MLI DZA NER LBY EGY SAU ARE OMN IND BGD MMR CHN TWN
+meridian|line|Name a country the Greenwich meridian crosses|GBR FRA ESP DZA MLI BFA TGO GHA
+arctic|line|Name a country with land inside the Arctic Circle|NOR SWE FIN RUS USA CAN DNK ISL
+baltic|coast|Name a country with a Baltic Sea coast|DNK SWE FIN RUS EST LVA LTU POL DEU
+blacksea|coast|Name a country on the Black Sea|TUR BGR ROU UKR RUS GEO
+persian|coast|Name a country on the Persian Gulf|IRN IRQ KWT SAU BHR QAT ARE OMN
+redsea|coast|Name a country with a coast on the Red Sea or its northern gulfs|EGY SDN ERI DJI YEM SAU JOR ISR
+northsea|coast|Name a country with a North Sea coast|GBR NOR DNK DEU NLD BEL FRA
+adriatic|coast|Name a country on the Adriatic|ITA SVN HRV BIH MNE ALB
+caribc|coast|Name a country with a Caribbean Sea coast|MEX BLZ GTM HND NIC CRI PAN COL VEN CUB JAM HTI DOM TTO GRD VCT BRB LCA DMA ATG KNA
+atlaf|coast|Name an African country with an Atlantic coast|MAR MRT SEN GMB GNB GIN SLE LBR CIV GHA TGO BEN NGA CMR GNQ GAB COG COD AGO NAM ZAF CPV STP
+indianoc|coast|Name an African country on the Indian Ocean|ZAF MOZ TZA KEN SOM MDG COM MUS SYC DJI
+pacam|coast|Name a country in the Americas with a Pacific coast|CAN USA MEX GTM SLV HND NIC CRI PAN COL ECU PER CHL
+scs|coast|Name a country on the South China Sea or the Gulf of Thailand|CHN TWN PHL VNM MYS BRN IDN SGP KHM THA
+mekong|water|Name a country the Mekong runs through or along|CHN MMR LAO THA KHM VNM
+rhinec|water|Name a country on the Rhine|CHE LIE AUT DEU FRA NLD
+amazonb|water|Name a country with a share of the Amazon rainforest|BRA PER COL VEN ECU BOL GUY SUR FRA
+himal|terrain|Name a country with part of the Himalayas|IND NPL BTN CHN PAK
+balkans|region|Name a country in the Balkans|ALB BIH BGR HRV GRC XKX MNE MKD ROU SRB SVN TUR
+nordic|region|Name a Nordic or Baltic country|DNK FIN ISL NOR SWE EST LVA LTU
+midam|region|Name a country in Central America|BLZ CRI SLV GTM HND NIC PAN
+carib|region|Name an island country in the Caribbean|ATG BHS BRB CUB DMA DOM GRD HTI JAM KNA LCA VCT TTO
+seasia|region|Name a country in Southeast Asia|BRN KHM IDN LAO MYS MMR PHL SGP THA TLS VNM
+casia|region|Name a country in Central or South Asia|KAZ KGZ TJK TKM UZB AFG BGD BTN IND MDV NPL PAK LKA
+mideast|region|Name a country in the Middle East|BHR CYP EGY IRN IRQ ISR JOR KWT LBN OMN PSE QAT SAU SYR TUR ARE YEM
+waf|region|Name a country in West Africa|BEN BFA CPV CIV GMB GHA GIN GNB LBR MLI MRT NER NGA SEN SLE TGO
+eaf|region|Name a country in East Africa|BDI COM DJI ERI ETH KEN MDG MWI MUS MOZ RWA SYC SOM SSD TZA UGA ZMB ZWE
+saf|region|Name a country in the southern third of Africa|AGO BWA LSO MWI MOZ NAM ZAF SWZ ZMB ZWE MDG
+stan|word|Name a country ending in “stan”|AFG KAZ KGZ PAK TJK TKM UZB
+micro|size|Name one of the 25 smallest countries by area|VAT MCO NRU TUV SMR LIE MHL KNA MDV MLT GRD VCT BRB ATG SYC PLW AND LCA FSM SGP TON DMA BHR KIR STP
+giants|size|Name a country bigger than a million square kilometres|RUS CAN CHN USA BRA AUS IND ARG KAZ DZA COD SAU MEX IDN SDN LBY IRN MNG PER TCD NER AGO MLI ZAF COL ETH BOL MRT EGY
+unionjack|flag|Name a country with the Union Jack in its flag|GBR AUS NZL FJI TUV
+redwhite|flag|Name a country whose flag is only red and white|JPN POL IDN MCO AUT DNK CHE CAN TUR TUN SGP BHR PER GEO TON QAT MLT
+animal|flag|Name a country with an animal or bird on its flag|ALB MEX EGY KAZ UGA ZMB PNG DMA KIR ECU GTM MDA SRB MNE LKA BTN ZWE ESP BOL AND FJI HRV
+flagcross|flag|Name a country with a cross on its flag|DNK FIN ISL NOR SWE CHE GRC GEO GBR TON MLT DOM SRB SVK MNE AUS NZL FJI TUV DMA AND PRT ESP SMR BDI JAM
+capname|word|Name a country that shares a name, or most of one, with its capital|DJI GTM KWT LUX MCO MEX PAN SMR SGP VAT AND DZA TUN SLV GNB BRA STP
+nolanguage|people|Name an African country where English is an official language|ZAF NGA GHA KEN UGA ZMB ZWE BWA NAM LSO SWZ MWI SLE LBR GMB CMR RWA SSD SDN TZA MUS SYC ERI
+german|people|Name a country where German is an official language|DEU AUT CHE LIE LUX BEL
+dutchc|history|Name a country that was once a Spanish or Portuguese colony in the Americas|MEX GTM HND SLV NIC CRI PAN COL VEN ECU PER BOL CHL ARG PRY URY CUB DOM BRA TTO JAM
+left|people|Name a country where people drive on the left|GBR IRL MLT CYP AUS NZL IND PAK BGD LKA NPL BTN MDV JPN THA MYS SGP IDN BRN TLS PNG FJI TON WSM SLB KIR TUV NRU KEN TZA UGA ZMB ZWE MWI MOZ BWA NAM ZAF LSO SWZ MUS SYC JAM BHS BRB TTO GRD LCA VCT ATG KNA DMA GUY SUR
+rice|people|Name a country with more than 80 million people|IND CHN USA IDN PAK NGA BRA BGD RUS MEX JPN ETH PHL EGY COD VNM IRN TUR DEU
+onestar|terrain|Name a country with an active volcano on its home territory|ITA ISL JPN IDN PHL USA MEX GTM SLV NIC CRI CHL ECU PER COL COD ETH ERI NZL PNG VUT SLB TON GRC RUS CMR COM VCT TZA ESP FRA
+onenb|border|Name a country with a land border with only one other country|PRT MCO SMR VAT DNK IRL GBR CAN KOR QAT BRN PNG TLS LSO GMB HTI DOM
+tennb|border|Name a country that borders eight or more others|CHN RUS BRA DEU COD AUT FRA ZMB TZA TUR SRB
+frafr|history|Name an African country that was once ruled by France|DZA BEN BFA CMR CAF TCD COM COG CIV DJI GAB GIN MDG MLI MRT MAR NER SEN TGO TUN MUS SYC
+gbafr|history|Name an African country that was once ruled by Britain|EGY GMB GHA KEN LSO MWI MUS NGA SYC SLE ZAF SSD SDN SWZ TZA UGA ZMB ZWE BWA CMR SOM
+gbas|history|Name an Asian country that was once ruled by Britain|IND PAK BGD LKA MMR MYS SGP BRN MDV YEM BHR QAT KWT ARE IRQ JOR ISR PSE CYP
+capbig|capital fact|Name a country whose capital is not its largest city|USA CAN AUS NZL BRA TUR CHE MAR NGA PAK IND CHN VNM ZAF TZA CIV LIE KAZ MMR PHL ECU BOL CMR BEN BLZ LKA ARE ISR PSE BDI GMB TTO PLW MLT SMR
+caphigh|capital fact|Name a country whose capital is more than 2,000 metres above sea level|BOL ECU COL ETH BTN ERI YEM MEX
+eurasia|line|Name a country with land in both Europe and Asia|RUS TUR KAZ GEO AZE
+caspian|coast|Name a country on the Caspian Sea|RUS KAZ TKM IRN AZE
+rift|terrain|Name a country in the East African Rift|ETH KEN TZA UGA RWA BDI COD MWI MOZ DJI ERI ZMB SSD
+congof|terrain|Name a country with part of the Congo rainforest|COD COG GAB CMR CAF GNQ
+sahel|terrain|Name a country in the Sahel, the belt south of the Sahara|SEN MRT MLI BFA NER TCD SDN NGA ERI GMB SSD ETH CMR
+carpath|terrain|Name a country that shares the Carpathian Mountains|CZE SVK POL HUN UKR ROU SRB AUT
+gguinea|coast|Name a country on the Gulf of Guinea|LBR CIV GHA TGO BEN NGA CMR GNQ GAB STP
+pacisl|region|Name a Pacific island country|FJI KIR MHL FSM NRU PLW PNG WSM SLB TON TUV VUT NZL
+compass|word|Name a country with a compass point in its name|PRK KOR ZAF SSD MKD TLS
+person|word|Name a country named after a person or a saint|BOL COL PHL SAU MUS SYC SWZ MHL LCA SMR KNA VCT STP DOM MOZ USA LIE KIR SLB SLV ISR AZE
+muslim|people|Name a country where Islam is the largest religion|AFG ALB DZA AZE BHR BGD BRN BFA TCD COM DJI EGY GMB GIN IDN IRN IRQ JOR KAZ XKX KWT KGZ LBN LBY MYS MDV MLI MRT MAR NER NGA OMN PAK PSE QAT SAU SEN SLE SOM SDN SYR TJK TUN TUR TKM ARE UZB YEM BIH
+buddh|people|Name a country where Buddhism is the largest religion|KHM THA MMR BTN LKA LAO MNG SGP JPN
+orth|people|Name a country where Orthodox Christianity is the largest religion|RUS GRC SRB ROU BGR UKR BLR MDA GEO ARM MKD MNE CYP ETH ERI BIH
+noneu|club|Name a European country that is not in the European Union|GBR NOR CHE ISL ALB AND BLR BIH XKX LIE MDA MCO MNE MKD RUS SMR SRB TUR UKR VAT GEO ARM AZE KAZ
+u200k|population|Name a country with fewer than 200,000 people|NRU TUV PLW SMR MCO LIE VAT KNA DMA AND MHL ATG SYC KIR GRD VCT TON FSM LCA
+af50|population|Name an African country with more than 45 million people|NGA ETH EGY COD ZAF TZA KEN UGA SDN DZA
+eu10|population|Name a European country with more than 10 million people|RUS DEU GBR FRA ITA ESP POL UKR ROU NLD BEL SWE CZE GRC PRT TUR KAZ AZE
+as5|population|Name an Asian country with fewer than 5 million people|BTN BRN MDV TLS BHR QAT KWT MNG ARM GEO CYP
+arabpen|region|Name a country on the Arabian Peninsula|SAU YEM OMN ARE QAT BHR KWT JOR IRQ
+weur|region|Name a country in Western Europe|FRA BEL NLD LUX DEU AUT CHE LIE MCO GBR IRL ESP PRT AND ITA
+eeur|region|Name a country in Central or Eastern Europe|BLR BGR CZE HUN POL MDA ROU RUS SVK UKR EST LVA LTU SVN HRV SRB BIH MNE MKD ALB XKX AUT DEU
+caf|region|Name a country in Central Africa|AGO CMR CAF TCD COG COD GNQ GAB STP RWA BDI
+naf|region|Name a country in North Africa|DZA EGY LBY MAR SDN TUN MRT
+easia|region|Name a country in East Asia|CHN JPN KOR PRK MNG TWN
+twosea|coast|Name a country with both a Pacific and an Atlantic or Caribbean coast|CAN USA MEX GTM HND NIC CRI PAN COL CHL
+indas|coast|Name an Asian country with an Indian Ocean coast|IND PAK BGD MMR THA MYS IDN LKA MDV IRN OMN YEM ARE TLS SGP
+atleu|coast|Name a European country with an Atlantic or North Sea coast|PRT ESP FRA IRL GBR ISL NOR BEL NLD DEU DNK
+atlsa|coast|Name a South American country with an Atlantic or Caribbean coast|BRA ARG URY VEN COL GUY SUR CHL
+glakes|water|Name a country on one of Africa’s Great Lakes|KEN UGA TZA RWA COD BDI MWI MOZ ZMB
+zambez|water|Name a country on the River Zambezi|ZMB AGO NAM BWA ZWE MOZ
+nigerr|water|Name a country on the River Niger|GIN MLI NER BEN NGA
+plate|water|Name a country in the Paraná and River Plate basin|BRA PRY ARG BOL URY
