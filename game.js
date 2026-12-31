@@ -26,14 +26,14 @@ const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces'};
 // Countries lead, the wider world follows. Most prompts are wide, with dozens or hundreds of answers.
-// Two in six are narrow, such as one region or one river basin
-const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.25*(/^pair/.test(f)?.35:/mix/.test(f)?.6:1)),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
+// One or two in six are narrow, such as one region
+const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.75),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
  const extra=()=>{const x=r();return x<.45?'city':x<.84?'wild':'region'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
- const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.75?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
- // About every other trail holds one challenging prompt
- const tough=n===1?(r()<.12?0:-1):r()<.5?Math.floor(r()*n):-1;
+ const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.35?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
+ // About one trail in four holds a challenging prompt
+ const tough=n===1?(r()<.08?0:-1):r()<.25?Math.floor(r()*n):-1;
  plan.forEach((g,i)=>{const of=(h,w,av)=>M.PROMPTS.filter(p=>p.topic===g&&p.hard===h&&(w===null||p.wide===w)&&!out.includes(p)&&!av.includes(p.id)),w=!thin.has(i);let all=of(i===tough,w,avoid);if(!all.length)all=of(false,w,avoid);if(!all.length)all=of(false,null,avoid);if(!all.length)all=of(false,null,[]);if(!all.length)all=M.PROMPTS.filter(p=>p.topic===g);
   const least=Math.min(...all.map(p=>fam[p.fam]||0)),f=draw(all.filter(p=>(fam[p.fam]||0)===least),r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;out.push(p)});
  return out};
