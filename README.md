@@ -37,6 +37,8 @@ The lettering is Mantlas's own pixel font, drawn in `build/font.py` on a grid of
 - Rivers, seas, mountains and regions: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Country facts: [mledoze/countries](https://github.com/mledoze/countries), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The country data in `atlas.js` is shared under the same licence.
 
+Named islands beyond the best known ones come from © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors through [Overture Maps](https://overturemaps.org), under the ODbL. `build/isles.py` makes `isles.js`, which is under the ODbL too and loads only when a question asks for an island.
+
 ## How rarity works
 
 Every answer is judged on two things. **Fame** is cross-checked between how often a name is written in English ([wordfreq](https://github.com/rspeer/wordfreq), data CC BY-SA 4.0), how many languages have a name for a town (GeoNames, via geonamescache), air traffic ([OurAirports](https://ourairports.com/data/), public domain) and the CIA World Factbook (public domain, via [factbook.json](https://github.com/factbook/factbook.json)). **Oddness** is how surprising a place is for that exact prompt: Iraq is famous, but few people know it has 58 km of coast. Oddness is measured where it can be, and judged by hand in `build/odd.txt` where it can't.

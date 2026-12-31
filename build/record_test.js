@@ -1,7 +1,10 @@
 // A player's record must survive every update. Run: node build/record_test.js   (needs Playwright)
-const { chromium } = require('playwright'), path = require('path'), PAGE = 'file://' + path.join(__dirname, '..', 'index.html');
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), http = require('http'), ROOT = path.join(__dirname, '..');
+const TYPE = { js: 'text/javascript', html: 'text/html', svg: 'image/svg+xml', png: 'image/png' }, web = http.createServer((q, r) => { const f = path.join(ROOT, path.basename(q.url.split(/[?#]/)[0]) || 'index.html'); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[f.split('.').pop()] || 'text/plain' }); r.end(d) }) });
+let PAGE;
 let bad = 0; const is = (what, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, ok ? '' : JSON.stringify(got) + ' should be ' + JSON.stringify(want)) };
 (async () => {
+  await new Promise(r => web.listen(0, r)); PAGE = `http://localhost:${web.address().port}/`;
   const b = await chromium.launch();
   // A device whose clock says `day`, with these things saved
   const device = async (day, saved = {}, hash = '') => { const c = await b.newContext({ viewport: { width: 900, height: 700 }, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => { bad++; console.log('FAIL error on the page:', e.message) }); await p.clock.install({ time: new Date(day + 'T12:00:00') });
@@ -14,7 +17,7 @@ let bad = 0; const is = (what, got, want) => { const ok = JSON.stringify(got) ==
   // 1. The older record, made before it was daily only, with questions that no longer exist
   let p = await device('2026-12-31', { stats2: { n: 9, best: 600, sum: 3000, tiers: [0, 9, 9, 9, 9, 9], streak: 2, last: '2026-12-31', top: 2 }, 'trail-2026-12-30': { prompts: GONE, leaps: leaps([60, 60, 60, 60, 60, 60]) }, 'trail-2026-12-31': { prompts: GONE, leaps: leaps([85, 85, 85, 30, 10, 0]) } });
   is('older daily trails carried over, free play left out', await figs(p), ['360', '328', '2', '2']); is('home screen knows today is done', await p.textContent('#dailyNote'), 'Done today: 295 of 600. See your trail');
-  await p.click('#daily'); await p.waitForSelector('#final:not([hidden])'); is('a finished trail opens though its questions are gone', (await p.textContent('#final .sum')).trim(), '295 of 600'); await p.click('#answers summary'); is('and says so', /retired/.test(await p.textContent('#answers .all')), true);
+  await p.click('#daily'); await p.waitForSelector('#final:not([hidden])'); is('a finished trail opens though its questions are gone', (await p.textContent('#final .sum')).trim(), '295 of 600'); await p.click('#answers summary'); is('and says so', await p.waitForFunction(() => /retired/.test(document.querySelector('#answers .all').textContent), null, { timeout: 3000 }).then(() => true, () => false), true);
   await p.click('#toHome'); await p.click('#statBtn'); await p.click('#takeRec'); const link = await p.evaluate(() => __copied);
   is('link made', /#record-0\.[0-9a-z]{6}$/.test(link), true); await p.context().close();
 

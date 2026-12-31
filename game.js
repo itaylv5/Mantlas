@@ -85,7 +85,7 @@ const placeSign=(p,l)=>{const old=p.signs[p.signs.length-1];if(old)old.e.classLi
 const start=(o,resume)=>{
  run++;clearInterval(timer);const to=resume?resume.leaps.reduce((t,l)=>t+l.s,0):0;if(Math.abs(S.cam.x-to)>25)return wipe(()=>begin(o,resume));begin(o,resume)};
 const begin=(o,resume)=>{
- run++;S.clear();
+ run++;S.clear();if(o.prompts.some(q=>q.isle))M.loadIsles();
  G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:o.round>0?o.round:0,turn:o.me||0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
   ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[],signs:[]}))};
  const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.mode==='daily'&&o.count?tally().best||null:null);
@@ -116,8 +116,10 @@ const wind=(T=SECONDS)=>{clearInterval(timer);const end=performance.now()+T*1000
 const say=(t,bad)=>{const e=$('say');e.textContent=t;e.className=bad?'bad':'';if(bad){sfx.no();$('form').classList.remove('shake');void $('form').offsetWidth;$('form').classList.add('shake');$('answer').select()}};
 const used=()=>new Set([...G.taken,...player().leaps.filter(l=>l.n).map(l=>l.n)]);
 
-$('form').onsubmit=e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;const text=$('answer').value.trim();if(!text)return;
- const r=M.find(text,G.prompts[G.round],used());
+$('form').onsubmit=async e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;const text=$('answer').value.trim();if(!text)return;
+ const q=G.prompts[G.round];let r=M.find(text,q,used());
+ // The long island list may still be on its way
+ if(!r.hit&&!r.taken&&q.isle&&!M.islesIn()){const at=G,round=G.round;say('Checking the map…');await M.loadIsles();if(G!==at||G.round!==round||G.busy||$('ask').hidden)return;r=M.find(text,q,used())}
  if(r.hit)return G.mode==='party'?partyLeap(r.hit):leap(r.hit);
  if(r.taken)return say(`${r.taken.name} is already taken. Try another.`,true);
  if(r.other)return say(`${r.other.name} is real, but it doesn’t fit this prompt.`,true);
@@ -184,11 +186,13 @@ const unpack=c=>{const m=/^([0-9a-z]{1,4})\.((?:[0-9a-z]{3}|---){1,4000})$/.exec
 // Rarest first. Long lists open 40 at a time, since some prompts have thousands of answers
 const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=new Set();
  for(const[x,v]of[...M.scores(q)].sort((a,b)=>a[0].o-b[0].o))if(!seen.has(x.name)){seen.add(x.name);by[v].push(x.name)}
+ if(said.forEach)said.forEach((v,n)=>{if(n&&by[v]&&!seen.has(n))by[v].push(n)});
  for(const v of[100,85,60,30,10]){const a=by[v];if(!a.length)continue;a.sort((x,y)=>said.has(y)-said.has(x));
   const sec=document.createElement('section'),list=document.createElement('div'),btn=document.createElement('button');
   sec.innerHTML=`<h3><span class="tag t${tier(v)}">${v} ${RANKS[tier(v)].n}</span> ${num(a.length)} ${a.length===1?'answer':'answers'}</h3>`;list.className='others';btn.className='alt';let shown=0;
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
   btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}
+ if(q.isle)box.insertAdjacentHTML('beforeend','<p>Any other named island that fits counts too. There are far too many to list.</p>');
  if(q.gone)box.innerHTML='<p>This question has since been retired, so its answers are no longer listed. Your score stays.</p>'};
 const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
 setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNext()},15000);
@@ -207,7 +211,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
   <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
- $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Set(G.ps.map(x=>(x.leaps[d.dataset.i]||{}).n)))}});
+ $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Map(G.ps.map(x=>x.leaps[d.dataset.i]||{}).map(l=>[l.n,l.s])))}});
  $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
  if(one&&/daily|free/.test(G.mode)&&p.leaps.length===LEAPS){
   // A daily trail counts once per browser. Every finished free trail counts
@@ -296,7 +300,7 @@ const hear=(id,m)=>{if(!P||!H)return;const i=H.ids.indexOf(id);
   P.ps.push({name,on:true});H.ids.push(id);H.keys.push(String(m.key).slice(0,60));beep(520,780,.16);return roll()}
  if(i<1)return;if(m.t==='bye')return gone(i);if(m.t==='answer')judge(i,m);if(m.t==='out')give(i,m.r,null)};
 const tell=(i,m)=>i===0?take(m):H.ids[i]&&P.net.send(H.ids[i],m);
-const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round],place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place)return tell(i,{t:'again',r:m.r});
+const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round];let place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place&&q.isle&&typeof m.n==='string'){if(!M.islesIn()&&!m.again)return void M.loadIsles().then(()=>H&&judge(i,{...m,again:true}));place=M.isle(m.n.slice(0,80),q)}if(!place)return tell(i,{t:'again',r:m.r});
  const by=H.taken.get(place.name);if(by!=null)return tell(i,{t:'beaten',r:m.r,n:place.name,by:P.ps[by].name});
  H.taken.set(place.name,i);tell(i,{t:'locked',r:m.r,n:place.name});give(i,m.r,{q:q.id,n:place.name,w:M.where(place),s:M.score(q,place)})};
 const give=(i,r,l)=>{if(!H.live||r!==H.round||H.got[i])return;H.got[i]={l};cast({t:'count',r,in:P.ps.map((p,k)=>!!H.got[k])});check()};
