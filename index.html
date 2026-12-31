@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mantlas</title>
-<meta name="claude:search" content="Mantlas is a geography game. You read a prompt, name a real place that fits, and a praying mantis leaps down a straight jungle trail: the rarer the answer, the further it goes. Answers score 10, 30, 60, 85 or 100 and earn nicknames from Noobie to Ultamantis. It has a daily trail, free play by topic, an endless mode with three lives and a pass-and-play swarm. Layered jungle, bamboo and glowing mushroom groves that turn from dawn to firefly night. Also: rare-answer trivia, countries, borders, capitals and world regions quiz.">
+<meta name="claude:search" content="Mantlas is a geography game. You read a prompt, name a real place that fits, and a praying mantis leaps down a straight jungle trail: the rarer the answer, the further it goes. Answers score 10, 30, 60, 85 or 100 and earn nicknames from Noobie to Ultamantis. It has a daily trail, free play by topic, and a swarm for playing online with friends. Layered jungle, bamboo and glowing mushroom groves that turn from dawn to firefly night. Also: rare-answer trivia, countries, borders, capitals and world regions quiz.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="description" content="A geography game. Name a place that fits, and the rarer it is, the further your mantis leaps.">
 <meta property="og:title" content="Mantlas">
@@ -139,6 +139,7 @@ body:not([data-at=home]) #home{opacity:0;transform:translateX(-60px);visibility:
 .modes button{text-align:left;padding:12px 16px;display:grid;gap:1px;align-content:start;border-radius:18px;background:#17644a}
 .modes button:hover{background:#1f7a5b;transform:translateY(-2px)}.modes button:active{transform:scale(.97)}
 .modes .go,.modes .go:hover{grid-column:1/-1;background:var(--pink)}.modes .go:hover{background:#ff6ba1}
+.modes .wide{grid-column:1/-1}
 .modes b{font-size:20px;line-height:1.25}.modes .go b{font-size:25px}.modes span{font-weight:500;font-size:15px;line-height:1.35}
 .links{margin-bottom:-8px}.links button{background:transparent;text-decoration:underline;text-underline-offset:4px;padding:6px 14px 6px 4px}
 .links button:hover{background:transparent;text-decoration-thickness:3px}
@@ -237,9 +238,8 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
     <div class="modes">
       <button id="daily" class="go" disabled><b>Daily trail</b><span id="dailyNote">Packing the atlas…</span></button>
       <button id="free" disabled><b>Free play</b><span>Pick a topic</span></button>
-      <button id="endless" disabled><b>Endless</b><span>Three lives</span></button>
       <button id="swarm" disabled><b>Swarm</b><span>Online with friends</span></button>
-      <button id="past" disabled><b>Past trails</b><span>Missed days</span></button>
+      <button id="past" class="wide" disabled><b>Past trails</b><span>Missed days</span></button>
     </div>
     <div class="row links"><button id="howBtn">How to play</button><button id="statBtn">Your record</button></div>
   </div>
@@ -252,7 +252,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
   <p>Every answer is worth 10, 30, 60, 85 or 100 points, and the mantis leaps that far. Obvious answers barely move it. Rare ones send it flying.</p>
   <table><tbody id="tiers"></tbody></table>
   <p>Each prompt has at least one Ultamantis answer: the rarest we know of that still fits. When the game is over, you can open any prompt to see every answer and what it was worth.</p>
-  <p id="credit"><span id="count"></span>Towns from GeoNames (CC BY 4.0), places from Natural Earth, country facts from mledoze/countries (ODbL). Rarity is our own estimate.</p>
+  <p id="credit">Towns from GeoNames (CC BY 4.0), places from Natural Earth, country facts from mledoze/countries (ODbL). Rarity is our own estimate.</p>
   <button class="go" data-close>Got it</button>
 </div></dialog>
 

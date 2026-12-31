@@ -6,7 +6,7 @@ A geography game. Read the prompt, name a real place that fits, and a praying ma
 
 - Every answer scores 10, 30, 60, 85 or 100 points.
 - Six prompts to a trail, 30 seconds each, no hints and no skips.
-- Four ways to play: a daily trail, free play, endless, and a swarm.
+- Three ways to play: a daily trail, free play, and a swarm.
 - Swarm is online: create a party, share the five-character code, and up to eight players race from their own devices. It also works on one screen.
 
 ## Run it

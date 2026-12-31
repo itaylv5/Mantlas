@@ -109,6 +109,55 @@ for(const[id,text]of A.regionPrompts)ask(id,'inside',id==='rg-USA'?'United State
 ask('l-uscap','inside','United States','Name a US state capital',LISTS.uscap);ask('l-uspark','inside','United States','Name a US national park',LISTS.uspark);
 for(const[s,n]of[['CA','California'],['TX','Texas'],['FL','Florida'],['NY','New York State']])ask('su-'+s,'inside','United States','Name a city or town in '+n,byC.USA.filter(p=>p.st===s));
 
+/* ---- mixed prompts ----
+   Every country fact below can stand alone, narrow a continent, or join another fact. The same facts then ask
+   for capitals, towns, rivers, lakes, mountains, islands and provinces. A mix is kept only if it has plenty of
+   answers and really narrows things down, and never if another prompt already has exactly the same answers. */
+const T_=t=>p=>p.tags.has(t),FACT=[
+ ['land','landlocked','has no coastline',T_('landlocked')],['land','island','is made up only of islands',T_('island')],
+ ['ocean','pacific','has a Pacific coast',T_('pacific')],['ocean','atlantic','has an Atlantic, Caribbean or North Sea coast',T_('atlantic')],['ocean','indian','has an Indian Ocean, Red Sea or Persian Gulf coast',T_('indian')],['ocean','med','has a Mediterranean coast',T_('med')],['ocean','caribc','has a Caribbean coast',T_('caribc')],
+ ['half','tropics','lies mostly in the tropics',p=>Math.abs(p.la)<23.4],['half','south','lies mostly south of the equator',p=>p.la<-1],['half','north','lies mostly north of the tropics',p=>p.la>23.4],['side','west','lies mostly west of Greenwich',p=>p.lo<0],['side','east','lies mostly east of Greenwich',p=>p.lo>0],
+ ['line','lines','is crossed by the equator or a tropic',T_('tropic')],
+ ['area','a1m','is bigger than a million square kilometres',p=>p.area>1e6],['area','aes','is bigger than Spain',p=>p.area>506000],['area','auk','is smaller than the United Kingdom',p=>p.area<242000],['area','abe','is smaller than Belgium',p=>p.area<30400],
+ ['pop','p100','has more than 100 million people',T_('big')],['pop','p30','has more than 30 million people',big(3e7)],['pop','p10','has more than 10 million people',big(1e7)],['pop','pmid','has between 1 and 10 million people',p=>p.pop>95e4&&p.pop<105e5],['pop','p5','has fewer than 5 million people',few(5e6)],['pop','p1','has fewer than a million people',T_('small')],
+ ['club','eumem','is in the European Union',T_('eumem')],['club','nato','is in NATO',T_('nato')],['club','cw','is in the Commonwealth',T_('cw')],['club','arab','is in the Arab League',T_('arab')],
+ ['lang','lang-en','has English as an official or main language',T_('lang-en')],['lang','french','has French as an official language',T_('french')],['lang','spanish','has Spanish as an official language',T_('spanish')],['lang','lang-ar','has Arabic as an official language',T_('lang-ar')],
+ ['money','cur-dollar','spends dollars',T_('cur-dollar')],['money','euro','uses the euro',T_('euro')],['faith','muslim','has Islam as its largest religion',T_('muslim')],['crown','monarchy','has a king, queen, emir or other monarch',T_('monarchy')],['road','left','drives on the left',T_('left')],
+ ['past','exbrit','was once part of the British Empire',T_('exbrit')],['past','exfran','was once ruled by France',T_('exfran')],['past','exiber','was once ruled by Spain or Portugal',T_('exiber')],['past','ussr','was once part of the Soviet Union',T_('ussr')],
+ ['nbs','nb4','borders at least four other countries',p=>p.nb.size>3],['nbs','nb12','borders only one or two other countries',p=>p.nb.size>0&&p.nb.size<3],['cap','capbig','has a capital that is not its largest city',T_('capbig')],['fire','onestar','has an active volcano',T_('onestar')],['flag','flagcross','has a cross on its flag',T_('flagcross')],['flag','animal','has an animal or bird on its flag',T_('animal')]
+].map(([g,id,say,f])=>({g,id,say,set:new Set(C.filter(f).map(p=>p.iso))}));
+const ZONES=[['af','an African country',T_('af')],['as','an Asian country',T_('as')],['eu','a European country',T_('eu')],['am','a country in the Americas',HERE.am],['oc','a country in Oceania',T_('oc')],['afas','a country in Africa or Asia',p=>p.tags.has('af')||p.tags.has('as')],['euas','a country in Europe or Asia',p=>p.tags.has('eu')||p.tags.has('as')]].map(([id,noun,f])=>({g:'zone',id,noun,set:new Set(C.filter(f).map(p=>p.iso))}));
+const MIX=[];{const both=(a,b)=>new Set([...a].filter(x=>b.has(x))),narrows=(m,a,b)=>m.size>=8&&m.size<=.82*Math.min(a.size,b.size);
+ for(const f of FACT)MIX.push({id:f.id,fam:f.g,noun:'a country that '+f.say,set:f.set,one:true});
+ for(const z of ZONES)for(const f of FACT){const m=both(z.set,f.set);if(narrows(m,z.set,f.set))MIX.push({id:z.id+'+'+f.id,fam:'mix '+f.g,noun:z.noun+' that '+f.say,set:m,zone:z.id.length===2})}
+ FACT.forEach((a,i)=>FACT.slice(i+1).forEach(b=>{if(a.g===b.g)return;const m=both(a.set,b.set);if(narrows(m,a.set,b.set))MIX.push({id:a.id+'+'+b.id,fam:'pair '+a.g,noun:`a country that ${a.say} and ${b.say}`,set:m})}))}
+const sig=set=>[...set].sort().join(''),had={country:new Set(),capital:new Set()};
+for(const q of PROMPTS){if(q.pool[0].kind==='country')had.country.add(sig(new Set(q.pool.map(p=>p.iso))));else if(q.fam==='capital'||q.fam==='regional capital')had.capital.add(sig(new Set(q.pool.map(p=>p.iso))))}
+// Town lists run to tens of thousands, so those are only gathered when a prompt is actually drawn
+const later=(id,topic,fam,text,lists,min)=>{const size=lists.reduce((t,l)=>t+l.length,0);if(size<min||byId[id])return;const e=lists.flatMap(l=>l.slice(0,3).map(p=>p.o)).sort((a,b)=>a-b);
+ const q={id,topic,fam,text,size,wide:size>=24,hard:e[2]>46,get pool(){return this._p??=lists.flat()}};PROMPTS.push(q);byId[id]=q};
+const byO=(a,b)=>a.o-b.o,TOWNS={},PROVS={},MEGA={};for(const c in byCAll()){TOWNS[c]=byCAll()[c].slice().sort(byO);MEGA[c]=TOWNS[c].filter(p=>p.f.includes('M'))}
+function byCAll(){return byCAll.m??=TW.reduce((m,p)=>((m[p.iso]=m[p.iso]||[]).push(p),m),{})}
+for(const p of KIND.adm)(PROVS[p.iso]=PROVS[p.iso]||[]).push(p);for(const c in PROVS)PROVS[c].sort(byO);
+const of=(m,set)=>[...set].map(c=>m[c]).filter(Boolean);
+for(const x of MIX){const k=sig(x.set);
+ if(!had.country.has(k)&&x.set.size>=12){had.country.add(k);country('x-'+x.id,x.fam,'Name '+x.noun,p=>x.set.has(p.iso),12)}
+ if(!had.capital.has(k)&&x.set.size>=12){had.capital.add(k);if(x.one||x.zone||x.set.size>=20)ask('xk-'+x.id,'city','capital mix','Name the capital of '+x.noun,CAPS.filter(p=>x.set.has(p.iso)),12)}
+ if(x.one||x.zone){later('xt-'+x.id,'city','town mix','Name a city or town in '+x.noun,of(TOWNS,x.set),60);later('xm-'+x.id,'city','million mix','Name a city of over a million people in '+x.noun,of(MEGA,x.set),14);later('xp-'+x.id,'region','state mix','Name a state, province or region in '+x.noun,of(PROVS,x.set),40);
+  for(const[k2,w,pool]of[['river','river',KIND.river],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS],['island','island',KIND.island],['range','mountain range',KIND.range]])if(!(k2==='island'&&x.id.includes('landlocked')))W('xw-'+k2+'-'+x.id,k2+' mix',`Name ${an(w)}${w} in ${x.noun}`,pool.filter(p=>p.in&&[...p.in].some(c=>x.set.has(c))),24)}}
+// One country at a time, all over the world
+for(const c in TOWNS)if(CNAME[c]&&TAGS[c]&&!byId['in-'+c])later('in-'+c,'inside','city in a country','Name a city or town in '+the(CNAME[c]),[TOWNS[c]],30);
+for(const c in PROVS)if(CNAME[c]&&!byId['ac-'+c]&&!byId['rg-'+c]&&!byId['rg-'+c+'r'])later('ac-'+c,'inside','regions','Name a state, province or region of '+the(CNAME[c]),[PROVS[c]],16);
+for(const[k,w,pool]of[['river','river',KIND.river],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS],['island','island',KIND.island]])for(const c in TAGS)W('one-'+k+'-'+c,k+' in one country',`Name ${an(w)}${w} in ${the(CNAME[c])}`,pool.filter(p=>p.in&&p.in.has(c)),20);
+const STATE={AL:'Alabama',AZ:'Arizona',AR:'Arkansas',CO:'Colorado',CT:'Connecticut',GA:'the state of Georgia',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington State',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',HI:'Hawaii',AK:'Alaska'};
+for(const k in STATE)later('su-'+k,'inside','United States','Name a city or town in '+STATE[k],[TOWNS.USA.filter(p=>p.st===k)],30);
+for(const[c,k,n]of[['GBR','ENG','England'],['GBR','SCT','Scotland'],['GBR','WLS','Wales'],['GBR','NIR','Northern Ireland'],['CAN','ON','Ontario'],['CAN','QC','Quebec'],['CAN','BC','British Columbia'],['CAN','AB','Alberta'],['AUS','NSW','New South Wales'],['AUS','VIC','the state of Victoria'],['AUS','QLD','Queensland'],['AUS','WA','Western Australia']])later('su-'+c+k,'inside','city in a country','Name a city or town in '+n,[TOWNS[c].filter(p=>p.st===k)],30);
+// First letters, continent by continent
+{const box={};for(const p of TW){const l=p.flat[0];if(l>='a'&&l<='z')for(const c of CONTS[p.iso]||[])(box[l+c]=box[l+c]||[]).push(p)}
+ for(const k in box)later('lt-'+k,'city','city by letter',`Name a city or town in ${CONT[k.slice(1)]} beginning with ${k[0].toUpperCase()}`,[box[k].sort(byO)],60);
+ for(const[k,w,pool]of[['river','river',RIVERS],['island','island',ISLES],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS]])for(const l of'abcdefghijklmnopqrstuvwxyz')W('lw-'+k+l,k+' by letter',`Name ${an(w)}${w} beginning with ${l.toUpperCase()}`,pool.filter(p=>strip(p.raw)[0]===l||p.flat[0]===l),24);
+ for(const l of'abcdefghijklmnopqrstuvwxyz')ask('lk-'+l,'city','capital by letter',`Name a capital city beginning with ${l.toUpperCase()}`,CAPS.filter(p=>p.flat[0]===l),10)}
+
 /* ---- scoring: every answer is worth exactly 10, 30, 60, 85 or 100 ----
    Answers are lined up from best known to rarest, then cut into bands. The 10 and 30 bands grow with the
    size of the list, but more slowly than it does, so prompts with many answers hold far more 60s and 85s. */

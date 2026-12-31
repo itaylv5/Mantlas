@@ -26,6 +26,7 @@ const pick=(a,r)=>a[Math.floor(r()*a.length)];
 const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces',inside:'Inside one country'};
 // Countries lead, the wider world follows. Most prompts are wide, with dozens or hundreds of answers.
 // Two in six are narrow, such as one region or one river basin
+const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.25*(/^pair/.test(f)?.35:/mix/.test(f)?.6:1)),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
  const extra=()=>{const x=r();return x<.42?'city':x<.78?'wild':x<.92?'region':'inside'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
@@ -33,7 +34,7 @@ const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
  // About every other trail holds one challenging prompt
  const tough=n===1?(r()<.12?0:-1):r()<.5?Math.floor(r()*n):-1;
  plan.forEach((g,i)=>{const of=(h,w,av)=>M.PROMPTS.filter(p=>p.topic===g&&p.hard===h&&(w===null||p.wide===w)&&!out.includes(p)&&!av.includes(p.id)),w=!thin.has(i);let all=of(i===tough,w,avoid);if(!all.length)all=of(false,w,avoid);if(!all.length)all=of(false,null,avoid);if(!all.length)all=of(false,null,[]);if(!all.length)all=M.PROMPTS.filter(p=>p.topic===g);
-  const least=Math.min(...all.map(p=>fam[p.fam]||0)),f=pick([...new Set(all.filter(p=>(fam[p.fam]||0)===least).map(p=>p.fam))],r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;out.push(p)});
+  const least=Math.min(...all.map(p=>fam[p.fam]||0)),f=draw(all.filter(p=>(fam[p.fam]||0)===least),r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;out.push(p)});
  return out};
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const LAUNCH='2026-12-30';
@@ -194,14 +195,16 @@ const swarm=names=>{save('names',names);start({mode:'swarm',prompts:choose(Math.
 let homeBug;
 const home=()=>{const back=()=>{run++;clearInterval(timer);G=null;S.clear();S.cam.cut(0);homeBug=newBug(0,COLOURS[0]);screen('home')};if(document.body.dataset.at==='home'||S.cam.x<25)back();else wipe(back);
  const s=trail(dayKey()),n=s?s.leaps.length:0;$('dailyNote').textContent=!n?'Six prompts, the same for everyone today':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
-$('daily').onclick=()=>daily();$('quit').onclick=()=>P?$('leaveBox').showModal():home();$('endless').onclick=endless;
+$('daily').onclick=()=>daily();$('quit').onclick=()=>P?$('leaveBox').showModal():home();
+// Endless is resting for now. Give a button the id "endless" and it works again
+if($('endless'))$('endless').onclick=endless;
 
 /* ---------- sheets ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('tiers').innerHTML=RANKS.slice(1).map((t,i)=>`<tr><td><span class="tag t${i+1}">${t.n}</span></td><td>${t.e}</td><td>${t.at}</td></tr>`).join('');
 $('kinds').innerHTML=Object.entries(TOPICS).map(([k,n],i)=>`<label><input type="radio" name="kind" value="${k}" id="k-${k}"${i?'':' checked'}><span>${n}</span></label>`).join('');
-const room=()=>{const k=new FormData($('freeForm')).get('kind');$('freeNote').textContent=`${M.PROMPTS.filter(p=>(k==='all'||p.topic===k)).length} prompts to draw from.`};$('freeForm').onchange=room;
-$('howBtn').onclick=()=>$('how').showModal();$('free').onclick=()=>{room();$('freeBox').showModal()};
+
+$('howBtn').onclick=()=>$('how').showModal();$('free').onclick=()=>$('freeBox').showModal();
 $('freeForm').onsubmit=()=>free(new FormData($('freeForm')).get('kind'));
 let crew=load('names',['Ana','Ben','Chidi']);
 const crewDraw=()=>{$('names').innerHTML=crew.map((n,i)=>`<label><i style="background:${COLOURS[i].m}"></i><input id="crew-${i}" maxlength="14" aria-label="Player ${i+1}" value="${esc(n)}"></label>`).join('');$('more').disabled=crew.length>5;$('less').disabled=crew.length<3};
@@ -319,11 +322,10 @@ $('past').onclick=()=>{const list=[];for(let i=1;i<400;i++){const k=dayKey(i);if
  $('pastNote').textContent=list.length?'Every trail since launch day, 30 December. These don’t count towards your streak.':'Mantlas launched on 30 December, so today’s trail is the very first. Finished days will collect here.';$('pastBox').showModal()};
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){$('pastBox').close();daily(b.dataset.day,false)}};
 $('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers);
- $('stats').innerHTML='<h2>Your record</h2>'+(s?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${s.n?Math.round(s.sum/s.n):0}</b>average trail</div><div><b class="big">${s.streak||0}</b>day streak, best ${s.top||0}</div><div><b class="big">${num(s.far||0)}</b>furthest endless run</div></div>
+ $('stats').innerHTML='<h2>Your record</h2>'+(s?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${s.n?Math.round(s.sum/s.n):0}</b>average trail</div><div><b class="big">${s.streak||0}</b>day streak, best ${s.top||0}</div><div><b class="big">${num(s.n)}</b>trails finished</div></div>
  <table><tbody>${[5,4,3,2,1,0].map(t=>`<tr><td style="width:7em">${t?RANKS[t].n:'No leap'}</td><td><div class="t${t}" style="height:22px;border-radius:6px;min-width:3px;width:${s.tiers[t]/y*100}%"></div></td><td>${s.tiers[t]}</td></tr>`).join('')}</tbody></table><p>Kept in this browser only.</p>`:'<p>Nothing yet. Finish a trail and your best score, streak and nicknames will show up here.</p>')+'<button class="go">Close</button>';
  $('stats').querySelector('button').onclick=()=>$('statBox').close();$('statBox').showModal()};
 
-$('count').textContent=`${num(M.PROMPTS.length)} prompts, ${num(Math.floor(M.PLACES.length/1000)*1000)}+ places. `;
 document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);measure();home();invited();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(f,30));let warm=0;const heat=()=>{for(let i=0;i<900&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}warm<M.PLACES.length?idle(heat):idle(()=>M.index())};idle(heat);
