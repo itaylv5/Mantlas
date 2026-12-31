@@ -47,8 +47,8 @@ window.makeScene = (root, calm) => {
 
   /* ---- light: dawn, noon, dusk, night, blended by distance ---- */
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), KEY = [0, .28, .58, .84, 1];
-  const SKY = [['#f3d58c', '#f3d58c', '#f0c27a'], ['#c9d8a8', '#dfe0b0', '#f0dfa4'], ['#d9683c', '#e58a4a', '#f0b45e'], ['#16283a', '#1e3c4a', '#2f5a5a'], ['#132334', '#1a3543', '#2b5454']].map(a => a.map(hex));
-  const TINT = [[255, 190, 90, .06], [255, 255, 255, 0], [110, 30, 30, .22], [8, 22, 46, .56], [6, 18, 42, .6]];
+  const SKY = [['#f3d58c', '#f3d58c', '#f0c27a'], ['#c9d8a8', '#dfe0b0', '#f0dfa4'], ['#8f3f38', '#d9683c', '#efa14f'], ['#16283a', '#1e3c4a', '#2f5a5a'], ['#132334', '#1a3543', '#2b5454']].map(a => a.map(hex));
+  const TINT = [[255, 190, 90, .06], [255, 255, 255, 0], [52, 22, 44, .34], [8, 22, 46, .56], [6, 18, 42, .6]];
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), rgb = a => `rgb(${a.map(Math.round).join()})`;
   const up = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 
@@ -61,11 +61,11 @@ window.makeScene = (root, calm) => {
   const strip = (k, speed) => { const t = tiles[k]; if (!t) return; const u = api.u, w = TILE * u, [y, h] = SPEC[k], o = px() * speed; for (let x = -(((o % w) + w) % w); x < W; x += w) c.drawImage(t, x, y * u - api.lift.x * (.25 + .75 * speed), w + .6, h * u) };
   const biome = k => k < 0 ? 'leafy' : ['leafy', 'leafy', 'reeds', 'reeds', 'glow', 'glow', 'glow'][k % 7];
   const draw = dt => {
-    const u = api.u, L = api.lift.x, m = Math.max(0, api.cam.x) % 1200, p = (m > 600 ? 1200 - m : m) / 600; let i = 0; while (i < 3 && p > KEY[i + 1]) i++; const t = up(p, KEY[i], KEY[i + 1]), sky = SKY[i].map((a, j) => mix(a, SKY[i + 1][j], t)), night = up(p, .64, .86), day = 1 - night;
+    const u = api.u, L = api.lift.x, m = Math.max(0, api.cam.x) % 1200, p = .5 + .5 * (m > 600 ? 1200 - m : m) / 600; let i = 0; while (i < 3 && p > KEY[i + 1]) i++; const t = up(p, KEY[i], KEY[i + 1]), sky = SKY[i].map((a, j) => mix(a, SKY[i + 1][j], t)), night = up(p, .64, .86), day = 1 - night;
     let g = c.createLinearGradient(0, 0, 0, 560 * u); g.addColorStop(0, rgb(sky[0])); g.addColorStop(.55, rgb(sky[1])); g.addColorStop(1, rgb(sky[2])); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // Sun, then moon
     const orb = (x, y, col, a) => { if (a <= 0) return; c.fillStyle = col; c.globalAlpha = a * .22; c.beginPath(); c.arc(x, y, 128 * u, 0, 7); c.fill(); c.globalAlpha = a; c.beginPath(); c.arc(x, y, 92 * u, 0, 7); c.fill(); c.globalAlpha = 1 };
-    orb(W * (.6 + p * .18), u * (300 - 130 * Math.sin(Math.PI * Math.min(1, p / .78)) + 130 * up(p, .5, .8)) - L * .1, '#e4703a', 1 - up(p, .7, .8)); orb(W * .68, u * (300 - 90 * up(p, .72, 1)) - L * .1, '#f0e2b6', up(p, .74, .88));
+    orb(W * (.6 + p * .18), u * (300 - 130 * Math.sin(Math.PI * Math.min(1, p / .78)) + 130 * up(p, .5, .8)) - L * .1, '#f6c066', 1 - up(p, .7, .8)); orb(W * .68, u * (300 - 90 * up(p, .72, 1)) - L * .1, '#f0e2b6', up(p, .74, .88));
     strip('far', .18);
     strip('mid', .42);
     g = c.createLinearGradient(0, 300 * u - L, 0, 540 * u - L); const hz = sky[1].map(Math.round).join(); g.addColorStop(0, `rgba(${hz},0)`); g.addColorStop(1, `rgba(${hz},.22)`); c.fillStyle = g; c.fillRect(0, 300 * u - L, W, 240 * u);

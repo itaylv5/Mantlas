@@ -23,12 +23,12 @@ $('sound').onclick=()=>{loud=!loud;save('sound',loud);soundLabel()};
 /* ---------- choosing prompts ---------- */
 const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
-const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces',inside:'Inside one country'};
+const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces'};
 // Countries lead, the wider world follows. Most prompts are wide, with dozens or hundreds of answers.
 // Two in six are narrow, such as one region or one river basin
 const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.25*(/^pair/.test(f)?.35:/mix/.test(f)?.6:1)),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
- const extra=()=>{const x=r();return x<.42?'city':x<.78?'wild':x<.92?'region':'inside'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
+ const extra=()=>{const x=r();return x<.45?'city':x<.84?'wild':'region'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
  const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.75?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
  // About every other trail holds one challenging prompt
