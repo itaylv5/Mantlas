@@ -53,10 +53,10 @@ button{box-shadow:inset 0 -6px 0 #0003,inset 0 3px 0 #ffffff1f}#top button,.link
 .meter span{display:inline-block;padding:2px 14px;font-weight:700;font-size:16px}
 .post{width:46px;height:64px;margin:-64px 0 0 -23px;text-align:center;font-weight:700;font-size:16px;line-height:27px;background:linear-gradient(#f3dcae,#f3dcae) 0 0/100% 29px no-repeat}
 .post::before{content:"";position:absolute;left:20px;top:28px;width:7px;height:38px;background:#7a3a1f}
-.sign{margin:-3px 0 0;z-index:2}
-.sign em{border:0;color:var(--cream);position:absolute;left:0;top:calc(var(--u)*13);transform:translateX(-50%);font-style:normal;font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap;background:var(--paper);padding:3px 10px;}
-.sign.off em{display:none}
-
+.mark i{position:absolute;left:0;top:calc(var(--u)*34 - var(--px)*3);width:var(--px);height:calc(var(--px)*3);background:var(--cream);opacity:.75}
+.mark b{position:absolute;left:0;top:calc(var(--u)*34 + 3px);transform:translateX(-50%);font-size:16px;line-height:1;color:var(--cream)}
+.mark.full b{color:var(--sun)}.mark.five i{top:calc(var(--u)*34 - var(--px)*2);height:calc(var(--px)*2);opacity:.5}.mark.five b{font-weight:400;opacity:.6}
+.mark.hit b{background:var(--sun);color:var(--ink);opacity:1;font-weight:700;padding:3px 6px;margin-top:-3px;z-index:1}
 .best{margin:-96px 0 0 -3px;width:6px;height:96px;background:#7a3a1f;}
 .best em{position:absolute;left:6px;top:2px;font-style:normal;font-weight:700;font-size:16px;white-space:nowrap;background:var(--sun);padding:3px 18px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)}
 .end{width:calc(var(--u)*360);margin:calc(var(--u)*-430) 0 0 calc(var(--u)*-60)}
@@ -252,7 +252,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 <dialog id="how"><div>
   <h2>How to play</h2>
   <p>A trail is six prompts with 30 seconds each, mostly about countries and regions of the world. There are no hints and no skips. Type any real answer that fits. Small spelling slips are forgiven, and a wrong guess only costs you time.</p>
-  <p>Every answer is worth 10, 30, 60, 85 or 100 points, and the mantis leaps that far. Obvious answers barely move it. Rare ones send it flying.</p>
+  <p>Every answer is worth 10, 30, 60, 85 or 100 points, and the mantis leaps that far. Obvious answers barely move it. Rare ones send it flying. You can use each place once per trail.</p>
   <table><tbody id="tiers"></tbody></table>
   <p>Each prompt has at least one Mythic answer: the rarest we know of that still fits. When the game is over, you can open any prompt to see every answer and what it was worth.</p>
   <p id="tallyNote" hidden>When you finish a daily or free play trail, your score is added to an anonymous tally so everyone can see the curve. No names or answers are sent.</p>

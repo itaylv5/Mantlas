@@ -61,7 +61,7 @@ let typed=0;
 const layout=()=>{const{w,h}=base,small=w<=760,at=document.body.dataset.at,roomy=w>=1700&&h>=880,room=small?(h<560?200:254):h<620?196:roomy?372:248,de=document.documentElement.style;
  de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',1);de.setProperty('--card',(roomy?228:room-(small?18:20))+'px');document.body.classList.toggle('roomy',roomy);S.size(w,Math.max(190,h-room),h);
  const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'&&!small&&h>=560?2:1;
- S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-46):Math.min(kb,Math.max(0,feet-(small?104:70)-182*S.u))};
+ S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-60):Math.min(kb,Math.max(0,feet-(small?104:70)-182*S.u))};
 // A phone's keyboard slides the card and the camera up. It never resizes the scene
 const measure=()=>{const w=innerWidth,h=innerHeight,vv=window.visualViewport,typing=document.activeElement===$('answer');clearTimeout(settle);if(typing)typed=Date.now();
  if(w===base.w&&h<base.h-90&&typing){kb=base.h-h;own=0}
@@ -74,25 +74,28 @@ const screen=at=>{document.body.dataset.at=at;$('home').inert=at!=='home';$('doc
 // A leaf-green curtain for the big jumps along the trail
 let veiled=0;const wipe=f=>{const me=++veiled;if(calm)return f();const o={fill:'forwards',easing:'cubic-bezier(.5,0,.5,1)'},v=$('veil');v.animate([{transform:'translateY(120%)'},{transform:'none'}],{duration:260,...o});setTimeout(()=>{if(me!==veiled)return;f();v.animate([{transform:'none'},{transform:'translateY(-120%)'}],{duration:380,...o})},280)};
 const arch=`<svg viewBox="0 0 360 450"><path fill="#23483c" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><g fill="#23483c"><ellipse cx="90" cy="96" rx="86" ry="46"/><ellipse cx="270" cy="96" rx="86" ry="46"/><ellipse cx="180" cy="52" rx="104" ry="50"/></g></svg>`;
-const dress=(posts,best)=>{for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.pixelate(arch,360,450,S.put('end',607,'<canvas></canvas>').e.firstChild);if(best>0)S.put('best',best,'<em>Your best</em>')};
+// A ruler along the ground: a numbered mark every 10 points, and a smaller one on each 5, where an 85 can land you
+let marks={};
+const ruler=()=>{marks={};for(let n=0;n<=600;n+=5)marks[n]=S.put(n%100===0?'mark full':n%10?'mark five':'mark',n,`<i></i><b>${n}</b>`)};
+const reach=n=>{if(marks[n])marks[n].e.classList.add('hit')};
+const dress=(posts,best)=>{if(posts===6)ruler();else marks={};for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.pixelate(arch,360,450,S.put('end',607,'<canvas></canvas>').e.firstChild);if(best>0)S.put('best',best,'<em>Your best</em>')};
 
 /* ---------- game ---------- */
 let G=null,timer=0;
 const player=()=>G.ps[G.turn],total=p=>p.leaps.reduce((s,l)=>s+l.s,0),solo=()=>G.ps.length<2;
 let shown='';
 const show=id=>{['ready','ask','landed','final'].forEach(x=>$(x).hidden=x!==id);if(id!==shown&&!calm)$(id).animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.9,.25,1)'});shown=id};
-const placeSign=(p,l)=>{const old=p.signs[p.signs.length-1];if(old)old.e.classList.add('off');const s=S.put('sign',total(p),`<em>${esc(l.n)}</em>`);s.e.style.setProperty('--pin',solo()?'#c8372d':p.c.m);p.signs.push(s)};
 const start=(o,resume)=>{
  run++;clearInterval(timer);const to=resume?resume.leaps.reduce((t,l)=>t+l.s,0):0;if(Math.abs(S.cam.x-to)>25)return wipe(()=>begin(o,resume));begin(o,resume)};
 const begin=(o,resume)=>{
  run++;S.clear();if(o.prompts.some(q=>q.isle))M.loadIsles();
  G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:o.round>0?o.round:0,turn:o.me||0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
-  ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[],signs:[]}))};
+  ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[]}))};
  const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.mode==='daily'&&o.count?tally().best||null:null);
  G.ps.forEach(p=>p.bug=newBug(0,p.c));
  if(G.mode==='party')G.ps.forEach((p,i)=>{const lane=(i-G.turn+G.ps.length)%G.ps.length;p.bug.dx=-52*lane;p.bug.e.classList.toggle('back',lane>0);const t=document.createElement('span');t.className='who';t.textContent=lane?p.name:'You';p.bug.e.append(t);
-  for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.n&&!lane)placeSign(p,l)}p.bug.move(total(p))});
- if(resume){const p=player();for(const l of resume.leaps){p.leaps.push(l);if(l.n)placeSign(p,l)}G.round=p.leaps.length;p.bug.move(total(p));G.fresh=true}
+  for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.s&&!lane)reach(total(p))}p.bug.move(total(p))});
+ if(resume){const p=player();for(const l of resume.leaps){p.leaps.push(l);if(l.s)reach(total(p))}G.round=p.leaps.length;p.bug.move(total(p));G.fresh=true}
  S.cam.cut(total(player()));screen('game');head();
  if(G.mode==='party'){S.trail.append(player().bug.e);$('readyGo').hidden=true;show('ready');$('readyText').textContent='Get ready, the swarm is off!';return}
  $('readyGo').hidden=false;G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
@@ -102,7 +105,7 @@ const head=()=>{const p=player();
  $('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(total(p))};
 
 // Before the first prompt, and between swarm players, wait for a tap
-const gate=()=>{const p=player();G.ps.forEach(q=>{q.bug.e.classList.toggle('back',q!==p);q.signs.forEach((s,i)=>s.e.classList.toggle('off',q!==p||i<q.signs.length-1))});S.trail.append(p.bug.e);head();
+const gate=()=>{const p=player();G.ps.forEach(q=>q.bug.e.classList.toggle('back',q!==p));S.trail.append(p.bug.e);head();
  if(solo()&&p.leaps.length&&!G.fresh)return prompt();G.fresh=false;
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
  $('readyGo').focus({preventScroll:true});go(total(p))};
@@ -121,7 +124,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)r
  // The long island list may still be on its way
  if(!r.hit&&!r.taken&&q.isle&&!M.islesIn()){const at=G,round=G.round;say('Checking the map…');await M.loadIsles();if(G!==at||G.round!==round||G.busy||$('ask').hidden)return;r=M.find(text,q,used())}
  if(r.hit)return G.mode==='party'?partyLeap(r.hit):leap(r.hit);
- if(r.taken)return say(`${r.taken.name} is already taken. Try another.`,true);
+ if(r.taken)return say(player().leaps.some(l=>l.n===r.taken.name)?`You’ve already used ${r.taken.name} on this trail. Each place counts once.`:`${r.taken.name} is already taken. Try another.`,true);
  if(r.other)return say(`${r.other.name} is real, but it doesn’t fit this prompt.`,true);
  say(`We can’t find “${text}” for this prompt. Check the spelling or try another.`,true)};
 // One leap per answer: crouch, fly, land. Its length is the score, and the nickname climbs on the way
@@ -142,7 +145,7 @@ const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H
 const soar=async(p,l,lead)=>{const from=total(p),s=l.s,meter=S.put(lead?'meter':'meter small',from,'<b></b><span class="tag"></span>'),n=meter.e.firstChild,t=meter.e.lastChild;t.hidden=true;meter.dx=p.bug.dx||0;let seen=0;
  const ok=await fly(p,from,s,(x,h,v)=>{meter.move(x,h);if(n.textContent===String(v))return;n.textContent=v;if(lead)$('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(from+v);
   const k=tier(v);if(k!==seen){seen=k;t.hidden=!k||!lead;t.className='tag t'+k;t.textContent=RANKS[k].n;if(!calm&&lead)t.animate([{transform:'scale(.5)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:260});if(k===5){paintBug(p.bug,GOLD);if(lead)sfx.ultra()}else if(k&&lead)sfx.climb(k)}},lead);if(!ok)return false;
- p.leaps.push(l);keep();if(lead){placeSign(p,l);if(s<100)sfx.land(tier(s))}
+ p.leaps.push(l);keep();if(lead){reach(total(p));if(s<100)sfx.land(tier(s))}
  setTimeout(()=>{meter.e.classList.add('out');setTimeout(()=>meter.drop(),400);paintBug(p.bug,p.c)},s===100?2600:1500);return true};
 const leap=async place=>{const p=player(),q=G.prompts[G.round],s=M.score(q,place);clearInterval(timer);if(bar)bar.pause();G.busy=true;$('answer').blur();
  const l={q:q.id,n:place.name,w:M.where(place),s};G.taken.add(place.name);
@@ -199,7 +202,7 @@ setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNe
 const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
  const far=load('stats2',{})||{},past=days(),rest=Object.keys(past).filter(k=>k!==G.day).map(k=>past[k].reduce((a,b)=>a+b,0)),daily1=G.mode==='daily'&&G.count,kept=daily1&&past[G.day]?past[G.day].reduce((a,b)=>a+b,0):null,newBest=!again&&one&&t>0&&(G.mode==='endless'?far.runs&&t>(far.far||0):daily1&&kept===t&&rest.length>0&&t>Math.max(...rest));
  if(!again){sfx.end();if(G.mode==='endless')save('stats2',{...far,far:Math.max(far.far||0,t),runs:(far.runs||0)+1})}
- G.ps.forEach(q=>{q.bug.e.classList.remove('back');q.signs.forEach(s=>s.e.classList.toggle('off',q!==p))});
+ G.ps.forEach(q=>q.bug.e.classList.remove('back'));
  // Only now, with the trail over, does each prompt open up to show every answer and what it was worth
  const reveal=(q,i)=>{const l=p.leaps[i]||{};return`<details data-i="${i}"><summary><span><b>${esc(q.text)}</b>${one?`<br>${l.n?'You said '+esc(l.n):'No answer'}`:''}</span>${one?`<span class="tag t${tier(l.s||0)}">${l.s||0}</span>`:''}</summary><div class="all"></div></details>`},
   answers=(one?'<section id="curve" hidden></section>':'')+'<h2>Every possible answer</h2><p>Open a prompt to see what each answer was worth.</p><div id="answers">'+G.prompts.slice(0,p.leaps.length).map(reveal).join('')+'</div>';
