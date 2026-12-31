@@ -117,6 +117,12 @@ body[data-at=home] #top{transform:translate(-50%,-150%);visibility:hidden;transi
 .t1{background:#dccfa4!important;color:var(--ink)}.t2{background:#a9c24a!important;color:var(--ink)}.t3{background:#f3a712!important;color:var(--ink)}.t4{background:#ee6c2b!important;color:var(--ink)}.t5{background:linear-gradient(100deg,#fbe3ae 0 20%,#f3a712 20% 40%,#ee8a3a 40% 60%,#f3a712 60% 80%,#fbe3ae 80%)!important;color:var(--ink)}.t0{background:#b3a37c!important;color:var(--ink)}
 .others{display:flex;flex-wrap:wrap;gap:6px 7px;align-items:center}
 .others span{background:var(--soft);border-radius:8px;padding:3px 10px;font-size:15px}
+/* how everyone did */
+#curve{--curve-below:#ee6c2b;--curve-rest:#ecd9a6;display:grid;gap:9px;border:var(--line);border-radius:18px;padding:16px 16px 12px;background:#fffaea}
+#curve h2{font-size:clamp(20px,3vw,27px)}
+#curve svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+#curve text{font:500 13px Jost,sans-serif;fill:var(--ink)}#curve .lab{font-weight:700;font-size:15px;paint-order:stroke;stroke:#fffaea;stroke-width:5px}
+#curve .tip{font-size:15px}
 #answers{display:grid;gap:8px}
 details{border:2.5px solid var(--ink);border-radius:14px;background:var(--soft)}
 summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none;min-height:48px;border-radius:14px}
@@ -256,6 +262,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
   <p>Every answer is worth 10, 30, 60, 85 or 100 points, and the mantis leaps that far. Obvious answers barely move it. Rare ones send it flying.</p>
   <table><tbody id="tiers"></tbody></table>
   <p>Each prompt has at least one Ultamantis answer: the rarest we know of that still fits. When the game is over, you can open any prompt to see every answer and what it was worth.</p>
+  <p id="tallyNote" hidden>When you finish a daily or free play trail, your score is added to an anonymous tally so everyone can see the curve. No names or answers are sent.</p>
   <p id="credit">Towns from GeoNames (CC BY 4.0), places from Natural Earth, country facts from mledoze/countries (ODbL). Rarity is our own estimate.</p>
   <button class="go" data-close>Got it</button>
 </div></dialog>
@@ -316,6 +323,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 <script src="scene.js"></script>
 <script src="atlas.js"></script>
 <script src="prompts.js"></script>
+<script src="curve.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+rules_version = '2';
+// The Mantlas score tally. Anyone may read a trail's tally and add one finished score to it.
+// Nobody can change, lower or delete counts, list the collection, or store anything else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{id} {
+      function next() { return request.resource.data; }
+      // k names the one score being counted: a multiple of 5 from 0 to 600
+      function goodKey() { return next().k is string && next().k.matches('^s(0|5|[1-9][05]|[1-5][0-9][05]|600)$'); }
+      function goodTrail() { return id.matches('^(free|day-2026-12-3[01]|day-20(2[7-9]|3[0-9])-[01][0-9]-[0-3][0-9])$'); }
+
+      allow get: if true;
+      allow create: if goodTrail() && goodKey()
+        && next().keys().hasOnly(['k', next().k])
+        && next()[next().k] == 1;
+      allow update: if goodKey()
+        && next().diff(resource.data).affectedKeys().hasOnly(['k', next().k])
+        && next()[next().k] == resource.data.get(next().k, 0) + 1;
+    }
+  }
+}

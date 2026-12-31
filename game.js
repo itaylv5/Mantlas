@@ -161,6 +161,7 @@ const advance=()=>{const n=G.ps.length;
  G.round>=G.prompts.length?finish():gate()};
 
 /* ---------- the end ---------- */
+const Curve=makeCurve();$('tallyNote').hidden=!Curve.on;
 const SQ=['⬛','⬜','🟩','🟨','🟪','🌟'];
 const record=p=>{const s=load('stats2',null)||(o=>({n:0,best:0,sum:0,tiers:[0,0,0,0,0,0],streak:o.streak||0,last:o.last,top:o.top||0}))(load('stats',{})),t=total(p);
  p.leaps.forEach(l=>s.tiers[tier(l.s)]++);
@@ -181,7 +182,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  G.ps.forEach(q=>{q.bug.e.classList.remove('back');q.signs.forEach(s=>s.e.classList.toggle('off',q!==p))});
  // Only now, with the trail over, does each prompt open up to show every answer and what it was worth
  const reveal=(q,i)=>{const l=p.leaps[i]||{};return`<details data-i="${i}"><summary><span><b>${esc(q.text)}</b>${one?`<br>${l.n?'You said '+esc(l.n):'No answer'}`:''}</span>${one?`<span class="tag t${tier(l.s||0)}">${l.s||0}</span>`:''}</summary><div class="all"></div></details>`},
-  answers='<h2>Every possible answer</h2><p>Open a prompt to see what each answer was worth.</p><div id="answers">'+G.prompts.slice(0,p.leaps.length).map(reveal).join('')+'</div>';
+  answers=(one?'<section id="curve" hidden></section>':'')+'<h2>Every possible answer</h2><p>Open a prompt to see what each answer was worth.</p><div id="answers">'+G.prompts.slice(0,p.leaps.length).map(reveal).join('')+'</div>';
  const what=G.mode==='daily'?niceDay(G.day):G.mode==='endless'?'endless':'free play',share=`Mantlas, ${what}\n${num(t)}${G.mode==='endless'?' points':' of 600'} 🌿 ${RANKS[tier(avg)].n}\n${p.leaps.slice(0,60).map(l=>SQ[tier(l.s)]).join('')}`;
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('Deep mantis</b> mantis','Deep mantis</b>').replace('Ultamantis</b> mantis','Ultamantis</b>').replace('a <b>Locked in','a <b>locked-in').replace('an <b>Egg case</b> mantis','a mantis <b>still in its egg case</b>')+`
@@ -192,6 +193,10 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
  $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Set(G.ps.map(x=>(x.leaps[d.dataset.i]||{}).n)))}});
  $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
+ if(one&&/daily|free/.test(G.mode)&&p.leaps.length===LEAPS){
+  // A daily trail counts once per browser. Every finished free trail counts
+  const day=G.mode==='daily',id=day?'day-'+G.day:'free',fresh=day?!load('sent-'+id,false):!again;
+  Curve.show($('curve'),id,t,{add:fresh,who:day?(G.count?'today’s trail':'this trail'):'free play'}).then(ok=>{if(ok&&day)save('sent-'+id,true)})}
  if(one)$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};
 };
 
