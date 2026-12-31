@@ -1,12 +1,11 @@
-// The hero, drawn like an old printed cartoon: ink outlines, flat colour, goggles, striped scarf and little boots.
+// The hero, drawn like an old printed cartoon: ink outlines, flat colour, goggles, scarf and little boots.
 // Moved by CSS: breathing, blinking and grooming at rest. Under .fly the wings pop out and beat.
 // Colours come from CSS variables so every player in a swarm gets their own mantis.
 window.mantis = (() => {
   // A limb is a thick ink line with a thinner coloured line on top
   const limb = (d, w, c) => `<path d="${d}" stroke="var(--ink)" stroke-width="${w + 5}"/><path d="${d}" stroke="var(--${c})" stroke-width="${w}"/>`;
-  const boot = (x, y) => `<path fill="var(--w)" stroke="var(--ink)" stroke-width="3" d="M${x - 6} ${y - 13}H${x + 6}V${y - 4}Q${x + 17} ${y - 4} ${x + 17} ${y + 5}H${x - 7}Z"/><path stroke="#fff3d6" stroke-width="2.6" d="M${x - 4} ${y - 9}H${x + 4}"/>`;
-  // One wing: three printed bands from tip to root, then veins
-  const wing = (name, tip, mid, root, veins) => `<g class="${name}"><path fill="#f3a712" d="${tip}"/><path fill="#ee6c2b" stroke="none" d="${mid}"/><path fill="#c8372d" stroke="none" d="${root}"/><path fill="none" stroke-width="2.4" d="${veins}"/><path fill="none" d="${tip}"/></g>`;
+  const boot = (x, y) => `<path fill="var(--w)" stroke="var(--ink)" stroke-width="3" d="M${x - 6} ${y - 13}H${x + 6}V${y - 4}Q${x + 17} ${y - 4} ${x + 17} ${y + 5}H${x - 7}Z"/>`;
+  const wing = (name, d) => `<g class="${name}"><path fill="#f3e3b4" d="${d}"/></g>`;
   const svg = `
 <svg class="mantis" viewBox="0 0 260 220" aria-hidden="true">
   <ellipse class="shade" cx="100" cy="208" rx="92" ry="7" fill="var(--ink)" opacity=".25"/>
@@ -16,16 +15,14 @@ window.mantis = (() => {
   </g>
   <g class="body" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
     <g class="wings">
-      ${wing('hind', 'M116 116C92 74 46 52 14 62C8 88 34 118 70 124C92 128 108 126 116 116Z', 'M116 116C96 84 62 68 36 72C34 94 54 114 78 120C96 124 110 122 116 116Z', 'M116 116C102 96 82 86 64 88C66 102 78 112 92 116C104 119 112 118 116 116Z', 'M112 115C90 94 58 78 26 74M110 118C88 108 60 100 38 102')}
-      ${wing('fore', 'M124 114C122 70 98 28 66 14C52 44 66 92 102 118C112 122 122 122 124 114Z', 'M124 114C120 82 102 54 80 42C72 64 82 96 106 116C114 120 122 120 124 114Z', 'M124 114C120 96 110 80 96 72C92 86 100 102 112 114C118 118 123 118 124 114Z', 'M119 110C112 78 96 48 74 28M114 114C98 92 84 72 76 52')}
+      ${wing('hind', 'M116 116C92 74 46 52 14 62C8 88 34 118 70 124C92 128 108 126 116 116Z')}
+      ${wing('fore', 'M124 114C122 70 98 28 66 14C52 44 66 92 102 118C112 122 122 122 124 114Z')}
     </g>
     <path fill="var(--md)" d="M132 112C108 104 62 116 14 158C10 164 16 168 24 167C70 168 116 150 134 128Z"/>
     <path fill="var(--ml)" stroke="none" d="M100 146C76 158 48 163 28 163C48 152 70 142 98 138Z"/>
-    <path fill="none" stroke-width="2.2" d="M88 141Q91 148 88 154M69 148Q72 155 69 160M50 154Q53 159 50 163"/>
     <g class="cover">
       <path fill="var(--m)" d="M136 106C108 96 54 108 4 156C46 146 104 146 134 126Z"/>
       <path fill="none" stroke="var(--ml)" stroke-width="4" d="M122 107C96 104 64 114 40 131"/>
-      <path fill="none" stroke-width="2.2" d="M126 115C96 114 60 126 30 144M127 122C104 122 84 128 62 136"/>
     </g>
     <g class="front">
       <g class="far" fill="none">${limb('M168 82L196 108', 8, 'md')}${limb('M196 108L222 70', 12, 'md')}${limb('M222 70L212 104L218 110', 5, 'md')}</g>
@@ -33,10 +30,8 @@ window.mantis = (() => {
       <path fill="var(--ml)" stroke="none" d="M137 124C154 111 170 89 176 69C170 84 153 105 133 118Z"/>
       <g class="scarf">
         <path fill="var(--w)" d="M158 74C142 78 128 88 104 84C108 92 114 95 122 95C116 101 108 105 98 106C122 114 152 100 166 82Z"/>
-        <path fill="none" stroke="#fff3d6" stroke-width="4" d="M137 87L141 99M120 88L124 104"/>
       </g>
       <path fill="var(--w)" d="M154 65C166 72 178 74 187 70C190 78 188 84 183 86C170 87 157 82 149 75Z"/>
-      <path fill="none" stroke="#fff3d6" stroke-width="4" d="M165 73L163 82M177 75L176 84"/>
       <g class="near" fill="none">${limb('M158 92L182 124', 9, 'm')}${limb('M182 124L212 86', 14, 'm')}<path stroke="var(--ml)" stroke-width="4" d="M182 117L205 89"/>
         <path fill="var(--ink)" stroke="none" d="M195 121l10 4l-3 -12ZM205 109l10 4l-3 -12Z"/>${limb('M212 86L205 124L212 132', 6, 'md')}</g>
       <g class="head">

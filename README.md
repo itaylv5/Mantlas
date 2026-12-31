@@ -35,4 +35,8 @@ Every push to `main` is checked and published to GitHub Pages by `.github/workfl
 - Rivers, seas, mountains and regions: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Country facts: [mledoze/countries](https://github.com/mledoze/countries), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The country data in `atlas.js` is shared under the same licence.
 
-Rarity is an estimate, not a record of what players answer.
+## How rarity works
+
+Every answer is judged on two things. **Fame** is cross-checked between how often a name is written in English ([wordfreq](https://github.com/rspeer/wordfreq), data CC BY-SA 4.0), how many languages have a name for a town (GeoNames, via geonamescache), air traffic ([OurAirports](https://ourairports.com/data/), public domain) and the CIA World Factbook (public domain, via [factbook.json](https://github.com/factbook/factbook.json)). **Oddness** is how surprising a place is for that exact prompt: Iraq is famous, but few people know it has 58 km of coast. Oddness is measured where it can be, and judged by hand in `build/odd.txt` where it can't.
+
+`node build/check.js` tests the result against about 400 answers with a widely agreed value. It is still an estimate, not a record of what players answer.

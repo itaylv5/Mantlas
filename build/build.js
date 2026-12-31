@@ -11,6 +11,10 @@ const r1=n=>Math.round(n*10)/10,clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(
 const clean=s=>s.replace(/[\/|~;]/g,' ').replace(/\s+/g,' ').trim();
 // Obscurity runs from 10 (everyone says it) to 99
 const TIER=[0,15,36,55,74,91];
+// Cross-checked fame and oddness, made by fame.py
+const FAME=JSON.parse(fs.readFileSync(path.join(here,'fame.json')));
+// How often a name is written in English, as an obscurity. A name that is also an everyday word (Nice, Split, Orange) can't be trusted, so it only counts when the other evidence agrees
+const byWord=(names,rest)=>{const z=Math.max(...names.map(n=>FAME.zipf[norm(n)]||0)),o=Math.max(8,96-17*z);return o<rest-24?rest-8:o};
 
 /* ---- countries ---- */
 const fix={SDS:'SSD',KOS:'XKX',PSX:'PSE'},c50={};
@@ -26,7 +30,7 @@ const seen={},contOf={};for(const l of txt('countries.txt')){const[t,...cs]=l.sp
 const PALIAS={GBR:['England'],LKA:['Ceylon'],IRL:['Republic of Ireland','Eire'],IRN:['Persia'],THA:['Siam'],KHM:['Kampuchea'],BLZ:['British Honduras'],BLR:['Belorussia','White Russia'],ZWE:['Rhodesia'],BEN:['Dahomey'],BFA:['Upper Volta']};
 const countries=[];
 for(const c in seen){const p=c50[c],w=wc[c];if(!w)console.log('no country facts',c);
- const n=[...(alias[c]||[p.name_long||p.name]),...(PALIAS[c]||[])],k=contFix[c]||cont[p.continent];tag(c,k);if(both[c])tag(c,both[c]);contOf[c]=[k,both[c]].filter(Boolean);
+ const n=[...(alias[c]||[p.name_long||p.name]),...(PALIAS[c]||[])],k=contFix[c]||cont[p.continent];tag(c,k);if(both[c])tag(c,both[c]);contOf[c]=[k,both[c]].filter(Boolean);seen[c]=Math.round(FAME.country[c]??seen[c]);
  const pop=p?p.pop_est:11000;if(pop<1e6)tag(c,'small');if(pop>1e8)tag(c,'big');
  const cur=Object.values(w.currencies||{}).map(x=>x.name.toLowerCase()).join(' ');for(const m of['dollar','pound','peso','dinar','rupee','shilling','franc'])if(cur.includes(m)&&c!=='ZWE')tag(c,'cur-'+m);if(/kron|krón|korun/.test(cur))tag(c,'cur-krone');
  const lang=Object.values(w.languages||{});if(lang.includes('English'))tag(c,'lang-en');if(lang.includes('Arabic')&&c!=='ISR')tag(c,'lang-ar');
@@ -43,7 +47,7 @@ const isCap={ZAF:['pretoria','cape town','bloemfontein'],MMR:['naypyidaw'],CIV:[
 const twin={queenstown:'NZL',cambridge:'GBR',perth:'AUS',halifax:'CAN',granada:'ESP',valencia:'ESP',cork:'IRL',medina:'SAU',hyderabad:'IND','san jose':'USA',oxford:'GBR',bristol:'GBR',alexandria:'EGY',santiago:'CHL',georgetown:'GUY',portland:'USA',darwin:'AUS',wellington:'NZL',birmingham:'GBR',manchester:'GBR',florence:'ITA',athens:'GRC',vienna:'AUT',naples:'ITA',nice:'FRA',galway:'IRL',verona:'ITA',lyon:'FRA',porto:'PRT',columbus:'USA',phoenix:'USA',rome:'ITA',paris:'FRA',london:'GBR',dublin:'IRL',berlin:'DEU',moscow:'RUS',lisbon:'PRT',milan:'ITA',madrid:'ESP',barcelona:'ESP',toronto:'CAN',vancouver:'CAN',sydney:'AUS',melbourne:'AUS',cairo:'EGY',lima:'PER',havana:'CUB',edinburgh:'GBR',venice:'ITA',odessa:'UKR',memphis:'USA',cleveland:'USA',leeds:'GBR',belfast:'GBR',glasgow:'GBR',cardiff:'GBR',geneva:'CHE',warsaw:'POL',adelaide:'AUS',hamburg:'DEU',dresden:'DEU',frankfurt:'DEU','san antonio':'USA'};
 const CA={'01':'AB','02':'BC','03':'MB','04':'NB','05':'NL','07':'NS','08':'ON','09':'PE','10':'QC','11':'SK','12':'YT','13':'NT','14':'NU'},AU={'01':'ACT','02':'NSW','03':'NT','04':'QLD','05':'SA','06':'TAS','07':'VIC','08':'WA'};
 const admOf=(iso,a)=>iso==='USA'?a:iso==='CAN'?CA[a]:iso==='AUS'?AU[a]:iso==='GBR'&&/^(ENG|SCT|WLS|NIR)$/.test(a)?a:'';
-const towns=[],grid={},cell=(la,lo)=>Math.floor(la)+','+Math.floor(lo);
+const word={},towns=[],grid={},cell=(la,lo)=>Math.floor(la)+','+Math.floor(lo);
 const near=(iso,la,lo)=>{const o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of grid[iso+cell(la+a,lo+b)]||[])o.push(t);return o};
 const addTown=t=>{towns.push(t);const k=t.iso+cell(t.la,t.lo);(grid[k]=grid[k]||[]).push(t)};
 for(const f of ne('ne_10m_populated_places_simple')){const p=f.p;if(/station|historic/i.test(p.featurecla)||!p.name)continue;const iso=fix[p.adm0_a3]||p.adm0_a3,k=norm(p.nameascii||p.name);
@@ -61,7 +65,10 @@ for(const c of geo){const iso=a2[c.country],[lo,la]=c.loc.coordinates,k=norm(c.n
 towns.sort((a,b)=>b.pop-a.pop);const first={};
 for(const t of towns){const ks=t.names.map(norm),k=ks.find(x=>famous[x]&&!first[x]&&(!twin[x]||twin[x]===t.iso)),co=seen[t.iso]||70;
  let o=12+(7.2-Math.log10(Math.max(t.pop,1500)))*20+(co-15)*.12;if(/CHN|IND|BRA|IDN|NGA|PAK|BGD/.test(t.iso))o+=12;if(/USA|GBR/.test(t.iso))o-=4;
- o=Math.max(o,t.cap?18:30);if(t.cap)o=Math.min(o,Math.max(18,co));if(k){first[k]=1;o=famous[k]===1?12+Object.keys(first).length*.05:28}
+ const cc=(wc[t.iso]||{}).cca2,alts=Math.max(0,...ks.map(x=>FAME.alt[cc+'|'+x]||0)),many=Math.max(8,94-13*Math.log2(1+alts)),lead=ks.find(x=>FAME.zipf[x]&&!word[x]);if(lead)ks.forEach(x=>word[x]=1);
+ // Size, how many languages have a name for it, and how often it is written about. Only the biggest place of a name gets the credit for the name
+ o=.4*o+.36*many+.24*(lead?byWord(t.names,(o+many)/2):Math.max(o,many));
+ o=Math.max(o,t.cap?16:26);if(t.cap)o=.55*o+.45*co;if(k){first[k]=1;o=famous[k]===1?Math.min(o,12+Object.keys(first).length*.05):Math.min(o,.5*o+14)}
  if(ks.includes('bloemfontein'))o=74;t.o=clamp(o,10,97);
  t.f=(t.cap?'C':'')+(t.pop>=1e6?'M':'')+(t.la>60?'N':'')+(t.la<-34.65?'S':t.la<0?'s':'')+(Math.abs(t.la)<4.5?'Q':'')+(t.la>48.87?'n':'')+(Math.abs(t.la)<23.4?'t':'')}
 const by={};for(const t of towns)(by[t.iso]=by[t.iso]||[]).push([[...new Map(t.names.filter(Boolean).map(n=>[norm(n)||n,n])).values()].join('/'),t.o,t.f,t.adm].join('~').replace(/~+$/,''));
@@ -123,7 +130,8 @@ for(const f of ne('ne_10m_geography_regions_elevation_points'))if(/mountain/.tes
 const M={sea:'sea',bay:'gulf',gulf:'gulf',strait:'strait',channel:'strait'};
 for(const f of ne('ne_10m_geography_marine_polys'))if(M[f.p.featurecla])add(M[f.p.featurecla],f,f.p.name);
 const contAll={};for(const c in c50)contAll[c]=contOf[c]||[cont[c50[c].continent]].filter(Boolean);
-for(const k in nature){nature[k].sort((a,b)=>a.o-b.o);nature[k]=nature[k].map(e=>{if(!e.c.size||!/river|lake|range/.test(k)){const c=inLand(e.lo,e.la)||nearest(e.lo,e.la);if(c)e.c.add(c)}
+for(const k in nature){for(const e of nature[k])e.o=clamp(e.o+Math.max(-9,Math.min(9,.35*(byWord(e.names,e.o)-e.o))),10,97);
+ nature[k].sort((a,b)=>a.o-b.o);nature[k]=nature[k].map(e=>{if(!e.c.size||!/river|lake|range/.test(k)){const c=inLand(e.lo,e.la)||nearest(e.lo,e.la);if(c)e.c.add(c)}
  const t=new Set();for(const c of e.c){if(c==='RUS')t.add(e.lo>60||e.lo<-100?'as':'eu');else if(c==='TUR')t.add('as');else if(c==='EGY')t.add('af');else if(c==='KAZ'&&e.lo>52)t.add('as');else(contAll[c]||[]).forEach(x=>t.add(x))}if(e.la<-60){t.clear();t.add('an')}
  return[e.names.join('/'),e.o,[...t].join(' '),[...e.c].join(' '),r1(e.la),r1(e.lo)]})}
 
@@ -132,6 +140,7 @@ const lists=[];let cur;for(const l of txt('lists.txt')){if(l[0]==='@'){const[id,
 
 console.log({countries:countries.length,towns:towns.length,regions:regions.length,adm:adm.length,...Object.fromEntries(Object.entries(nature).map(([k,v])=>[k,v.length])),...Object.fromEntries(lists.map(l=>[l.id,l.items.length]))});
 const rows=a=>'[\n'+a.map(r=>JSON.stringify(r)).join(',\n')+'\n]';
+for(const r of regions.concat(adm))r[1]=clamp(r[1]+Math.max(-9,Math.min(9,.35*(byWord(r[0].split('/'),r[1])-r[1]))),10,97);
 fs.writeFileSync(path.join(here,'../atlas.js'),`// Generated by build/build.js. Do not edit by hand.
 // Town and city data: GeoNames (CC BY 4.0) and Natural Earth (public domain). Country facts: mledoze/countries (ODbL).
 // Every row starts with its names (first is shown, all are accepted) and an obscurity from 10 to 99.
@@ -139,6 +148,8 @@ window.ATLAS={
 countries:${rows(countries)},
 other:${JSON.stringify(other)},
 facts:${rows(facts)},
+// how surprising each country is as an answer to a fact, 0 to 100. See build/odd.txt and build/fame.py
+odd:${JSON.stringify(FAME.odd)},
 regions:${rows(regions)},
 regionPrompts:${rows(regionPrompts)},
 adm:${rows(adm)},

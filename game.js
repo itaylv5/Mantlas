@@ -8,7 +8,7 @@ const save=(k,v)=>{try{localStorage.setItem('mantlas-'+k,JSON.stringify(v))}catc
 
 /* ---------- rules ---------- */
 const LEAPS=6,SECONDS=30;
-const RANKS=[{at:0,n:'Egg case',e:'No leap at all'},{at:10,n:'Noobie',e:'Everyone says it'},{at:30,n:'Schooler',e:'You paid attention in class'},{at:60,n:'Locked in',e:'Few people get here'},{at:85,n:'Deep mantis',e:'Hardly anyone would say it'},{at:100,n:'Ultamantis',e:'The rarest answer there is'}];
+const RANKS=[{at:0,n:'Egg',e:'No leap at all'},{at:10,n:'Hatchling',e:'Nearly everyone says it'},{at:30,n:'Scout',e:'A step off the main path'},{at:60,n:'Hunter',e:'Few people find this one'},{at:85,n:'Ghost',e:'Almost nobody would say it'},{at:100,n:'Mythic',e:'The rarest answer there is'}];
 const tier=s=>{let t=0;RANKS.forEach((r,i)=>{if(s>=r.at)t=i});return t};
 const tagOf=s=>`<span class="tag t${tier(s)}">${RANKS[tier(s)].n}</span>`;
 
@@ -16,7 +16,7 @@ const tagOf=s=>`<span class="tag t${tier(s)}">${RANKS[tier(s)].n}</span>`;
 let ac,loud=load('sound',true);
 const beep=(f,to,len,type='triangle',vol=.12,wait=0)=>{if(!loud)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}};
 const chord=(ns,base=330,gap=.09,len=.24)=>ns.forEach((n,i)=>beep(base*2**(n/12),base*2**(n/12),len,'triangle',.13,i*gap));
-const sfx={leap:s=>beep(170,320+s*6,.35+s*.012,'sine',.14),climb:i=>beep([0,392,494,587,784,1047][i],[0,392,494,587,784,1047][i],.16,'triangle',.1),land:t=>{beep(120,62,.16,'sine',.2);chord([0,3,7,10,15].slice(0,t))},ultra:()=>chord([0,4,7,11,14,19,23],392,.1,.5),no:()=>beep(150,90,.18,'square',.05),tick:()=>beep(900,880,.05,'square',.03),end:()=>chord([0,5,9,12],262,.13,.4)};
+const sfx={leap:s=>beep(210,300+s*3,.7+s*.014,'sine',.1),climb:i=>beep([0,392,494,587,784,1047][i],[0,392,494,587,784,1047][i],.16,'triangle',.1),land:t=>{beep(120,62,.16,'sine',.2);chord([0,3,7,10,15].slice(0,t))},ultra:()=>chord([0,4,7,11,14,19,23],392,.1,.5),no:()=>beep(150,90,.18,'square',.05),tick:()=>beep(900,880,.05,'square',.03),end:()=>chord([0,5,9,12],262,.13,.4)};
 const soundLabel=()=>{$('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/>${loud?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;$('sound').setAttribute('aria-label',loud?'Sound on':'Sound off');$('sound').setAttribute('aria-pressed',loud)};soundLabel();
 $('sound').onclick=()=>{loud=!loud;save('sound',loud);soundLabel()};
 
@@ -42,7 +42,7 @@ const niceDay=(k,o={day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=k
 
 /* ---------- the trail ---------- */
 const S=makeScene($('stage'),calm);
-const COLOURS=[{m:'#a8c93a',md:'#6d8f22',ml:'#e4ec8f',w:'#c8372d'},{m:'#ff9ec4',md:'#d85a8c',ml:'#ffdcea',w:'#6b2bd9'},{m:'#ff8a3c',md:'#c4541a',ml:'#ffd0a6',w:'#0b6fd6'},{m:'#58c7f3',md:'#1f86b8',ml:'#c6eeff',w:'#ff3f86'},{m:'#c49bff',md:'#7d4fcb',ml:'#e9dcff',w:'#ff8a3c'},{m:'#f4f1e4',md:'#a9a48c',ml:'#ffffff',w:'#d8203f'},{m:'#ff6b5e',md:'#b8332c',ml:'#ffc4bd',w:'#ffc832'},{m:'#4fd6b0',md:'#1c8d72',ml:'#c4f7e8',w:'#7d4fcb'}],GOLD={m:'#ffc93c',md:'#d98a12',ml:'#fff3b0',w:'#c8372d'};
+const COLOURS=[{m:'#9fb84a',md:'#64802f',ml:'#d9df94',w:'#c65a33'},{m:'#ff9ec4',md:'#d85a8c',ml:'#ffdcea',w:'#6b2bd9'},{m:'#ff8a3c',md:'#c4541a',ml:'#ffd0a6',w:'#0b6fd6'},{m:'#58c7f3',md:'#1f86b8',ml:'#c6eeff',w:'#ff3f86'},{m:'#c49bff',md:'#7d4fcb',ml:'#e9dcff',w:'#ff8a3c'},{m:'#f4f1e4',md:'#a9a48c',ml:'#ffffff',w:'#d8203f'},{m:'#ff6b5e',md:'#b8332c',ml:'#ffc4bd',w:'#ffc832'},{m:'#4fd6b0',md:'#1c8d72',ml:'#c4f7e8',w:'#7d4fcb'}],GOLD={m:'#f2c14e',md:'#c98a2b',ml:'#fbe7a8',w:'#c65a33'};
 const paintBug=(b,c)=>{for(const k in c)b.e.style.setProperty('--'+k,c[k])};
 const newBug=(at,c)=>{const b=S.put('bug',at,mantis());paintBug(b,c);return b};
 let run=0;
@@ -65,7 +65,7 @@ $('answer').addEventListener('blur',()=>{typed=Date.now();kb=own=0;layout()});
 const screen=at=>{document.body.dataset.at=at;$('home').inert=at!=='home';$('dock').inert=at!=='game';$('sheet').inert=at!=='end';layout()};
 // A leaf-green curtain for the big jumps along the trail
 let veiled=0;const wipe=f=>{const me=++veiled;if(calm)return f();const o={fill:'forwards',easing:'cubic-bezier(.5,0,.5,1)'},v=$('veil');v.animate([{transform:'translateY(120%)'},{transform:'none'}],{duration:260,...o});setTimeout(()=>{if(me!==veiled)return;f();v.animate([{transform:'none'},{transform:'translateY(-120%)'}],{duration:380,...o})},280)};
-const arch=`<svg viewBox="0 0 360 450"><path fill="#7a3a1f" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><path fill="#a4572c" d="M20 450C52 330 40 210 66 120C80 74 120 50 160 44C120 80 100 120 92 170C76 260 84 350 60 450Z"/>${[[70,110,64,'#2f6f5e'],[130,56,74,'#4f9160'],[222,48,78,'#2f6f5e'],[290,108,66,'#4f9160'],[180,30,70,'#7fae62']].map(([x,y,r,c])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.62}" fill="${c}"/>`).join('')}${[[84,120],[150,74],[222,80],[284,128],[186,44]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse cx="11" rx="11" ry="7" fill="#e4572e" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')+`<circle cx="${x}" cy="${y}" r="5" fill="#fbe3ae"/>`).join('')}</svg>`;
+const arch=`<svg viewBox="0 0 360 450"><path fill="#23483c" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><g fill="#23483c"><ellipse cx="90" cy="96" rx="86" ry="46"/><ellipse cx="270" cy="96" rx="86" ry="46"/><ellipse cx="180" cy="52" rx="104" ry="50"/></g></svg>`;
 const dress=(posts,best)=>{for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.put('end',607,arch);if(best>0)S.put('best',best,'<em>Your best</em>')};
 
 /* ---------- game ---------- */
@@ -115,27 +115,19 @@ $('form').onsubmit=e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;
  if(r.other)return say(`${r.other.name} is real, but it doesn’t fit this prompt.`,true);
  say(`We can’t find “${text}” for this prompt. Check the spelling or try another.`,true)};
 // One leap per answer: crouch, fly, land. Its length is the score, and the nickname climbs on the way
-const PETALS=['#e4572e','#f3a712','#fbe3ae','#2a9d8f'],DUST=['#e9c27f','#fbe3ae'],STRIPES=['#c8372d','#ee6c2b','#f3a712','#fbe3ae','#2a9d8f'];
-// More points, more show: how many somersaults, and how many stripes in the ribbon
-const FLIPS=[0,0,1,1,2,3],BANDS=[0,2,3,4,5,5];
-const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(70+s*2,Math.max(55,S.FEET-152*S.zoom.x-(base.w<=760?200:166)/S.u)),D=.62+s*.0205,CROUCH=.2+s*.0022,k5=tier(s),turns=FLIPS[k5],tail=STRIPES.slice(0,BANDS[k5]);
+const PETALS=['#e4703a','#f3e3b4','#f0b45e'],DUST=['#e8bd7c','#f3dcae'];
+const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(80+s*1.7,Math.max(55,S.FEET-152*S.zoom.x-(base.w<=760?200:166)/S.u)),D=1.25+s*.021,CROUCH=.26;
  if(calm){b.move(from+s,0);if(lead)go(from+s);onStep(from+s,0,s);return done(true)}
- const sh=S.put('shadow',from),lane=b.dx||0,X=at=>at*S.PACE+lane,rib=S.ribbon(tail,lead?11:7);let t=-CROUCH,up=false,down=false;b.e.classList.remove('sad');b.e.classList.add('wind');sh.dx=lane;
- // Winding up: rings of ink close in on the mantis
- if(lead)tail.slice(0,3).forEach((c,i)=>S.ring(X(from),62,c,{a:150+i*26,b:26,w:9,life:CROUCH+.08,wait:i*.05}));
- const hook=dt=>{if(me!==run){S.hooks.delete(hook);b.spin=0;return done(false)}
-  // The big ones hang for a moment at the top
-  const f=t/D;t+=s>=85&&f>.4&&f<.6?dt*.5:dt;
-  if(t<0){const k=Math.sin(Math.PI/2*(1+t/CROUCH)),q=Math.sin(t*90)*k*1.6;b.sy=1-.34*k;b.sx=1+.17*k;b.rot=8*k+q;b.move(from);return}
-  if(!up){up=true;b.e.classList.remove('wind');b.e.classList.add('fly');if(lead){sfx.leap(s);for(let i=0;i<turns;i++)beep(300+i*90,900+i*160,.17,'triangle',.05,D*(.2+.62*(i+.5)/turns))}S.burst(from-1,4,14,DUST,{flat:1,v:250,g:40,life:.55,r:9,puff:1,o:.8,wide:60});S.ring(X(from),4,'#fbe3ae',{a:20,b:130,flat:.2,w:12,life:.4})}
+ const sh=S.put('shadow',from);let t=-CROUCH,up=false,down=false,puff=0;sh.dx=b.dx||0;b.e.classList.remove('sad');
+ // Lift off gently, drift on small wings, then settle like a seed
+ const hook=dt=>{if(me!==run){S.hooks.delete(hook);return done(false)}t+=dt;
+  if(t<0){const k=Math.sin(Math.PI/2*(1+t/CROUCH));b.sy=1-.16*k;b.sx=1+.07*k;b.rot=4*k;b.move(from);return}
+  if(!up){up=true;b.e.classList.add('fly');if(lead)sfx.leap(s);S.burst(from,4,6,DUST,{flat:1,v:110,g:20,life:.7,r:7,puff:1,o:.55,wide:50})}
   const e=Math.min(1,t/D);
-  if(e<1){const x=from+s*e,h=4*H*e*(1-e),k=Math.max(0,1-t*4.5),r=Math.max(0,Math.min(1,(e-.12)/.74));b.sy=1+.24*k;b.sx=1-.13*k;b.rot=-22+34*e;b.spin=360*turns*(r*r*(3-2*r));b.move(x,h);sh.move(x);if(lead)go(x);rib.add(X(x)-24,h+62);onStep(x,h,Math.round(s*e));
-   if(s*e>=60&&Math.random()<dt*46)S.burst(x-3,h+60,1,s>85?['#fff3d6','#f3a712']:['#fbe3ae','#2a9d8f'],{v:60,g:120,life:.8,r:6});return}
-  if(!down){down=true;b.e.classList.remove('fly');b.rot=b.spin=0;if(lead)go(from+s);sh.drop();rib.end();
-   S.burst(from+s,4,20,DUST,{flat:1,v:330,g:40,life:.7,r:11,puff:1,o:.8,wide:90});tail.slice(0,lead?5:2).forEach((c,i)=>S.ring(X(from+s),4,c,{a:14,b:120+s*1.5-i*18,flat:.22,w:15,life:.62,wait:i*.06}));
-   if(s>=60)S.star(X(from+s),92,s===100?['#c8372d','#ee6c2b','#f3a712','#fbe3ae']:s===85?['#ee6c2b','#f3a712','#fbe3ae']:['#2a9d8f','#fbe3ae'],lead?(s===100?250:s===85?200:150):90,s===100?1.7:1.05);
-   if(s>=85)S.burst(from+s,80,s===100?80:34,PETALS,{v:s===100?500:360,g:460,life:s===100?1.8:1.3,r:10});onStep(from+s,0,s);done(true)}
-  const q=t-D,k=Math.exp(-7*q)*Math.cos(20*q)*.38;b.sy=1-k;b.sx=1+k*.55;if(q>.8){b.sy=b.sx=1;S.hooks.delete(hook)}b.move(from+s)};
+  if(e<1){const glide=.45*e+.55*e*e*(3-2*e),air=Math.sin(Math.PI*e),x=from+s*glide,h=Math.max(0,H*air**.72+Math.sin(t*4.4)*7*air),k=Math.max(0,1-t*3.5);b.sy=1+.08*k;b.sx=1-.04*k;b.rot=-11+17*e+Math.sin(t*3.1)*4*air;
+   b.move(x,h);sh.move(x);if(lead)go(x);onStep(x,h,Math.round(s*glide));puff-=dt;if(puff<0){puff=.13;S.burst(x-3,h+58,1,['#f3e3b4','#dfe0b0'],{v:26,g:14,life:1.5,r:4,o:.85})}return}
+  if(!down){down=true;b.e.classList.remove('fly');b.rot=0;if(lead)go(from+s);sh.drop();S.burst(from+s,4,8,DUST,{flat:1,v:130,g:20,life:.8,r:8,puff:1,o:.6,wide:60});if(s>=85)S.burst(from+s,110,s===100?46:18,PETALS,{v:s===100?230:160,g:90,life:s===100?2.6:1.9,r:9});onStep(from+s,0,s);done(true)}
+  const q=t-D,k=Math.exp(-7*q)*Math.cos(12*q)*.15;b.sy=1-k;b.sx=1+k*.5;if(q>.8){b.sy=b.sx=1;S.hooks.delete(hook)}b.move(from+s)};
  S.hooks.add(hook)});
 const soar=async(p,l,lead)=>{const from=total(p),s=l.s,meter=S.put(lead?'meter':'meter small',from,'<b></b><span class="tag"></span>'),n=meter.e.firstChild,t=meter.e.lastChild;t.hidden=true;meter.dx=p.bug.dx||0;let seen=0;
  const ok=await fly(p,from,s,(x,h,v)=>{meter.move(x,h);if(n.textContent===String(v))return;n.textContent=v;if(lead)$('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(from+v);
@@ -176,6 +168,7 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
   sec.innerHTML=`<h3><span class="tag t${tier(v)}">${v} ${RANKS[tier(v)].n}</span> ${num(a.length)} ${a.length===1?'answer':'answers'}</h3>`;list.className='others';btn.className='alt';let shown=0;
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
   btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}};
+const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
 const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
  const before=load('stats2',{}),newBest=!again&&one&&t>0&&t>(G.mode==='endless'?before.far||0:before.best||0)&&(before.n||before.runs);
  if(!again){sfx.end();if(one)record(p)}
@@ -185,9 +178,9 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
   answers=(one?'<section id="curve" hidden></section>':'')+'<h2>Every possible answer</h2><p>Open a prompt to see what each answer was worth.</p><div id="answers">'+G.prompts.slice(0,p.leaps.length).map(reveal).join('')+'</div>';
  const what=G.mode==='daily'?niceDay(G.day):G.mode==='endless'?'endless':'free play',share=`Mantlas, ${what}\n${num(t)}${G.mode==='endless'?' points':' of 600'} 🌿 ${RANKS[tier(avg)].n}\n${p.leaps.slice(0,60).map(l=>SQ[tier(l.s)]).join('')}`;
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
-  <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('Deep mantis</b> mantis','Deep mantis</b>').replace('Ultamantis</b> mantis','Ultamantis</b>').replace('a <b>Locked in','a <b>locked-in').replace('an <b>Egg case</b> mantis','a mantis <b>still in its egg case</b>')+`
+  <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+`
   <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
-  ${G.count?'<p>A new daily trail starts at midnight.</p>':''}${answers}`
+  ${G.count?`<p>Next daily trail in <b>${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
   <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
