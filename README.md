@@ -13,7 +13,7 @@ A geography game. Read the prompt, name a real place that fits, and a praying ma
 
 It is a plain web page with no build step and no server code. Online parties use the free public PeerJS service to find each other, then connect browser to browser. Open `index.html` in a browser.
 
-Every push to `main` is checked and published to GitHub Pages by `.github/workflows/pages.yml`.
+Every push to `main` is checked and published to GitHub Pages by `.github/workflows/pages.yml`. Vercel can publish it too: import the repository there and `vercel.json` does the rest. The address is set in Vercel under Settings > Domains.
 
 ## Files
 

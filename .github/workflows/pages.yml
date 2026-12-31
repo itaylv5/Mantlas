@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: for f in atlas prompts scene mantis net curve game; do node --check $f.js; done
-      - run: mkdir _site && cp index.html icon.svg icon.png card.png *.js _site/
+      - run: sh build/site.sh
       - uses: actions/upload-pages-artifact@v3
       - id: deploy
         uses: actions/deploy-pages@v4

@@ -231,7 +231,8 @@ let H=null; // only on the host: {keys,ids,round,taken,got,live,timer,next}
 const tidy=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,14);
 const myKey=(()=>{let k=null;try{k=sessionStorage.getItem('mantlas-key')}catch{}if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('mantlas-key',k)}catch{}}return k})();
 const WHY={nocode:'No party has that code. Check it with whoever made the party, and make sure it is still open.',offline:'We couldn’t connect. Check your internet, then try again. Some school and work networks block online play.',old:'This browser can’t play online. Try an up-to-date Chrome, Safari, Edge or Firefox.',full:'That party is full. Eight players is the most it can hold.',started:'That party is in the middle of a game. Ask them to let you in when it ends.',version:'You and the host have different versions of Mantlas. Refresh the page on both devices, then try again.'};
-const onSite=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+// True on any real web address, whatever the site is called. False for the private preview and for a file opened from disk
+const onSite=/^localhost$|^127\./.test(location.hostname)||(location.protocol==='https:'&&!/claude/.test(location.hostname)&&self===top);
 
 /* the menu */
 const swarmView=v=>{document.querySelectorAll('#swarmBox [data-view]').forEach(e=>e.hidden=e.dataset.view!==v);if(!$('swarmBox').open)$('swarmBox').showModal();$('swarmBox').scrollTop=0};
