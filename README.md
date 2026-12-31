@@ -37,7 +37,9 @@ The lettering is Mantlas's own pixel font, drawn in `build/font.py` on a grid of
 - Rivers, seas, mountains and regions: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Country facts: [mledoze/countries](https://github.com/mledoze/countries), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The country data in `atlas.js` is shared under the same licence.
 
-Named islands beyond the best known ones come from © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors through [Overture Maps](https://overturemaps.org), under the ODbL. `build/isles.py` makes `isles.js`, which is under the ODbL too and loads only when a question asks for an island.
+Lesser known places (islands, rivers, lakes, mountains, bays, capes, towns and so on) come from © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors through [Overture Maps](https://overturemaps.org), under the ODbL, and from the US [Geographic Names Information System](https://www.usgs.gov/tools/geographic-names-information-system-gnis) (public domain). `build/more.py` makes the `more-*.js` files, which are under the ODbL too. Each loads only when a question needs it.
+
+`node build/answers_test.js` checks hundreds of real places, and that made-up or misplaced ones are refused.
 
 ## How rarity works
 

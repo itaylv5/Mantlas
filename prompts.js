@@ -194,6 +194,8 @@ const scores=q=>{if(q.sc)return q.sc;const of=new Map(q.pool.map(p=>[p,rarity(q,
   if(n>=60&&o>36)s=Math.max(s,30);if(n>=60&&o>57)s=Math.max(s,60);
   if(n>=400&&o>28)s=Math.max(s,30);if(n>=400&&o>43)s=Math.max(s,60);
   if(o>=88)s=Math.max(s,60);else if(o>=64)s=Math.max(s,30);
+  // Named after a state, a country or a big city: an easy guess, like the Delaware or the Ohio
+  if(s>30&&/^(river|lake|island|peak)$/.test(p.kind)){const f=famous(p.loose[0],p.kind);if(f&&f.o<=30&&/country|region|town|uscap/.test(f.kind))s=30}
   seen.set(p.raw,top.has(p)?100:s)});
  for(const p of a)m.set(p,seen.get(p.raw));q.top=[...top];return m};
 const score=(q,p)=>scores(q).get(p);
@@ -203,29 +205,48 @@ const slip=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return 9;let p=[...Arr
  for(let i=1;i<=a.length;i++){const q=[i];let low=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])q[j]=Math.min(q[j],pp[j-2]+1);if(q[j]<low)low=q[j]}if(low>max)return 9;pp=p;p=q}return p[b.length]};
 const easiest=a=>a.reduce((x,y)=>!x||y.o<x.o||(y.o===x.o&&y.id<x.id)?y:x,null);
 let INDEX;const index=()=>{if(INDEX)return INDEX;INDEX=new Map();for(const p of PLACES)for(const k of p.keys){const e=INDEX.get(k);if(!e||p.o<e.o)INDEX.set(k,p)}return INDEX};
-/* ---- every other named island ----
-   isles.js holds well over a hundred thousand more. It is fetched only when a trail asks for an island */
-const HOMEOF={ALA:'FIN',FRO:'DNK',IMN:'GBR',JEY:'GBR',GGY:'GBR',MTQ:'MTQ'},isleFits=(id,iso,f,k,l)=>{const c=HOMEOF[iso]||iso,on=t=>(CONTS[c]||[]).includes(t);
- if(id==='is')return true;if(id.startsWith('lw-island'))return k[0]===id[9]||l[0]===id[9];if(id==='is-eu')return on('eu')&&f.includes('e');if(id==='is-as')return on('as')&&f.includes('a');if(id==='is-af')return on('af');
- if(id.startsWith('z-island-'))return!!TAGS[c]&&TAGS[c].has(id.slice(9))&&(c!=='RUS'||f.includes('e'));const flag={ism:'m',isp:'p',ise:'i',isn:'n','l-caribisle':'c'}[id];return!!flag&&f.includes(flag)};
-for(const q of PROMPTS)q.isle=/^(is|ism|isp|ise|isn|is-..|l-caribisle|z-island-.*|lw-island.)$/.test(q.id);
-let isleMap=null,isleJob=null,isleQueue=[];
-const isleStep=ms=>{const end=performance.now()+ms;while(isleQueue.length&&performance.now()<end){const t=isleQueue[isleQueue.length-1],stop=Math.min(t.i+400,t.names.length);for(;t.i<stop;t.i++){const n=t.names[t.i];for(const k of new Set([norm(n),strip(n),norm(n).replace(/^koh? /,'')])){const e=isleMap.get(k);if(e)e.push(t,n);else isleMap.set(k,[t,n])}}if(t.i>=t.names.length)isleQueue.pop()}return!isleQueue.length};
-const isles=()=>{const s=window.ISLES_MORE;if(!s||isleMap)return;isleMap=new Map();isleQueue=s.split('\n').map(x=>{const j=x.indexOf(':'),[iso,f,lv]=x.slice(0,j).split('.');return{iso,f,lv:+lv,names:x.slice(j+1).split('|'),i:0}});window.ISLES_MORE=null;const go=()=>{if(!isleStep(8))setTimeout(go,24)};go()};
-const loadIsles=()=>isleJob??=new Promise(done=>{const e=document.createElement('script');e.src='isles.js';e.onload=()=>{isles();done(true)};e.onerror=()=>{isleJob=null;e.remove();done(false)};document.head.append(e)});
-const isle=(text,q)=>{if(!q.isle||!isleMap)return null;isleStep(1e9);const k=norm(text).replace(/^koh /,'ko '),l=strip(text);if(k.length<2)return null;
- // One letter away from a famous island is a typing slip, not a rare find
- if(l.length>=5){const near=q.pool.find(p=>!p.more&&p.o<=50&&p.keys.concat(p.loose).some(n=>n.length>4&&slip(l,n,1)<=1));if(near&&!(isleMap.has(k)&&k!==l))return near}
- // Where it is: every country with an island of exactly this name, unless that is a long list
- const lands=n=>{const e=isleMap.get(norm(n))||[],o=new Set();for(let i=0;i<e.length;i+=2)if(norm(e[i+1])===norm(n)&&e[i].iso&&isleFits(q.id,e[i].iso,e[i].f,norm(n),strip(n)))o.add(e[i].iso);return o.size>3?new Set():o};
- for(const key of new Set([k,l])){const e=isleMap.get(key);let best=null;if(e)for(let i=0;i<e.length;i+=2){const t=e[i],n=e[i+1];if(isleFits(q.id,t.iso,t.f,norm(n),strip(n))&&(!best||t.lv>best.t.lv||(t.lv===best.t.lv&&norm(best.n)!==k&&norm(n)===k)))best={t,n}}
-  if(best){const have=q.pool.find(p=>p.name===best.n);if(have)return have;const sc=scores(q),p=new Place('island',[best.n],[0,88,66,45][best.t.lv],{in:lands(best.n),tags:new Set(),more:true});q.pool=q.pool.concat(p);sc.set(p,[0,85,60,30][best.t.lv]);return p}}
- return null};
+/* ---- every other named place ----
+   more-*.js hold every other named island, river, lake, mountain and so on. A file is fetched only when a trail needs
+   it, kept as plain text, and searched only when an answer isn't in the main list */
+const FILES=[[/^(is|ism|isp|ise|isn|is-..|l-caribisle|z-island-.*|lw-island.)$/,'island','island'],[/^(ri|river-..|z-river-.*|lw-river.)$/,'river','river'],[/^(la|lake-..|z-lake-.*|lw-lake.)$/,'lake','lake'],[/^(pe|vo|peak-..|z-peak-.*|lw-peak.)$/,'peak','peak'],[/^(nc-..|nr-.*|ct-.*|cp-[ts]|lt-.)$/,'town','town'],
+ [/^gu$/,'rest','bay'],[/^sr$/,'rest','strait'],[/^l-cape$/,'rest','cape'],[/^l-waterfall$/,'rest','waterfall'],[/^l-canyon$/,'rest','canyon'],[/^l-plateau$/,'rest','plateau'],[/^l-peninsula$/,'rest','peninsula'],[/^(ra|range-..|z-range-.*)$/,'rest','range']];
+for(const q of PROMPTS){const f=FILES.find(f=>f[0].test(q.id));q.more=f?f[1]:'';q.moreKind=f?f[2]:''}
+// Lands without their own entry stand with a neighbour, so an island in Puerto Rico counts as Caribbean
+const NEXT={ALA:'FIN',FRO:'DNK',IMN:'GBR',JEY:'GBR',GGY:'GBR',GIB:'ESP',PRI:'DOM',VIR:'ATG',VGB:'ATG',AIA:'ATG',MSR:'ATG',GLP:'ATG',MTQ:'ATG',BLM:'ATG',MAF:'ATG',SXM:'ATG',CYM:'JAM',TCA:'BHS',CUW:'TTO',ABW:'TTO',BES:'TTO',BMU:'BHS',GRL:'CAN',SPM:'CAN',GUF:'SUR',FLK:'ARG',NCL:'VUT',PYF:'TON',WLF:'TON',ASM:'WSM',COK:'WSM',NIU:'TON',TKL:'WSM',GUM:'FSM',MNP:'FSM',NFK:'AUS',PCN:'TON',MYT:'COM',REU:'MUS',SHN:'STP',ESH:'MAR',HKG:'CHN',MAC:'CHN',SOL:'SOM'};
+const fits=(q,iso,f,n)=>{const id=q.id,c=NEXT[iso]||iso,on=t=>(CONTS[c]||[]).includes(t),tag=t=>!!TAGS[c]&&TAGS[c].has(t),far=f.includes('f');
+ const land=t=>t==='eu'?on('eu')&&!far&&(!/^(RUS|TUR|KAZ|ESP|PRT|DNK|GBR|GEO|AZE|GRC|CYP|FRA|NLD|NOR)$/.test(c)||f.includes('e')||NEXT[iso]!=null):t==='as'?on('as')&&(!/^(RUS|TUR|EGY|IDN|YEM)$/.test(c)||f.includes('a')||c==='IDN'||c==='YEM'):on(t);
+ let m;if(/^(is|ri|la|pe|gu|sr|ra|l-(cape|waterfall|canyon|plateau|peninsula))$/.test(id))return true;if(id==='vo')return f.includes('v');
+ if(m=/^(?:lw-[a-z]+|lt-)([a-z])$/.exec(id))return norm(n)[0]===m[1]||strip(n)[0]===m[1];
+ if(m={ism:'m',isp:'p',ise:'i',isn:'n','l-caribisle':'c','cp-t':'t','cp-s':'s'}[id])return f.includes(m);
+ if(m=/^(?:is|river|lake|peak|range|nc)-(..)$/.exec(id))return land(m[1]);
+ if(m=/^(?:z-[a-z]+|nr|ct)-(.+)$/.exec(id))return tag(m[1])&&!far&&(c!=='RUS'||f.includes('e')||!/eur|nordic|balkans/.test(m[1]));return false};
+const TEXT={},JOBS={};
+const gotMore=(file,t)=>{const at=[];let i=t.indexOf('\n');let a='';const part={};while(i>=0&&i+1<t.length){if(t[i+1]==='#'){if(a)part[a][1]=i;a=t[i+2];part[a]=[i+3,t.length]}else at.push(i+1);i=t.indexOf('\n',i+1)}TEXT[file]={t,at,part}};
+const moreIn=q=>!q.more||!!TEXT[q.more],loadMore=q=>!q.more||TEXT[q.more]?Promise.resolve(true):JOBS[q.more]??=new Promise(done=>{const e=document.createElement('script');e.src='more-'+q.more+'.js';e.onload=()=>done(true);e.onerror=()=>{JOBS[q.more]=null;e.remove();done(false)};document.head.append(e)});
+// Every way to write a letter, so "sao" finds "São"
+const LETTER={},PAIR={ae:'æ',oe:'œ',th:'þ',ss:'ß'};{for(let c=0xc0;c<0x1f00;c++){if(c===0x250)c=0x1e00;const ch=String.fromCharCode(c),n=norm(ch);if(n.length===1&&n!==ch)LETTER[n]=(LETTER[n]||n)+ch}}
+const loosely=w=>{let o='';for(let i=0;i<w.length;i++){const p=w.slice(i,i+2),c=LETTER[w[i]]?'['+LETTER[w[i]]+']':w[i];if(PAIR[p]){o+=`(?:${PAIR[p]}|${c}['’‘\`ʻʼ]?${LETTER[w[i+1]]?'['+LETTER[w[i+1]]+']':w[i+1]})`;i++}else o+=c;o+="['’‘`ʻʼ]?"}return o};
+// Is this name far better known as something else: a country, a state, a big city, or a landmark of another kind?
+let STARS=null;const famous=(l,kind)=>{if(!STARS){STARS=new Map();for(const p of PLACES)if(p.o<=(p.kind==='country'?58:40))for(const x of p.keys.concat(p.loose)){const e=STARS.get(x);if(!e||p.o<e.o)STARS.set(x,p)}}const p=STARS.get(l);return p&&p.kind!==kind&&p.kind!=='x'+kind&&!(kind==='town'&&/town|uscap/.test(p.kind))?p:null};
+const seek=(text,q)=>{const src=q.more&&TEXT[q.more];if(!src)return null;const k=norm(text).replace(/^koh /,'ko '),l=strip(k);if(k.length<2)return null;
+ // One letter away from a famous one is a typing slip, not a rare find
+ if(l.length>=5&&!famous(l,q.moreKind)){const near=q.pool.find(p=>!p.more&&p.o<=50&&p.keys.concat(p.loose).some(n=>n.length>4&&n!==l&&slip(l,n,1)<=1&&!(k!==l&&n.length!==l.length)));if(near)return near}
+ const {t,at,part}=src,[from,to]=part[l[0]]||[0,0],re=new RegExp(l.split(' ').map(loosely).join('[^a-z0-9|\\n]+(?:[a-z]{1,9}[^a-z0-9|\\n]+){0,2}?'),'gi'),head=x=>{let a=0,b=at.length-1;while(a<b){const m=(a+b+1)>>1;at[m]<=x?a=m:b=m-1}return at[a]};
+ let m,past=-1,best=null;const lands={};re.lastIndex=from;while((m=re.exec(t))&&m.index<to){if(m.index<past)continue;let a=m.index;while(a>0&&t[a-1]!=='|'&&t[a-1]!==':'&&t[a-1]!=='\n')a--;let b=m.index+m[0].length;while(b<t.length&&t[b]!=='|'&&t[b]!=='\n'&&t[b]!==':')b++;past=b;if(t[b]===':'||a===0)continue;
+  const n=t.slice(a,b),nk=norm(n),full=nk===k;if(!full&&strip(n)!==l)continue;const h=head(a),[kind,iso,f,lv]=t.slice(h,t.indexOf(':',h)).split('.');if(kind!==q.moreKind||!fits(q,iso,f,n))continue;
+  (lands[n]=lands[n]||new Set()).add(iso);const v=(full?10:0)+ +lv[0];if(!best||v>best.v)best={n,v,lv:+lv[0],full,sure:lv[1]==='k'}}
+ if(!best)return null;
+ // A name famous for something else needs its full name: "Alaska" is the state, "Alaska Island" is the island, and an easy guess
+ const star=famous(l,q.moreKind);if(star&&!best.sure&&(!best.full||q.moreKind!=='town'&&k===l&&star.o<=25))return null;
+ // Capri is in Italy. An Isle of Capri elsewhere needs its full name
+ const twin=STARS.get(l);if(!best.full&&!best.sure&&twin&&(twin.kind===q.moreKind||twin.kind==='x'+q.moreKind)&&!q.pool.includes(twin))return null;if(star&&!best.sure)best.lv=3;
+ const have=q.pool.find(p=>p.name===best.n);if(have)return have;
+ const sc=scores(q),where=lands[best.n],p=new Place(q.moreKind,[best.n],[0,88,66,45][best.lv],{more:true,...(q.moreKind==='town'?{iso:where.size===1?[...where][0]:'',f:''}:{in:where.size>3?new Set():where,tags:new Set()})});q.pool=q.pool.concat(p);sc.set(p,[0,85,60,30][best.lv]);return p};
 const find=(text,q,taken)=>{const k=norm(text),l=strip(text);if(!k)return{};const free=p=>!taken.has(p.name),pool=q.pool;
- let hit=pool.filter(p=>p.keys.includes(k));if(!hit.length&&l.length>1){hit=pool.filter(p=>p.loose.includes(l)||p.short.includes(k));
+ let hit=pool.filter(p=>p.keys.includes(k));if(!hit.length&&l.length>1){const big=q.more&&k===l?famous(l,q.moreKind):null;hit=pool.filter(p=>!p.more&&(p.loose.includes(l)&&!(big&&p.loose[0]!==l)||p.short.includes(k)));
   // "London" means London, not the City of London, even when London itself doesn't fit
   const star=index().get(k);if(star&&star.kind==='town')hit=hit.filter(p=>p.kind!=='town'||p.iso!==star.iso||p.o<=star.o)}
- if(!hit.length){const x=isle(text,q);if(x)hit=[x]}
+ if(!hit.length){const x=seek(text,q);if(x)hit=[x]}
  if(!hit.length){const other=index().get(k);if(other&&(other.o<75||k.length<6))return{other};
   // How far off a spelling may be depends on the name itself, not on words like "island"
   const max=l.length>=9?2:k.length>=5?1:0;
@@ -234,6 +255,6 @@ const find=(text,q,taken)=>{const k=norm(text),l=strip(text);if(!k)return{};cons
  const open=hit.filter(free);return open.length?{hit:easiest(open)}:{taken:hit[0]}};
 const SUB={USA:{AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'},GBR:{ENG:'England',SCT:'Scotland',WLS:'Wales',NIR:'Northern Ireland'}};
 const where=p=>{if(p.kind==='town'||p.kind==='adm'){const s=SUB[p.iso]&&SUB[p.iso][p.st];return s?s.replace(/, (USA|Australia)/,''):CNAME[p.iso]||''}if(p.in&&p.in.size)return[...p.in].slice(0,3).map(c=>CNAME[c]).filter(Boolean).join(', ');return''};
-return{PLACES,PROMPTS,byId,find,score,scores,rarity,where,norm,index,CNAME,isle,isles,loadIsles,islesIn:()=>!!isleMap};
+return{PLACES,PROMPTS,byId,find,score,scores,rarity,where,norm,index,CNAME,seek,gotMore,loadMore,moreIn};
 })());
 if (window.MANTLAS.ready) window.MANTLAS.ready();

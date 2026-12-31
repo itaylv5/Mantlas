@@ -88,7 +88,7 @@ const show=id=>{['ready','ask','landed','final'].forEach(x=>$(x).hidden=x!==id);
 const start=(o,resume)=>{
  run++;clearInterval(timer);const to=resume?resume.leaps.reduce((t,l)=>t+l.s,0):0;if(Math.abs(S.cam.x-to)>25)return wipe(()=>begin(o,resume));begin(o,resume)};
 const begin=(o,resume)=>{
- run++;S.clear();if(o.prompts.some(q=>q.isle))M.loadIsles();
+ run++;S.clear();
  G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:o.round>0?o.round:0,turn:o.me||0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
   ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[]}))};
  const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.mode==='daily'&&o.count?tally().best||null:null);
@@ -110,7 +110,8 @@ const gate=()=>{const p=player();G.ps.forEach(q=>q.bug.e.classList.toggle('back'
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
  $('readyGo').focus({preventScroll:true});go(total(p))};
 $('readyGo').onclick=()=>{beep(1,1,.01,'sine',.0011);prompt()};
-const prompt=left=>{const p=player(),q=G.prompts[G.round];show('ask');$('prompt').textContent=q.text;$('prompt').classList.toggle('long',q.text.length>44);$('answer').value='';$('say').textContent='';$('say').className='';
+// The long list for this kind of place is fetched while the player is still thinking
+const prompt=left=>{const p=player(),q=G.prompts[G.round];if(q.more)M.loadMore(q);show('ask');$('prompt').textContent=q.text;$('prompt').classList.toggle('long',q.text.length>44);$('answer').value='';$('say').textContent='';$('say').className='';
  p.bug.e.classList.remove('sad');$('answer').focus({preventScroll:true});head();wind(left);go(total(p));setTimeout(()=>M.scores(q),60)};
 let bar;
 const wind=(T=SECONDS)=>{clearInterval(timer);const end=performance.now()+T*1000;let last=Math.ceil(T);$('ask').classList.remove('hot');$('secs').textContent=last;if(bar)bar.cancel();
@@ -121,8 +122,8 @@ const used=()=>new Set([...G.taken,...player().leaps.filter(l=>l.n).map(l=>l.n)]
 
 $('form').onsubmit=async e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;const text=$('answer').value.trim();if(!text)return;
  const q=G.prompts[G.round];let r=M.find(text,q,used());
- // The long island list may still be on its way
- if(!r.hit&&!r.taken&&q.isle&&!M.islesIn()){const at=G,round=G.round;say('Checking the map…');await M.loadIsles();if(G!==at||G.round!==round||G.busy||$('ask').hidden)return;r=M.find(text,q,used())}
+ // The long list of lesser known places may still be on its way
+ if(!r.hit&&!r.taken&&!M.moreIn(q)){const at=G,round=G.round;say('Checking the map…');await M.loadMore(q);if(G!==at||G.round!==round||G.busy||$('ask').hidden)return;r=M.find(text,q,used())}
  if(r.hit)return G.mode==='party'?partyLeap(r.hit):leap(r.hit);
  if(r.taken)return say(player().leaps.some(l=>l.n===r.taken.name)?`You’ve already used ${r.taken.name} on this trail. Each place counts once.`:`${r.taken.name} is already taken. Try another.`,true);
  if(r.other)return say(`${r.other.name} is real, but it doesn’t fit this prompt.`,true);
@@ -195,7 +196,7 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
   sec.innerHTML=`<h3><span class="tag t${tier(v)}">${v} ${RANKS[tier(v)].n}</span> ${num(a.length)} ${a.length===1?'answer':'answers'}</h3>`;list.className='others';btn.className='alt';let shown=0;
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
   btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}
- if(q.isle)box.insertAdjacentHTML('beforeend','<p>Any other named island that fits counts too. There are far too many to list.</p>');
+ if(q.more)box.insertAdjacentHTML('beforeend','<p>Lesser known ones that fit count too. There are far too many to list.</p>');
  if(q.gone)box.innerHTML='<p>This question has since been retired, so its answers are no longer listed. Your score stays.</p>'};
 const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
 setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNext()},15000);
@@ -303,7 +304,7 @@ const hear=(id,m)=>{if(!P||!H)return;const i=H.ids.indexOf(id);
   P.ps.push({name,on:true});H.ids.push(id);H.keys.push(String(m.key).slice(0,60));beep(520,780,.16);return roll()}
  if(i<1)return;if(m.t==='bye')return gone(i);if(m.t==='answer')judge(i,m);if(m.t==='out')give(i,m.r,null)};
 const tell=(i,m)=>i===0?take(m):H.ids[i]&&P.net.send(H.ids[i],m);
-const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round];let place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place&&q.isle&&typeof m.n==='string'){if(!M.islesIn()&&!m.again)return void M.loadIsles().then(()=>H&&judge(i,{...m,again:true}));place=M.isle(m.n.slice(0,80),q)}if(!place)return tell(i,{t:'again',r:m.r});
+const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round];let place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place&&q.more&&typeof m.n==='string'){if(!M.moreIn(q)&&!m.again)return void M.loadMore(q).then(()=>H&&judge(i,{...m,again:true}));place=M.seek(m.n.slice(0,80),q)}if(!place)return tell(i,{t:'again',r:m.r});
  const by=H.taken.get(place.name);if(by!=null)return tell(i,{t:'beaten',r:m.r,n:place.name,by:P.ps[by].name});
  H.taken.set(place.name,i);tell(i,{t:'locked',r:m.r,n:place.name});give(i,m.r,{q:q.id,n:place.name,w:M.where(place),s:M.score(q,place)})};
 const give=(i,r,l)=>{if(!H.live||r!==H.round||H.got[i])return;H.got[i]={l};cast({t:'count',r,in:P.ps.map((p,k)=>!!H.got[k])});check()};
