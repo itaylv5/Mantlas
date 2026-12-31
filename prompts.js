@@ -1,7 +1,7 @@
 // Turns the atlas into prompts, matches typed answers and scores how rare they are.
-window.MANTLAS = (() => {
+window.MANTLAS = Object.assign(window.MANTLAS || {}, (() => {
 const A=window.ATLAS;
-const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/ı/g,'i').replace(/đ/g,'d').replace(/ð/g,'d').replace(/þ/g,'th').replace(/ß/g,'ss').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/&/g,' and ').replace(/['’‘`ʻ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^st /,'saint ').replace(/ st /g,' saint ').replace(/^mt /,'mount ').replace(/^ft /,'fort ');
+const plain=/^[\x00-\x7f]*$/,norm=s=>(plain.test(s)?s.toLowerCase():s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/ı/g,'i').replace(/đ/g,'d').replace(/ð/g,'d').replace(/þ/g,'th').replace(/ß/g,'ss').replace(/æ/g,'ae').replace(/œ/g,'oe')).replace(/&/g,' and ').replace(/['’‘`ʻ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^st /,'saint ').replace(/ st /g,' saint ').replace(/^mt /,'mount ').replace(/^ft /,'fort ');
 const GENERIC=/\b(the|river|lake|loch|lough|lago|lac|laguna|ozero|mount|mountains?|mtn|range|ra|peak|cerro|monte|mont|gora|gunung|volcan|volcano|vulkan|jebel|jabal|djebel|pico|pic|nevado|pik|island|islands|isle|isles|isla|islas|ile|iles|of|sea|desert|strait|straits|gulf|bay|channel|state|city|province|region|county|prefecture|department|canton|republic|national|park|np|waterfalls?|falls|castle|palace|chateau|fort|fortress|bridge|stadium|arena|museum|gallery|peninsula|canal|airport|international|plateau|borough|empire|london borough)\b/g;
 const strip=s=>{const n=norm(s);return n.replace(GENERIC,' ').replace(/\s+/g,' ').trim()||n};
 
@@ -18,6 +18,8 @@ class Place{
  get keys(){return this._k??=[...new Set([...this.names,this.name].map(norm))]}
  get loose(){return this._l??=[...new Set(this.names.map(strip))]}
  get short(){return this._s??=this.kind==='town'?this.names.flatMap(n=>shorts(n,this.iso)):[]}
+ // First letter, without working out the whole search key for names that start plainly
+ get first(){return this._i??=/^[a-z]/i.test(this.raw)?this.raw[0].toLowerCase():this.flat[0]}
  get flat(){return this._f??=norm(this.raw).replace(/ /g,'')}
 }
 const PLACES=[],KIND={};const put=(kind,names,o,x)=>{const p=new Place(kind,names.split('/'),o,x);(KIND[kind]=KIND[kind]||[]).push(p);return p};
@@ -54,9 +56,12 @@ const LINE={tropics:p=>shy(Math.abs(p.la)-23.4,3.5),north:p=>shy(p.la-23.4,3.5),
 const oddOf=(...ids)=>iso=>{let plain=1;for(const id of ids){const t=A.odd[id],v=t&&t[iso]?t[iso]/100:LINE[id]&&HOME[iso]?LINE[id](HOME[iso]):0;plain*=1-v}return 1-plain};
 
 const PROMPTS=[],byId={};
-const ask=(id,topic,fam,text,pool,min=8,odd=null,pull=46)=>{if(byId[id])return;const u=new Set();for(const p of pool)u.add(p.raw);if(u.size<min)return;const e=pool.map(p=>p.o).sort((a,b)=>a-b);
+const ask=(id,topic,fam,text,pool,min=8,odd=null,pull=46)=>{if(byId[id]||pool.length<min)return;
+ // One pass: enough different names to use it, enough to call it wide, and its three easiest answers
+ const need=Math.max(min,24),u=new Set();let a=999,b=999,c=999;for(const p of pool){if(u.size<need)u.add(p.raw);const o=p.o;if(o<a){c=b;b=a;a=o}else if(o<b){c=b;b=o}else if(o<c)c=o}
+ if(u.size<min)return;const third=pool.length>2?c:pool.length>1?b:a;
  // Challenging: even the easiest few answers are obscure. A trail gets one of these now and then
- const q={id,topic,fam,text,pool,odd,pull,size:u.size,wide:u.size>=24,hard:e[Math.min(2,e.length-1)]>(topic==='country'?56:46)};PROMPTS.push(q);byId[id]=q};
+ const q={id,topic,fam,text,pool,odd,pull,wide:u.size>=24,hard:third>(topic==='country'?56:46)};PROMPTS.push(q);byId[id]=q};
 for(const p of KIND.country)HOME[p.iso]=p;
 const C=KIND.country,TW=KIND.town,CAPS=TW.filter(p=>p.f.includes('C'));
 const CONT={af:'Africa',as:'Asia',eu:'Europe',na:'North America or the Caribbean',sa:'South America',oc:'Oceania'},ADJ={af:'an African',as:'an Asian',eu:'a European',na:'a North American or Caribbean',sa:'a South American',oc:'an Oceanian'},an=w=>/^[aeiou]/i.test(w)?'an ':'a ';
@@ -154,7 +159,7 @@ for(const x of MIX){const k=sig(x.set);
  if(!had.country.has(k)&&x.set.size>=12){had.country.add(k);country('x-'+x.id,x.fam,'Name '+x.noun,p=>x.set.has(p.iso),12,...x.odds)}
  if(!had.capital.has(k)&&x.set.size>=12){had.capital.add(k);if(x.one||x.zone||x.set.size>=20)ask('xk-'+x.id,'city','capital mix','Name the capital of '+x.noun,CAPS.filter(p=>x.set.has(p.iso)),12,oddOf(...x.odds),24)}
  if(x.one||x.zone){later('xt-'+x.id,'city','town mix','Name a city or town in '+x.noun,of(TOWNS,x.set),60,oddOf(...x.odds));later('xm-'+x.id,'city','million mix','Name a city of over a million people in '+x.noun,of(MEGA,x.set),14,oddOf(...x.odds),18);later('xp-'+x.id,'region','state mix','Name a state, province or region in '+x.noun,of(PROVS,x.set),40,oddOf(...x.odds));
-  for(const[k2,w,pool]of[['river','river',KIND.river],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS],['island','island',KIND.island],['range','mountain range',KIND.range]])if(!(k2==='island'&&x.id.includes('landlocked')))W('xw-'+k2+'-'+x.id,k2+' mix',`Name ${an(w)}${w} in ${x.noun}`,pool.filter(p=>p.in&&[...p.in].some(c=>x.set.has(c))),24,oddOf(...x.odds),12)}}
+  for(const[k2,w,pool]of[['river','river',KIND.river],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS],['island','island',KIND.island],['range','mountain range',KIND.range]])if(!(k2==='island'&&x.id.includes('landlocked')))W('xw-'+k2+'-'+x.id,k2+' mix',`Name ${an(w)}${w} in ${x.noun}`,pool.filter(p=>{if(p.in)for(const c of p.in)if(x.set.has(c))return true;return false}),24,oddOf(...x.odds),12)}}
 // One country at a time, all over the world
 for(const c in TOWNS)if(CNAME[c]&&TAGS[c]&&!byId['in-'+c])later('in-'+c,'inside','city in a country','Name a city or town in '+the(CNAME[c]),[TOWNS[c]],30);
 for(const c in PROVS)if(CNAME[c]&&!byId['ac-'+c]&&!byId['rg-'+c]&&!byId['rg-'+c+'r'])later('ac-'+c,'inside','regions','Name a state, province or region of '+the(CNAME[c]),[PROVS[c]],16);
@@ -163,10 +168,10 @@ const STATE={AL:'Alabama',AZ:'Arizona',AR:'Arkansas',CO:'Colorado',CT:'Connectic
 for(const k in STATE)later('su-'+k,'inside','United States','Name a city or town in '+STATE[k],[TOWNS.USA.filter(p=>p.st===k)],30);
 for(const[c,k,n]of[['GBR','ENG','England'],['GBR','SCT','Scotland'],['GBR','WLS','Wales'],['GBR','NIR','Northern Ireland'],['CAN','ON','Ontario'],['CAN','QC','Quebec'],['CAN','BC','British Columbia'],['CAN','AB','Alberta'],['AUS','NSW','New South Wales'],['AUS','VIC','the state of Victoria'],['AUS','QLD','Queensland'],['AUS','WA','Western Australia']])later('su-'+c+k,'inside','city in a country','Name a city or town in '+n,[TOWNS[c].filter(p=>p.st===k)],30);
 // First letters, continent by continent
-{const box={};for(const p of TW){const l=p.flat[0];if(l>='a'&&l<='z')for(const c of CONTS[p.iso]||[])(box[l+c]=box[l+c]||[]).push(p)}
+{const box={};for(const p of TW){const l=p.first;if(l>='a'&&l<='z')for(const c of CONTS[p.iso]||[])(box[l+c]=box[l+c]||[]).push(p)}
  for(const k in box)later('lt-'+k,'city','city by letter',`Name a city or town in ${CONT[k.slice(1)]} beginning with ${k[0].toUpperCase()}`,[box[k].sort(byO)],60);
- for(const[k,w,pool]of[['river','river',RIVERS],['island','island',ISLES],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS]])for(const l of'abcdefghijklmnopqrstuvwxyz')W('lw-'+k+l,k+' by letter',`Name ${an(w)}${w} beginning with ${l.toUpperCase()}`,pool.filter(p=>strip(p.raw)[0]===l||p.flat[0]===l),24);
- for(const l of'abcdefghijklmnopqrstuvwxyz')ask('lk-'+l,'city','capital by letter',`Name a capital city beginning with ${l.toUpperCase()}`,CAPS.filter(p=>p.flat[0]===l),10)}
+ for(const[k,w,pool]of[['river','river',RIVERS],['island','island',ISLES],['lake','lake',KIND.lake],['peak','mountain or volcano',PEAKS]]){const by={};for(const p of pool)for(const l of new Set([strip(p.raw)[0],p.first]))(by[l]=by[l]||[]).push(p);for(const l of'abcdefghijklmnopqrstuvwxyz')W('lw-'+k+l,k+' by letter',`Name ${an(w)}${w} beginning with ${l.toUpperCase()}`,by[l]||[],24)}
+ for(const l of'abcdefghijklmnopqrstuvwxyz')ask('lk-'+l,'city','capital by letter',`Name a capital city beginning with ${l.toUpperCase()}`,CAPS.filter(p=>p.first===l),10)}
 
 /* ---- scoring: every answer is worth exactly 10, 30, 60, 85 or 100 ----
    Answers are lined up from likeliest to rarest, by how obscure the place is plus how surprising it is for this
@@ -206,4 +211,5 @@ const find=(text,q,taken)=>{const k=norm(text),l=strip(text);if(!k)return{};cons
 const SUB={USA:{AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'},GBR:{ENG:'England',SCT:'Scotland',WLS:'Wales',NIR:'Northern Ireland'}};
 const where=p=>{if(p.kind==='town'||p.kind==='adm'){const s=SUB[p.iso]&&SUB[p.iso][p.st];return s?s.replace(/, (USA|Australia)/,''):CNAME[p.iso]||''}if(p.in&&p.in.size)return[...p.in].slice(0,3).map(c=>CNAME[c]).filter(Boolean).join(', ');return''};
 return{PLACES,PROMPTS,byId,find,score,scores,rarity,where,norm,index,CNAME};
-})();
+})());
+if (window.MANTLAS.ready) window.MANTLAS.ready();

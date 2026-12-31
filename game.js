@@ -1,5 +1,6 @@
 {
-const M=window.MANTLAS,$=id=>document.getElementById(id);
+// This file runs before the atlas has arrived. prompts.js fills M in, then calls M.ready
+const M=window.MANTLAS=window.MANTLAS||{},$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>Math.round(n).toLocaleString('en-US');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -17,7 +18,7 @@ let ac,loud=load('sound',true);
 const beep=(f,to,len,type='triangle',vol=.12,wait=0)=>{if(!loud)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}};
 const chord=(ns,base=330,gap=.09,len=.24)=>ns.forEach((n,i)=>beep(base*2**(n/12),base*2**(n/12),len,'triangle',.13,i*gap));
 const sfx={leap:s=>beep(210,300+s*3,.7+s*.014,'sine',.1),climb:i=>beep([0,392,494,587,784,1047][i],[0,392,494,587,784,1047][i],.16,'triangle',.1),land:t=>{beep(120,62,.16,'sine',.2);chord([0,3,7,10,15].slice(0,t))},ultra:()=>chord([0,4,7,11,14,19,23],392,.1,.5),no:()=>beep(150,90,.18,'square',.05),tick:()=>beep(900,880,.05,'square',.03),end:()=>chord([0,5,9,12],262,.13,.4)};
-const soundLabel=()=>{$('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/>${loud?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;$('sound').setAttribute('aria-label',loud?'Sound on':'Sound off');$('sound').setAttribute('aria-pressed',loud)};soundLabel();
+const soundLabel=()=>{$('sound').innerHTML=`<svg viewBox="0 0 13 11" fill="currentColor" shape-rendering="crispEdges"><path d="M0 4H2V3H3V2H4V1H5V10H4V9H3V8H2V7H0Z${loud?'M7 4H8V7H7ZM9 2H10V3H11V8H10V9H9V8H10V3H9Z':'M7 3H8V4H9V5H10V4H11V3H12V4H11V5H10V6H11V7H12V8H11V7H10V6H9V7H8V8H7V7H8V6H9V5H8V4H7Z'}"/></svg>`;$('sound').setAttribute('aria-label',loud?'Sound on':'Sound off');$('sound').setAttribute('aria-pressed',loud)};soundLabel();
 $('sound').onclick=()=>{loud=!loud;save('sound',loud);soundLabel()};
 
 /* ---------- choosing prompts ---------- */
@@ -50,9 +51,9 @@ const go=p=>{S.cam.to=p};
 /* The scene keeps one size. Screens differ only in where the camera looks: how far along (focus), how high (lift), how close (zoom) */
 const base={w:0,h:0};let kb=0,own=0,settle=0;
 let typed=0;
-const layout=()=>{const{w,h}=base,small=w<=760,at=document.body.dataset.at,room=small?(h<560?200:254):(h<620?196:248),de=document.documentElement.style;
- de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',1);de.setProperty('--card',room-(small?18:20)+'px');S.size(w,Math.max(190,h-room),h);
- const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'?(small?1:2):1;
+const layout=()=>{const{w,h}=base,small=w<=760,at=document.body.dataset.at,roomy=w>=1700&&h>=880,room=small?(h<560?200:254):h<620?196:roomy?372:248,de=document.documentElement.style;
+ de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',1);de.setProperty('--card',(roomy?228:room-(small?18:20))+'px');document.body.classList.toggle('roomy',roomy);S.size(w,Math.max(190,h-room),h);
+ const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'&&!small&&h>=560?2:1;
  S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-46):Math.min(kb,Math.max(0,feet-(small?104:70)-182*S.u))};
 // A phone's keyboard slides the card and the camera up. It never resizes the scene
 const measure=()=>{const w=innerWidth,h=innerHeight,vv=window.visualViewport,typing=document.activeElement===$('answer');clearTimeout(settle);if(typing)typed=Date.now();
@@ -99,7 +100,7 @@ const gate=()=>{const p=player();G.ps.forEach(q=>{q.bug.e.classList.toggle('back
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
  $('readyGo').focus({preventScroll:true});go(total(p))};
 $('readyGo').onclick=()=>{beep(1,1,.01,'sine',.0011);prompt()};
-const prompt=left=>{const p=player(),q=G.prompts[G.round];show('ask');$('prompt').textContent=q.text;$('answer').value='';$('say').textContent='';$('say').className='';
+const prompt=left=>{const p=player(),q=G.prompts[G.round];show('ask');$('prompt').textContent=q.text;$('prompt').classList.toggle('long',q.text.length>44);$('answer').value='';$('say').textContent='';$('say').className='';
  p.bug.e.classList.remove('sad');$('answer').focus({preventScroll:true});head();wind(left);go(total(p));setTimeout(()=>M.scores(q),60)};
 let bar;
 const wind=(T=SECONDS)=>{clearInterval(timer);const end=performance.now()+T*1000;let last=Math.ceil(T);$('ask').classList.remove('hot');$('secs').textContent=last;if(bar)bar.cancel();
@@ -169,6 +170,7 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
   btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}};
 const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
+setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNext()},15000);
 const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
  const before=load('stats2',{}),newBest=!again&&one&&t>0&&t>(G.mode==='endless'?before.far||0:before.best||0)&&(before.n||before.runs);
  if(!again){sfx.end();if(one)record(p)}
@@ -180,7 +182,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+`
   <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
-  ${G.count?`<p>Next daily trail in <b>${untilNext()}</b>.</p>`:''}${answers}`
+  ${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
   <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
@@ -201,8 +203,8 @@ const free=topic=>{const seen=load('seen',[]),prompts=choose(Math.random,topic,L
 const endless=()=>{const fam={};start({mode:'endless',fam,prompts:choose(Math.random,'all',1,[],fam),names:['You']})};
 const swarm=names=>{save('names',names);start({mode:'swarm',prompts:choose(Math.random),names})};
 let homeBug;
-const home=()=>{const back=()=>{run++;clearInterval(timer);G=null;S.clear();S.cam.cut(0);homeBug=newBug(0,COLOURS[0]);screen('home')};if(document.body.dataset.at==='home'||S.cam.x<25)back();else wipe(back);
- const s=trail(dayKey()),n=s?s.leaps.length:0;$('dailyNote').textContent=!n?'Six prompts, the same for everyone today':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
+const home=()=>{const back=()=>{run++;clearInterval(timer);G=null;S.clear();S.cam.cut(0);homeBug=newBug(0,COLOURS[0]);screen('home')};if(document.body.dataset.at==='home'||S.cam.x<25)back();else wipe(back);note()};
+const note=()=>{if(!M.byId)return;const s=trail(dayKey()),n=s?s.leaps.length:0;$('dailyNote').textContent=!n?'Six prompts, same for everyone':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
 $('daily').onclick=()=>daily();$('quit').onclick=()=>P?$('leaveBox').showModal():home();
 // Endless is resting for now. Give a button the id "endless" and it works again
 if($('endless'))$('endless').onclick=endless;
@@ -212,7 +214,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 $('tiers').innerHTML=RANKS.slice(1).map((t,i)=>`<tr><td><span class="tag t${i+1}">${t.n}</span></td><td>${t.e}</td><td>${t.at}</td></tr>`).join('');
 $('kinds').innerHTML=Object.entries(TOPICS).map(([k,n],i)=>`<label><input type="radio" name="kind" value="${k}" id="k-${k}"${i?'':' checked'}><span>${n}</span></label>`).join('');
 
-$('howBtn').onclick=()=>$('how').showModal();$('free').onclick=()=>$('freeBox').showModal();
+const open=id=>{$(id).showModal();$(id).scrollTop=0};$('howBtn').onclick=()=>open('how');$('free').onclick=()=>open('freeBox');
 $('freeForm').onsubmit=()=>free(new FormData($('freeForm')).get('kind'));
 let crew=load('names',['Ana','Ben','Chidi']);
 const crewDraw=()=>{$('names').innerHTML=crew.map((n,i)=>`<label><i style="background:${COLOURS[i].m}"></i><input id="crew-${i}" maxlength="14" aria-label="Player ${i+1}" value="${esc(n)}"></label>`).join('');$('more').disabled=crew.length>5;$('less').disabled=crew.length<3};
@@ -223,7 +225,7 @@ $('swarmForm').onsubmit=e=>{e.preventDefault();$('swarmBox').close();swarm(crew.
 /* ---------- online swarm ----------
    The host decides everything: who is in, which prompts, who got an answer first, and when a round ends.
    Everyone answers at the same moment on their own device, then every mantis leaps together. */
-const Net=makeNet(),MAX=8,VERSION=M.PROMPTS.length+'.'+M.PLACES.length,SITE='https://itaylv5.github.io/Mantlas/';
+const Net=makeNet(),MAX=8,SITE='https://itaylv5.github.io/Mantlas/';
 let P=null; // the party I am in: {host,net,code,me,ps:[{name,on}],state:'lobby'|'play'|'end'}
 let H=null; // only on the host: {keys,ids,round,taken,got,live,timer,next}
 const tidy=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,14);
@@ -261,7 +263,7 @@ const roll=()=>{H.ids.forEach((id,i)=>id&&P.net.send(id,{t:'lobby',code:P.code,y
 const gone=i=>{if(!P||!P.ps[i])return;H.ids[i]=null;if(P.state==='lobby'){P.ps.splice(i,1);H.ids.splice(i,1);H.keys.splice(i,1);return roll()}P.ps[i].on=false;cast({t:'who',ps:P.ps});if(H.live)check()};
 // Messages from guests. Nothing in them is trusted: names are trimmed and answers are looked up again here
 const hear=(id,m)=>{if(!P||!H)return;const i=H.ids.indexOf(id);
- if(m.t==='hello'){if(i>=0)return;const no=w=>{P.net.send(id,{t:'no',why:w});P.net.kick(id)},back=H.keys.indexOf(String(m.key));if(m.v!==VERSION)return no('version');
+ if(m.t==='hello'){if(i>=0)return;const no=w=>{P.net.send(id,{t:'no',why:w});P.net.kick(id)},back=H.keys.indexOf(String(m.key));if(m.v!==M.version)return no('version');
   if(back>0&&(!P.ps[back].on||!H.ids[back])){H.ids[back]=id;P.ps[back].on=true;P.net.send(id,{t:'lobby',code:P.code,you:back,ps:P.ps});if(P.state==='play')P.net.send(id,{t:'start',prompts:G.prompts.map(q=>q.id),past:G.ps.map(p=>p.leaps),round:H.round,left:H.live&&!H.got[back]?Math.max(1,(H.until-Date.now())/1000-2):0});return cast({t:'who',ps:P.ps})}
   if(P.state==='play')return no('started');
   if(P.state==='end'){for(let k=P.ps.length-1;k>0;k--)if(!P.ps[k].on){P.ps.splice(k,1);H.ids.splice(k,1);H.keys.splice(k,1)}}
@@ -281,7 +283,7 @@ const release=()=>{for(let k=P.ps.length-1;k>0;k--)if(!P.ps[k].on){P.ps.splice(k
 $('partyGo').onclick=release;
 
 /* joining one */
-const connect=async(code,name)=>{const net=await Net.join(code,{message:take,leave:lost});net.send({t:'hello',name,key:myKey,v:VERSION});return net};
+const connect=async(code,name)=>{const net=await Net.join(code,{message:take,leave:lost});net.send({t:'hello',name,key:myKey,v:M.version});return net};
 $('joinForm').onsubmit=async e=>{e.preventDefault();const name=tidy($('joinName').value),code=Net.clean($('joinCode').value);$('joinSay').textContent='';
  if(code.length!==5)return $('joinSay').textContent='A party code has five letters and numbers.';if(!name)return $('joinSay').textContent='Type your name first.';save('me',name);busyOn('joinGo',true,'Joining…');
  try{P={host:false,net:null,code,name,me:-1,ps:[],state:'lobby'};P.net=await connect(code,name)}catch(w){P=null;oops(w,'join')}busyOn('joinGo',false,'Join party')};
@@ -327,15 +329,16 @@ addEventListener('hashchange',invited);addEventListener('pagehide',()=>{if(P&&P.
 
 $('past').onclick=()=>{const list=[];for(let i=1;i<400;i++){const k=dayKey(i);if(k<LAUNCH)break;list.push(k)}
  $('days').innerHTML=list.map(k=>{const s=trail(k),n=s?s.leaps.length:0;return`<button class="${n>=LEAPS?'':'alt'}" data-day="${k}">${niceDay(k,{day:'numeric',month:'short'})}<small>${n>=LEAPS?s.leaps.reduce((t,l)=>t+l.s,0)+' of 600':n?'Leap '+(n+1):'Not played'}</small></button>`}).join('');
- $('pastNote').textContent=list.length?'Every trail since launch day, 30 December. These don’t count towards your streak.':'Mantlas launched on 30 December, so today’s trail is the very first. Finished days will collect here.';$('pastBox').showModal()};
+ $('pastNote').textContent=list.length?'Every trail since launch day, 30 December. These don’t count towards your streak.':'Mantlas launched on 30 December, so today’s trail is the very first. Finished days will collect here.';open('pastBox')};
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){$('pastBox').close();daily(b.dataset.day,false)}};
 $('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers);
  $('stats').innerHTML='<h2>Your record</h2>'+(s?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${s.n?Math.round(s.sum/s.n):0}</b>average trail</div><div><b class="big">${s.streak||0}</b>day streak, best ${s.top||0}</div><div><b class="big">${num(s.n)}</b>trails finished</div></div>
- <table><tbody>${[5,4,3,2,1,0].map(t=>`<tr><td style="width:7em">${t?RANKS[t].n:'No leap'}</td><td><div class="t${t}" style="height:22px;border-radius:6px;min-width:3px;width:${s.tiers[t]/y*100}%"></div></td><td>${s.tiers[t]}</td></tr>`).join('')}</tbody></table><p>Kept in this browser only.</p>`:'<p>Nothing yet. Finish a trail and your best score, streak and nicknames will show up here.</p>')+'<button class="go">Close</button>';
- $('stats').querySelector('button').onclick=()=>$('statBox').close();$('statBox').showModal()};
+ <table><tbody>${[5,4,3,2,1,0].map(t=>`<tr><td style="width:7em">${t?RANKS[t].n:'No leap'}</td><td><div class="t${t}" style="height:21px;min-width:3px;width:${s.tiers[t]/y*100}%"></div></td><td>${s.tiers[t]}</td></tr>`).join('')}</tbody></table><p>Kept in this browser only.</p>`:'<p>Nothing yet. Finish a trail and your best score, streak and nicknames will show up here.</p>')+'<button class="go">Close</button>';
+ $('stats').querySelector('button').onclick=()=>$('statBox').close();open('statBox')};
 
-document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);measure();home();invited();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
+measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
-const idle=window.requestIdleCallback||(f=>setTimeout(f,30));let warm=0;const heat=()=>{for(let i=0;i<900&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}warm<M.PLACES.length?idle(heat):idle(()=>M.index())};idle(heat);
+const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30));let warm=0;const heat=d=>{do for(let i=0;i<60&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}while(warm<M.PLACES.length&&d.timeRemaining()>3);warm<M.PLACES.length?idle(heat):idle(()=>M.index())};
+M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();idle(heat)};
 Object.assign(M,{state:()=>G,choose,rng,tier,S});
 }
