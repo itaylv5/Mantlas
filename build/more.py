@@ -1,10 +1,11 @@
 """Builds more-*.js: every other named island, river, lake, mountain, bay, cape and so on, plus towns. Each file loads only when a question asks for it.
 Sources: Overture Maps (OpenStreetMap contributors, ODbL), the US Geographic Names Information System (public domain), Natural Earth (public domain).
 Run: python build/more.py NATURAL_EARTH_FOLDER WORK_FOLDER   (needs pyarrow fsspec aiohttp requests shapely numpy)
+Add one kind at the end, such as island, to rebuild only that file. Needs node for the list of famous names.
 WORK_FOLDER keeps the downloads: raw_land.jsonl, raw_water.jsonl, raw_town.jsonl and gnis.json are made on the first run."""
-import collections, gzip, io, json, os, re, sys, unicodedata, zipfile
+import collections, gzip, io, json, os, re, subprocess, sys, unicodedata, zipfile
 from concurrent.futures import ThreadPoolExecutor
-NE, WORK = sys.argv[1], sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)); W = lambda f: os.path.join(WORK, f)
+NE, WORK, ONLY = sys.argv[1], sys.argv[2], (sys.argv + [''])[3]; HERE = os.path.dirname(os.path.abspath(__file__)); W = lambda f: os.path.join(WORK, f)
 S3, REL, GEO = 'https://overturemaps-us-west-2.s3.amazonaws.com', 'release/2026-12-16.0/', 'https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/'
 
 # ---- downloads
@@ -46,10 +47,11 @@ if not os.path.exists(W('gnis.json')):
 KIND = {'island': 'island', 'islet': 'island', 'archipelago': 'island', 'peak': 'peak', 'volcano': 'peak', 'hill': 'peak', 'peninsula': 'peninsula', 'valley': 'canyon', 'plateau': 'plateau', 'cape': 'cape', 'river': 'river', 'lake': 'lake', 'reservoir': 'lake', 'lagoon': 'lake', 'oxbow': 'lake', 'pond': 'lake', 'water': 'lake', 'bay': 'bay', 'strait': 'strait', 'waterfall': 'waterfall'}
 LAKEY = re.compile(r"\b(lake|lakes|loch|lochan|lough|llyn|mere|tarn|water|lac|lago|laghetto|laguna|lagoa|lagoon|lagune|see|meer|ozero|jezero|jezioro|sjo|sjon|sjoen|sjoe|vatn|vatnet|vatnid|jarvi|jaure|javri|gol|golu|hu|tso|co|danau|danao|tasik|ho|represa|embalse|reservoir|barrage|nuur|estany|etang|ezers|ezeras|jarv|to|tarn|tjarn|tjern|tjarnen|vann|vannet|vatten)\b|(sjo|sjon|see|meer|jarvi|jaure|javri|vatn|vatnet|vann|vannet|tjarn|tjern|tjernet|tjarnen|lampi|lammi)\b")
 FLOW = re.compile(r'\b(river|rio|fork|bayou|kill|brook)\b')
-raw = []
+raw = []; noted = collections.defaultdict(set)
 for f in ('raw_land.jsonl', 'raw_water.jsonl'):
     for l in open(W(f)):
         n, c, wiki, la, lo, size = json.loads(l)
+        if wiki and c in KIND: noted[KIND[c]].update(n)
         if c in KIND: raw.append([KIND[c], n, la, lo, 'v' if c == 'volcano' else '', bool(wiki and size > 1), c in ('pond', 'water') and size < .01, c])
 for k, n, la, lo in json.load(open(W('gnis.json'))): raw.append([k, n, la, lo, '', False, False, 'us'])
 for f in ('raw_town.jsonl', 'raw_village.jsonl'):
@@ -73,6 +75,7 @@ ISLEY = re.compile(r'(\b(island|islands|isle|key|cay)$)|(^(isla|isle|ile|ilha|ke
 near_isle = lambda la, lo: any(abs(a - la) < .06 and abs(b - lo) < .08 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in grid.get((int(la * 10) + i, int(lo * 10) + j), []))
 add = [['island', [n], r[2], r[3], '', False, False, 'town'] for r in raw if r[0] == 'town' for n in r[1] if ISLEY.search(norm(n)) and near_isle(r[2], r[3])]; raw += add; print('islands known by their town', len(add), [a[1][0] for a in add[:12]])
 
+if ONLY: raw = [r for r in raw if r[0] == ONLY]
 feat = lambda f: json.load(open(os.path.join(NE, f + '.geojson')))['features']; low = lambda p, k: p.get(k) or p.get(k.lower()) or p.get(k.upper())
 FIX = {'KOS': 'XKX', 'SDS': 'SSD', 'PSX': 'PSE', 'SAH': 'ESH', 'ALD': 'ALA', 'CYN': 'CYP'}
 lands = [(FIX.get(low(f['properties'], 'ADM0_A3'), low(f['properties'], 'ADM0_A3')), g) for f in feat('ne_50m_admin_0_countries') for m in [shape(f['geometry'])] for g in getattr(m, 'geoms', [m])]
@@ -134,8 +137,15 @@ def share(k, n):
     c = len(where[k][b]); return '3' if c >= 12 else '2' if c >= 4 or b in big[k] else '1'
 # Names are filed under the first letter the game searches by, using the game's own list of words to skip
 SKIP = re.compile(re.search(r'const GENERIC=/(.*)/g;', open(os.path.join(HERE, '..', 'prompts.js'), encoding='utf8').read())[1]); first = lambda n: (' '.join(SKIP.sub(' ', norm(n)).split()) or norm(n))[0]
+# "Alaska Island" is a speck on an old list, and anyone could guess it from the state. An island that borrows a famous name counts only if an encyclopedia knows it, like Washington Island
+STARS = set(json.loads(subprocess.run(['node', '-e', "const fs=require('fs'),vm=require('vm'),w={};w.window=w;const c=vm.createContext(w);for(const f of['atlas.js','prompts.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);console.log(JSON.stringify(w.MANTLAS.stars('island')))"], cwd=os.path.join(HERE, '..'), capture_output=True, text=True, check=True).stdout))
+skip = lambda n: ' '.join(SKIP.sub(' ', norm(n)).split()) or norm(n)
+KEEP = {'Roanoke Island', 'Portsmouth Island', 'Stockton Island', "Saint John's Island", 'Saint Johns Island', 'Ness Islands'}; fame = {skip(n) for n in noted['island']}; cut = sorted({n for a in names['island'].values() for n in a if skip(n) in STARS and skip(n) not in fame and bare(n) not in FAMED and n not in KEEP})
+for a in names['island'].values(): a.difference_update(cut)
+print('borrowed names left out:', len(cut), cut[:150])
 SETS = {'island': ['island'], 'river': ['river'], 'lake': ['lake'], 'peak': ['peak'], 'town': ['town'], 'rest': ['bay', 'strait', 'cape', 'waterfall', 'canyon', 'plateau', 'peninsula', 'range']}
 for file, ks in SETS.items():
+    if ONLY and ONLY not in ks: continue
     by = collections.defaultdict(list); rows = []; at = ''
     for k in ks:
         for key in sorted(names[k]):

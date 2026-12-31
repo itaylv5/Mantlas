@@ -222,7 +222,7 @@ const fits=(q,iso,f,n)=>{const id=q.id,c=NEXT[iso]||iso,on=t=>(CONTS[c]||[]).inc
  if(m=/^(?:z-[a-z]+|nr|ct)-(.+)$/.exec(id))return tag(m[1])&&!far&&(c!=='RUS'||f.includes('e')||!/eur|nordic|balkans/.test(m[1]));return false};
 const TEXT={},JOBS={};
 const gotMore=(file,t)=>{const at=[];let i=t.indexOf('\n');let a='';const part={};while(i>=0&&i+1<t.length){if(t[i+1]==='#'){if(a)part[a][1]=i;a=t[i+2];part[a]=[i+3,t.length]}else at.push(i+1);i=t.indexOf('\n',i+1)}TEXT[file]={t,at,part}};
-const moreIn=q=>!q.more||!!TEXT[q.more],loadMore=q=>!q.more||TEXT[q.more]?Promise.resolve(true):JOBS[q.more]??=new Promise(done=>{const e=document.createElement('script');e.src='more-'+q.more+'.js';e.onload=()=>done(true);e.onerror=()=>{JOBS[q.more]=null;e.remove();done(false)};document.head.append(e)});
+const moreIn=q=>!q.more||!!TEXT[q.more],loadMore=q=>!q.more||TEXT[q.more]?Promise.resolve(true):JOBS[q.more]??=new Promise(done=>{const e=document.createElement('script');e.src='more-'+q.more+'.js?2';e.onload=()=>done(true);e.onerror=()=>{JOBS[q.more]=null;e.remove();done(false)};document.head.append(e)});
 // Every way to write a letter, so "sao" finds "São"
 const LETTER={},PAIR={ae:'æ',oe:'œ',th:'þ',ss:'ß'};{for(let c=0xc0;c<0x1f00;c++){if(c===0x250)c=0x1e00;const ch=String.fromCharCode(c),n=norm(ch);if(n.length===1&&n!==ch)LETTER[n]=(LETTER[n]||n)+ch}}
 const loosely=w=>{let o='';for(let i=0;i<w.length;i++){const p=w.slice(i,i+2),c=LETTER[w[i]]?'['+LETTER[w[i]]+']':w[i];if(PAIR[p]){o+=`(?:${PAIR[p]}|${c}['’‘\`ʻʼ]?${LETTER[w[i+1]]?'['+LETTER[w[i+1]]+']':w[i+1]})`;i++}else o+=c;o+="['’‘`ʻʼ]?"}return o};
@@ -255,6 +255,6 @@ const find=(text,q,taken)=>{const k=norm(text),l=strip(text);if(!k)return{};cons
  const open=hit.filter(free);return open.length?{hit:easiest(open)}:{taken:hit[0]}};
 const SUB={USA:{AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'},GBR:{ENG:'England',SCT:'Scotland',WLS:'Wales',NIR:'Northern Ireland'}};
 const where=p=>{if(p.kind==='town'||p.kind==='adm'){const s=SUB[p.iso]&&SUB[p.iso][p.st];return s?s.replace(/, (USA|Australia)/,''):CNAME[p.iso]||''}if(p.in&&p.in.size)return[...p.in].slice(0,3).map(c=>CNAME[c]).filter(Boolean).join(', ');return''};
-return{PLACES,PROMPTS,byId,find,score,scores,rarity,where,norm,index,CNAME,seek,gotMore,loadMore,moreIn};
+return{PLACES,PROMPTS,byId,find,score,scores,rarity,where,norm,index,CNAME,seek,gotMore,loadMore,moreIn,stars:kind=>{famous('',kind);return[...STARS.keys()].filter(k=>famous(k,kind))}};
 })());
 if (window.MANTLAS.ready) window.MANTLAS.ready();
