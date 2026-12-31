@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mantlas</title>
-<meta name="claude:search" content="Mantlas is a geography game. You read a prompt, name a real place that fits, and a praying mantis leaps down a straight jungle trail: the rarer the answer, the further it goes. Answers score 10, 30, 60, 85 or 100 and earn nicknames from Hatchling to Mythic. It has a daily trail, free play by topic, and a swarm for playing online with friends. A simple retro poster look: flat jungle silhouettes and one big sun, from dawn to firefly night. Also: rare-answer trivia, countries, borders, capitals and world regions quiz.">
+<meta name="claude:search" content="Mantlas is a geography game. You read a prompt, name a real place that fits, and a praying mantis leaps down a straight jungle trail: the rarer the answer, the further it goes. Answers score 10, 30, 60, 85 or 100 and earn nicknames from Hatchling to Mythic. It has a daily trail, free play by topic, and a swarm for playing online with friends. An original pixel-art jungle, from a low sunset to firefly night. Also: rare-answer trivia, countries, borders, capitals and world regions quiz.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="description" content="A geography game. Name a place that fits, and the rarer it is, the further your mantis leaps.">
 <meta property="og:title" content="Mantlas">
 <meta property="og:description" content="Name a place that fits, and the rarer it is, the further your mantis leaps.">
 <meta name="theme-color" content="#23483c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Righteous&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Pixelify+Sans:wght@700&display=swap">
 <style>
 :root{--ink:#2a2620;--deep:#152c24;--pink:#e4703a;--sun:#f0b45e;--cream:#f8ebc8;--paper:#152c24;--soft:#264739;--leaf:#5f8f6a;
 --m:#a8c93a;--md:#6d8f22;--ml:#e4ec8f;--w:#e4703a;--eye:#f8ebc8;--H:100vh;--kb:0px;--go:cubic-bezier(.2,.9,.25,1);--line:3px solid var(--ink);}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;border-radius:0!important}
+button,#top,#dock,#sheet,.card,dialog,.tag,.pick span,#secs{clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:#f3d58c;color:var(--ink);font:17px/1.5 Jost,"Trebuchet MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2,.big{font-family:Righteous,Jost,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;-webkit-font-smoothing:none;color-scheme:light;background:#f3d58c;color:var(--ink);font:17px/1.5 DotGothic16,"Trebuchet MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:DotGothic16,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 p{margin:0}
 button,input{font:inherit;color:inherit}
 button{min-height:46px;padding:9px 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s;touch-action:manipulation}
@@ -25,51 +26,31 @@ button:hover{background:#443c30}button:active{transform:translateY(2px)}
 button.go{background:var(--pink);color:var(--ink);font-weight:700}button.go:hover{background:#ee8a58}
 button.alt{background:var(--soft);color:var(--cream)}button.alt:hover{background:#33604d}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
+button{box-shadow:inset 0 -5px 0 #0003}#top button,.links button{box-shadow:none;clip-path:none}
 .dark :focus-visible{outline-color:#fff}
 [hidden]{display:none!important}
 
 /* the trail */
 #stage{position:fixed;inset:0;overflow:hidden;contain:strict}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#0000 62%,#0b171399)}
-#stage canvas{position:absolute;left:0;top:0;display:block}
+#stage canvas{image-rendering:pixelated;position:absolute;left:0;top:0;display:block}
 .trail{position:absolute;left:0;top:0;will-change:transform}
 .trail>*{position:absolute;left:0;top:calc(var(--u)*530)}
-.bug{width:calc(var(--u)*170);margin:calc(var(--u)*-133) 0 0 calc(var(--u)*-84);z-index:3;transform-origin:49.4% 92.4%;will-change:transform}
+.bug{width:calc(var(--px)*64);height:calc(var(--px)*60);margin:calc(var(--px)*-57) 0 0 calc(var(--px)*-31);z-index:3;transform-origin:calc(var(--px)*31) calc(var(--px)*57);will-change:transform}
 .bug.back{opacity:.8;z-index:1}
 .shadow{width:calc(var(--u)*120);height:calc(var(--u)*13);margin:calc(var(--u)*-6) 0 0 calc(var(--u)*-60);border-radius:50%;background:#2a2620;opacity:.24}
-.mantis{display:block;width:100%;overflow:visible}
-.wings,.wow,.lens{visibility:hidden}.fly .wings,.fly .wow,.fly .lens,.wind .lens{visibility:visible}.lens{opacity:.5}.glint{opacity:.85}
-.fly .wings{animation:unfurl .3s cubic-bezier(.3,1.9,.5,1)}@keyframes unfurl{from{transform:scale(.1)}}.fly .cover,.fly .grin,.fly .shade{visibility:hidden}
-.legs{transform-origin:110px 120px;transition:transform .16s}.fly .legs{transform:translate(-8px,6px) scaleY(.52) skewX(24deg)}.wind .near,.wind .head{animation:none}.wind .head{transform:translateY(6px) rotate(6deg)}
-.wings,.wings g{transform-origin:118px 116px}
-.fly .fore{animation:flap .24s infinite alternate ease-in-out}.fly .hind{animation:flap .24s -.09s infinite alternate ease-in-out}
-.wings{opacity:.92}.fly .fore,.fly .hind{scale:.74}@keyframes flap{0%{transform:rotate(12deg)}100%{transform:rotate(-26deg) scaleY(.72)}}
-.body{transform-origin:110px 130px;animation:breathe 2.6s infinite ease-in-out}
-@keyframes breathe{50%{transform:translateY(2.2px) rotate(-.8deg)}}
-.front{transform-origin:140px 116px;animation:sway 5.2s infinite ease-in-out}
-@keyframes sway{0%,100%{transform:none}30%{transform:rotate(3deg)}65%{transform:rotate(-3deg)}}
-.near{transform-origin:158px 92px;animation:groom 6.4s infinite ease-in-out}
-@keyframes groom{0%,58%,100%{transform:none}66%,80%{transform:rotate(-13deg)}73%{transform:rotate(-6deg)}}
-.head{transform-origin:182px 72px;animation:nod 4.6s infinite ease-in-out}
-@keyframes nod{0%,55%,100%{transform:none}70%{transform:rotate(-8deg)}84%{transform:rotate(5deg)}}
-.eyes{transform-origin:182px 35px;animation:blink 4.1s infinite}
-@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
-.ant{transform-origin:181px 26px;animation:ant 1.9s infinite alternate ease-in-out}
-@keyframes ant{to{transform:rotate(5deg) skewX(4deg)}}
-.scarf{transform-origin:160px 78px;animation:waft 3s infinite alternate ease-in-out}@keyframes waft{to{transform:rotate(-7deg) scaleX(.95)}}.fly .scarf{animation:scarf .7s infinite alternate ease-in-out}
-@keyframes scarf{from{transform:rotate(6deg) scaleX(1.1)}to{transform:rotate(-8deg) scaleX(1.2)}}
-.sad .head{animation:none;transform:rotate(17deg) translateY(5px);transition:transform .4s}
-.meter{z-index:4;width:300px;margin:calc(var(--u)*var(--z,1)*-152 - 84px) 0 0 -150px;text-align:center;pointer-events:none;transition:opacity .35s}
+.mantis,.end canvas{display:block;width:100%;image-rendering:pixelated}
+.meter{z-index:4;width:300px;margin:calc(var(--px)*-58 - 84px) 0 0 -150px;text-align:center;pointer-events:none;transition:opacity .35s}
 .meter.out,body[data-at=end] .meter{opacity:0}
-.meter b{display:block;font:400 54px/1 Righteous,Jost,sans-serif;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+.meter b{display:block;font:400 54px/1 DotGothic16,sans-serif;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 .meter span{display:inline-block;padding:2px 14px;border-radius:10px;font-weight:700;font-size:19px}
 .post{width:46px;height:64px;margin:-64px 0 0 -23px;text-align:center;font-weight:700;font-size:15px;line-height:27px;border-radius:6px;background:linear-gradient(#f3dcae,#f3dcae) 0 0/100% 29px no-repeat}
 .post::before{content:"";position:absolute;left:20px;top:28px;width:7px;height:38px;background:#7a3a1f}
 .sign{margin:-3px 0 0;z-index:2}
 .sign em{border:0;color:var(--cream);position:absolute;left:0;top:calc(var(--u)*13);transform:translateX(-50%);font-style:normal;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;background:var(--paper);padding:3px 10px;border-radius:8px}
 .sign.off em{display:none}
-.sign::before{content:"";position:absolute;left:-8px;top:0;width:16px;height:12px;border-radius:50%;background:var(--pin,var(--pink));border:3px solid #fff}
+
 .best{margin:-96px 0 0 -3px;width:6px;height:96px;background:#7a3a1f;border-radius:3px}
 .best em{position:absolute;left:6px;top:2px;font-style:normal;font-weight:700;font-size:13px;white-space:nowrap;background:var(--sun);padding:3px 18px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)}
 .end{width:calc(var(--u)*360);margin:calc(var(--u)*-430) 0 0 calc(var(--u)*-60)}
@@ -78,12 +59,12 @@ button:disabled{opacity:.45;cursor:default}
 /* the score strip */
 #top{position:fixed;left:50%;top:12px;width:min(880px,calc(100% - 24px));transform:translateX(-50%);display:flex;gap:6px 12px;align-items:center;background:var(--deep);color:#fff;padding:6px 8px 6px 6px;border-radius:20px;z-index:4;transition:transform .5s var(--go),visibility 0s}
 #top button{border:0;box-shadow:none;background:transparent;padding:6px 10px;border-radius:14px}#top button:hover{background:#2f5a4b}
-#logo{font-family:Shrikhand,Righteous,serif;font-size:23px;line-height:1;font-weight:400;color:var(--sun)}
+#logo{font-family:"Pixelify Sans",DotGothic16,monospace;font-weight:700;font-size:23px;line-height:1;font-weight:400;color:var(--sun)}
 #slots{flex:1;display:flex;gap:6px;justify-content:center;list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
 #slots li{width:48px;height:32px;border-radius:6px;background:#17352b;display:grid;place-items:center;font-weight:700;font-size:16px}
 #slots li.word{width:auto;padding:0 14px}
 #slots li.now{box-shadow:inset 0 0 0 3px #fff}
-#total{font:400 22px/1 Righteous,Jost,sans-serif;white-space:nowrap}
+#total{font:400 22px/1 DotGothic16,sans-serif;white-space:nowrap}
 #sound{display:grid;place-items:center;width:44px;padding:0!important}#sound svg{width:23px;height:23px}
 
 #dock,#sheet{color:var(--cream)}#dock :focus-visible,#sheet :focus-visible,dialog :focus-visible{outline-color:var(--cream)}
@@ -98,7 +79,7 @@ body:not([data-at=end]) #sheet{transition-delay:0s,.6s}
 body[data-at=home] #top{transform:translate(-50%,-150%);visibility:hidden;transition-delay:0s,.5s}
 .ask-top{display:flex;gap:14px;align-items:center;justify-content:space-between}
 #prompt{font-size:clamp(20px,3vw,30px);flex:1}
-#secs{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:400 23px/1 Righteous,Jost,sans-serif}
+#secs{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:400 23px/1 DotGothic16,sans-serif}
 #clock{position:relative;height:7px;border-radius:3px;background:var(--soft);overflow:hidden}
 #clock b{position:absolute;inset:0;background:var(--leaf);transform-origin:left}
 .hot #clock b{background:var(--pink)}.hot #secs{background:var(--pink);animation:thump 1s infinite}
@@ -121,7 +102,7 @@ body[data-at=home] #top{transform:translate(-50%,-150%);visibility:hidden;transi
 #curve{--ink:#f8ebc8;--curve-below:#e4703a;--curve-rest:#3f6a56;display:grid;gap:9px;border-radius:14px;padding:16px 16px 12px;background:#1b382d}
 #curve h2{font-size:clamp(20px,3vw,27px)}
 #curve svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
-#curve text{font:500 13px Jost,sans-serif;fill:var(--ink)}#curve .lab{font-weight:700;font-size:15px;paint-order:stroke;stroke:#1b382d;stroke-width:5px}
+#curve text{font:500 13px DotGothic16,sans-serif;fill:var(--ink)}#curve .lab{font-weight:700;font-size:15px;paint-order:stroke;stroke:#1b382d;stroke-width:5px}
 #curve .tip{font-size:15px}
 #answers{display:grid;gap:8px}
 details{border-radius:14px;background:var(--soft)}
@@ -141,7 +122,7 @@ details[open] summary::before{transform:rotate(45deg)}
 #home{position:fixed;inset:0;z-index:5;overflow:auto;pointer-events:none;display:grid;align-content:center;transition:opacity .35s,transform .5s var(--go),visibility 0s}
 body:not([data-at=home]) #home{opacity:0;transform:translateX(-60px);visibility:hidden;transition-delay:0s,0s,.4s}
 #home .txt{width:min(47%,560px);margin-left:max(4vw,16px);padding:20px 0;display:grid;gap:20px}
-#home h1{font-family:Shrikhand,Righteous,serif;font-size:clamp(60px,9.4vw,138px);line-height:1.1;color:#f8ebc8;-webkit-text-stroke:.09em #152c24;paint-order:stroke fill;text-shadow:.07em .08em 0 #e4703a;padding:0 .1em .08em .04em;animation:rise .7s var(--go) both}
+#home h1{font-family:"Pixelify Sans",DotGothic16,monospace;font-weight:700;font-size:clamp(60px,8.6vw,124px);line-height:1.1;font-weight:700;color:#f8ebc8;text-shadow:.05em .05em 0 #e4703a,.1em .1em 0 #152c24;padding:0 .1em .08em .04em;animation:rise .7s var(--go) both}
 .card{pointer-events:auto;background:var(--deep);color:#f8ebc8;border-radius:18px;padding:24px;display:grid;gap:16px;animation:rise .7s .08s var(--go) both}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
 #home .lead{font-size:clamp(17px,1.5vw,20px);line-height:1.4}
@@ -180,10 +161,10 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 .choice{grid-template-columns:minmax(0,1fr)}.choice button{color:#fff}.choice .go{color:var(--ink)}
 .field{display:grid;gap:5px;font-weight:600}
 .field input{min-height:50px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:18px;font-weight:500}
-.field .codebox{font:400 27px/1 Righteous,Jost,sans-serif;text-transform:uppercase;letter-spacing:.14em}.codebox::placeholder{font:500 17px Jost,sans-serif;letter-spacing:0;text-transform:none;color:#6b5f4a}
+.field .codebox{font:400 27px/1 DotGothic16,sans-serif;text-transform:uppercase;letter-spacing:.14em}.codebox::placeholder{font:500 17px DotGothic16,sans-serif;letter-spacing:0;text-transform:none;color:#6b5f4a}
 .warn{color:#ffab85;font-weight:500}.warn:empty{display:none}
 .code{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--deep);border-radius:20px;padding:14px 18px}
-#code{font:400 clamp(34px,9vw,50px)/1 Righteous,Jost,sans-serif;color:var(--sun);letter-spacing:.1em;user-select:all}
+#code{font:400 clamp(34px,9vw,50px)/1 DotGothic16,sans-serif;color:var(--sun);letter-spacing:.1em;user-select:all}
 #crowd,.board{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 #crowd li{display:flex;gap:11px;align-items:center;background:var(--soft);border-radius:13px;padding:9px 13px;font-weight:600}
 #crowd span{flex:1;overflow:hidden;text-overflow:ellipsis}#crowd small{font-size:14px;font-weight:500}
@@ -263,7 +244,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
   <table><tbody id="tiers"></tbody></table>
   <p>Each prompt has at least one Mythic answer: the rarest we know of that still fits. When the game is over, you can open any prompt to see every answer and what it was worth.</p>
   <p id="tallyNote" hidden>When you finish a daily or free play trail, your score is added to an anonymous tally so everyone can see the curve. No names or answers are sent.</p>
-  <p id="credit">Towns from GeoNames (CC BY 4.0), places from Natural Earth, country facts from mledoze/countries (ODbL). Rarity is our own estimate.</p>
+  <p id="credit">Towns from GeoNames (CC BY 4.0), places from Natural Earth, country facts from mledoze/countries (ODbL). Rarity is our own estimate, partly from wordfreq (CC BY-SA 4.0).</p>
   <button class="go" data-close>Got it</button>
 </div></dialog>
 

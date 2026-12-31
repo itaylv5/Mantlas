@@ -43,7 +43,7 @@ const niceDay=(k,o={day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=k
 /* ---------- the trail ---------- */
 const S=makeScene($('stage'),calm);
 const COLOURS=[{m:'#9fb84a',md:'#64802f',ml:'#d9df94',w:'#c65a33'},{m:'#ff9ec4',md:'#d85a8c',ml:'#ffdcea',w:'#6b2bd9'},{m:'#ff8a3c',md:'#c4541a',ml:'#ffd0a6',w:'#0b6fd6'},{m:'#58c7f3',md:'#1f86b8',ml:'#c6eeff',w:'#ff3f86'},{m:'#c49bff',md:'#7d4fcb',ml:'#e9dcff',w:'#ff8a3c'},{m:'#f4f1e4',md:'#a9a48c',ml:'#ffffff',w:'#d8203f'},{m:'#ff6b5e',md:'#b8332c',ml:'#ffc4bd',w:'#ffc832'},{m:'#4fd6b0',md:'#1c8d72',ml:'#c4f7e8',w:'#7d4fcb'}],GOLD={m:'#f2c14e',md:'#c98a2b',ml:'#fbe7a8',w:'#c65a33'};
-const paintBug=(b,c)=>{for(const k in c)b.e.style.setProperty('--'+k,c[k])};
+const paintBug=(b,c)=>{b.skin=c};
 const newBug=(at,c)=>{const b=S.put('bug',at,mantis());paintBug(b,c);return b};
 let run=0;
 const go=p=>{S.cam.to=p};
@@ -51,9 +51,9 @@ const go=p=>{S.cam.to=p};
 const base={w:0,h:0};let kb=0,own=0,settle=0;
 let typed=0;
 const layout=()=>{const{w,h}=base,small=w<=760,at=document.body.dataset.at,room=small?(h<560?200:254):(h<620?196:248),de=document.documentElement.style;
- de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',at==='game'?(small?1.12:1):1);de.setProperty('--card',room-(small?18:20)+'px');S.size(w,Math.max(190,h-room),h);
- const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'?(small?1.12:2.05):small?1.12:1;
- S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-46):Math.min(kb,Math.max(0,feet-(small?104:70)-152*S.u*(small?1.12:1)))};
+ de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',1);de.setProperty('--card',room-(small?18:20)+'px');S.size(w,Math.max(190,h-room),h);
+ const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'?(small?1:2):1;
+ S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-46):Math.min(kb,Math.max(0,feet-(small?104:70)-182*S.u))};
 // A phone's keyboard slides the card and the camera up. It never resizes the scene
 const measure=()=>{const w=innerWidth,h=innerHeight,vv=window.visualViewport,typing=document.activeElement===$('answer');clearTimeout(settle);if(typing)typed=Date.now();
  if(w===base.w&&h<base.h-90&&typing){kb=base.h-h;own=0}
@@ -66,7 +66,7 @@ const screen=at=>{document.body.dataset.at=at;$('home').inert=at!=='home';$('doc
 // A leaf-green curtain for the big jumps along the trail
 let veiled=0;const wipe=f=>{const me=++veiled;if(calm)return f();const o={fill:'forwards',easing:'cubic-bezier(.5,0,.5,1)'},v=$('veil');v.animate([{transform:'translateY(120%)'},{transform:'none'}],{duration:260,...o});setTimeout(()=>{if(me!==veiled)return;f();v.animate([{transform:'none'},{transform:'translateY(-120%)'}],{duration:380,...o})},280)};
 const arch=`<svg viewBox="0 0 360 450"><path fill="#23483c" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><g fill="#23483c"><ellipse cx="90" cy="96" rx="86" ry="46"/><ellipse cx="270" cy="96" rx="86" ry="46"/><ellipse cx="180" cy="52" rx="104" ry="50"/></g></svg>`;
-const dress=(posts,best)=>{for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.put('end',607,arch);if(best>0)S.put('best',best,'<em>Your best</em>')};
+const dress=(posts,best)=>{for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.pixelate(arch,360,450,S.put('end',607,'<canvas></canvas>').e.firstChild);if(best>0)S.put('best',best,'<em>Your best</em>')};
 
 /* ---------- game ---------- */
 let G=null,timer=0;
@@ -116,7 +116,7 @@ $('form').onsubmit=e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)return;
  say(`We can’t find “${text}” for this prompt. Check the spelling or try another.`,true)};
 // One leap per answer: crouch, fly, land. Its length is the score, and the nickname climbs on the way
 const PETALS=['#e4703a','#f3e3b4','#f0b45e'],DUST=['#e8bd7c','#f3dcae'];
-const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(80+s*1.7,Math.max(55,S.FEET-152*S.zoom.x-(base.w<=760?200:166)/S.u)),D=1.25+s*.021,CROUCH=.26;
+const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(80+s*1.7,Math.max(55,S.FEET-186*S.zoom.x-(base.w<=760?200:166)/S.u)),D=1.25+s*.021,CROUCH=.26;
  if(calm){b.move(from+s,0);if(lead)go(from+s);onStep(from+s,0,s);return done(true)}
  const sh=S.put('shadow',from);let t=-CROUCH,up=false,down=false,puff=0;sh.dx=b.dx||0;b.e.classList.remove('sad');
  // Lift off gently, drift on small wings, then settle like a seed

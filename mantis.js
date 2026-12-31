@@ -1,58 +1,36 @@
-// The hero, drawn like an old printed cartoon: ink outlines, flat colour, goggles, scarf and little boots.
-// Moved by CSS: breathing, blinking and grooming at rest. Under .fly the wings pop out and beat.
-// Colours come from CSS variables so every player in a swarm gets their own mantis.
-window.mantis = (() => {
-  // A limb is a thick ink line with a thinner coloured line on top
-  const limb = (d, w, c) => `<path d="${d}" stroke="var(--ink)" stroke-width="${w + 5}"/><path d="${d}" stroke="var(--${c})" stroke-width="${w}"/>`;
-  const boot = (x, y) => `<path fill="var(--w)" stroke="var(--ink)" stroke-width="3" d="M${x - 6} ${y - 13}H${x + 6}V${y - 4}Q${x + 17} ${y - 4} ${x + 17} ${y + 5}H${x - 7}Z"/>`;
-  const wing = (name, d) => `<g class="${name}"><path fill="#f3e3b4" d="${d}"/></g>`;
-  const svg = `
-<svg class="mantis" viewBox="0 0 260 220" aria-hidden="true">
-  <ellipse class="shade" cx="100" cy="208" rx="92" ry="7" fill="var(--ink)" opacity=".25"/>
-  <g class="legs" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    ${limb('M112 128L92 96L64 190', 6, 'md')}${limb('M126 122L146 100L160 188', 6, 'md')}${boot(62, 200)}${boot(161, 199)}
-    ${limb('M104 132L70 104L32 193', 7, 'm')}${limb('M124 128L128 96L118 194', 7, 'm')}${boot(30, 204)}${boot(117, 205)}
-  </g>
-  <g class="body" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-    <g class="wings">
-      ${wing('hind', 'M116 116C92 74 46 52 14 62C8 88 34 118 70 124C92 128 108 126 116 116Z')}
-      ${wing('fore', 'M124 114C122 70 98 28 66 14C52 44 66 92 102 118C112 122 122 122 124 114Z')}
-    </g>
-    <path fill="var(--md)" d="M132 112C108 104 62 116 14 158C10 164 16 168 24 167C70 168 116 150 134 128Z"/>
-    <path fill="var(--ml)" stroke="none" d="M100 146C76 158 48 163 28 163C48 152 70 142 98 138Z"/>
-    <g class="cover">
-      <path fill="var(--m)" d="M136 106C108 96 54 108 4 156C46 146 104 146 134 126Z"/>
-      <path fill="none" stroke="var(--ml)" stroke-width="4" d="M122 107C96 104 64 114 40 131"/>
-    </g>
-    <g class="front">
-      <g class="far" fill="none">${limb('M168 82L196 108', 8, 'md')}${limb('M196 108L222 70', 12, 'md')}${limb('M222 70L212 104L218 110', 5, 'md')}</g>
-      <path fill="var(--m)" d="M120 112C134 100 152 80 164 58C168 50 182 54 180 64C174 88 154 116 138 128C126 134 112 124 120 112Z"/>
-      <path fill="var(--ml)" stroke="none" d="M137 124C154 111 170 89 176 69C170 84 153 105 133 118Z"/>
-      <g class="scarf">
-        <path fill="var(--w)" d="M158 74C142 78 128 88 104 84C108 92 114 95 122 95C116 101 108 105 98 106C122 114 152 100 166 82Z"/>
-      </g>
-      <path fill="var(--w)" d="M154 65C166 72 178 74 187 70C190 78 188 84 183 86C170 87 157 82 149 75Z"/>
-      <g class="near" fill="none">${limb('M158 92L182 124', 9, 'm')}${limb('M182 124L212 86', 14, 'm')}<path stroke="var(--ml)" stroke-width="4" d="M182 117L205 89"/>
-        <path fill="var(--ink)" stroke="none" d="M195 121l10 4l-3 -12ZM205 109l10 4l-3 -12Z"/>${limb('M212 86L205 124L212 132', 6, 'md')}</g>
-      <g class="head">
-        <path class="ant" fill="none" stroke-width="4" d="M176 24C176 6 158 -2 142 8M186 24C192 4 214 0 230 14"/>
-        <circle class="ant" cx="142" cy="8" r="4.500" fill="#f3a712"/><circle class="ant" cx="230" cy="14" r="4.500" fill="#f3a712"/>
-        <path fill="var(--m)" d="M150 30C160 20 204 20 214 32C214 46 196 74 184 76C172 74 150 46 150 30Z"/>
-        <path fill="var(--md)" stroke="none" opacity=".55" d="M212 36C209 50 195 72 184 74C190 66 199 52 202 40Z"/>
-        <path fill="none" stroke-width="7" d="M150 27C164 17 200 17 214 28"/><path fill="none" stroke="#c8372d" stroke-width="3" d="M151 27C165 18 199 18 213 28"/>
-        <g class="eyes">
-          <g stroke="none"><ellipse cx="157" cy="35" rx="13" ry="16" transform="rotate(-20 157 35)" fill="var(--eye)"/><ellipse cx="207" cy="36" rx="13" ry="16" transform="rotate(20 207 36)" fill="var(--eye)"/>
-          <ellipse cx="161" cy="38" rx="5.500" ry="7.500" fill="var(--ink)"/><ellipse cx="205" cy="39" rx="5.500" ry="7.500" fill="var(--ink)"/><circle cx="159" cy="34" r="2.400" fill="#fff"/><circle cx="203" cy="35" r="2.400" fill="#fff"/></g>
-        </g>
-        <g class="goggles" fill="none"><ellipse class="lens" stroke="none" cx="157" cy="35" rx="15" ry="18" transform="rotate(-20 157 35)" fill="#2a9d8f"/><ellipse class="lens" stroke="none" cx="207" cy="36" rx="15" ry="18" transform="rotate(20 207 36)" fill="#2a9d8f"/>
-          <g stroke-width="10"><ellipse cx="157" cy="35" rx="15" ry="18" transform="rotate(-20 157 35)"/><ellipse cx="207" cy="36" rx="15" ry="18" transform="rotate(20 207 36)"/></g>
-          <g stroke="#f3a712" stroke-width="4.500"><ellipse cx="157" cy="35" rx="15" ry="18" transform="rotate(-20 157 35)"/><ellipse cx="207" cy="36" rx="15" ry="18" transform="rotate(20 207 36)"/></g>
-          <path class="glint" stroke="#fff" stroke-width="3" d="M150 27L156 21M199 27L205 21"/></g>
-        <path class="grin" fill="none" stroke-width="3.400" d="M176 62C181 68 188 68 193 61"/>
-        <path class="wow" fill="#c8372d" d="M175 60C181 57 189 57 194 60C194 73 176 73 175 60Z"/>
-      </g>
-    </g>
-  </g>
-</svg>`;
-  return () => svg;
-})();
+// The hero, as pixel art. Drawn from code on a 64 x 60 grid, one small frame at a time, then outlined.
+// mantis() gives the element to put on the page. mantisFrame() redraws it when its pose changes.
+{
+  const GW = 64, GH = 60, TOP = 6;
+  const draw = (cv, skin, { fly, sad, beat, puff, blink }) => {
+    const g = new Array(GW * GH).fill(null), dot = (x, y, c) => { x = Math.round(x); y = Math.round(y) + TOP; if (x >= 0 && y >= 0 && x < GW && y < GH) g[y * GW + x] = c };
+    const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x + i, y + j, c) };
+    const line = (pts, w, c) => { for (let k = 0; k + 1 < pts.length; k++) { const [a, b] = pts[k], [d, e] = pts[k + 1], n = Math.max(Math.abs(d - a), Math.abs(e - b), 1); for (let i = 0; i <= n; i++) box(Math.round(a + (d - a) * i / n - (w - 1) / 2), Math.round(b + (e - b) * i / n - (w - 1) / 2), w, w, c) } };
+    const poly = (p, c) => { for (let y = -TOP; y < GH - TOP; y++) { const xs = []; p.forEach(([a, b], i) => { const [d, e] = p[(i + 1) % p.length]; if (b > y !== e > y) xs.push(a + (y - b) / (e - b) * (d - a)) }); xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.ceil(xs[i]); x <= xs[i + 1]; x++) dot(x, y, c) } };
+    const oval = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / (rx + .35)) ** 2 + (y / (ry + .35)) ** 2 <= 1) dot(cx + x, cy + y, c) };
+    const { m, md, ml, w } = skin, ink = '#17201b', amber = '#f0b45e', cream = '#f8ebc8', up = puff ? 1 : 0, low = sad ? 4 : 0;
+    // far legs, near legs, boots
+    if (fly) { line([[29, 32], [25, 39], [18, 39]], 2, md); line([[33, 31], [32, 38], [26, 41]], 2, md); line([[26, 33], [20, 38], [13, 36]], 2, m); box(10, 35, 4, 3, w); box(16, 39, 4, 3, w); box(23, 41, 4, 3, w) }
+    else { line([[28, 32], [23, 25], [17, 47]], 2, md); line([[33, 31], [38, 26], [41, 47]], 2, md); line([[26, 32], [17, 27], [9, 47]], 2, m); line([[31, 32], [33, 25], [30, 47]], 2, m); for (const x of [15, 40, 7, 28]) { box(x, 47, 4, 4, w); box(x + 4, 49, 3, 2, w) } }
+    // wings: three beats, up, level, down
+    if (fly) { const tip = [[[9, 3], [16, 8]], [[4, 12], [10, 15]], [[3, 21], [9, 24]]][beat]; const [a, b] = tip; poly([[31, 27], [a[0] + 9, a[1] - 1], [a[0], a[1]], [a[0] + 1, a[1] + 6], [27, 30]], cream); poly([[31, 28], [b[0] + 8, b[1]], [b[0], b[1] + 3], [b[0] + 3, b[1] + 8], [27, 31]], '#e2cf9c'); line([[29, 27], [a[0] + 4, a[1] + 3]], 1, '#c9b27a') }
+    // abdomen
+    poly([[34, 28], [17, 31], [3, 40], [5, 43], [18, 42], [34, 34]], md); poly([[30, 36], [18, 40], [8, 41], [20, 37]], ml);
+    if (!fly) { poly([[35, 26], [20, 26], [2, 39], [13, 37], [34, 32]], m); line([[31, 28], [20, 30], [12, 35]], 1, ml) } else line([[32, 30], [18, 34], [8, 40]], 2, m);
+    // everything that breathes
+    const y = up + (sad ? 2 : 0);
+    line([[42, 21 + y], [49, 27 + y]], 3, md); line([[49, 27 + y], [55, 18 + y]], 3, md); line([[55, 18 + y], [53, 27 + y]], 2, md);
+    line([[33, 31], [38, 24 + y], [44, 15 + y]], 5, m); line([[36, 29], [41, 22 + y], [45, 16 + y]], 1, ml);
+    line([[41, 19 + y], [33, fly ? 17 : 21 + y], [26, fly ? 15 + beat : 23 + y]], 3, w); line([[39, 17 + y], [46, 19 + y]], 4, w);
+    line([[40, 24 + y], [46, 31 + y]], 3, m); line([[46, 31 + y], [53, 22 + y]], 4, m); line([[47, 29 + y], [52, 23 + y]], 1, ml); line([[53, 22 + y], [51, 31 + y]], 2, md);
+    // head, goggles, face
+    const h = y + low; line([[43, 5 + h], [40, 0 + h], [33, -2 + h]], 1, md); line([[48, 5 + h], [52, 0 + h], [59, -1 + h]], 1, md); box(31, -3 + h, 2, 2, amber); box(60, -2 + h, 2, 2, amber);
+    poly([[38, 6 + h], [42, 5 + h], [50, 5 + h], [54, 6 + h], [53, 12 + h], [48, 18 + h], [44, 18 + h], [39, 12 + h]], m); poly([[50, 12 + h], [53, 9 + h], [52, 13 + h], [48, 18 + h], [46, 18 + h]], md);
+    for (const x of [40, 52]) { oval(x, 9 + h, 5, 5, ink); oval(x, 9 + h, 4, 4, amber); oval(x, 9 + h, 3, 3, blink ? md : fly ? '#a9d8c4' : cream); if (blink) box(x - 2, 9 + h, 5, 1, ink); else { box(x, 9 + h, 2, 3, ink); dot(x - 1, 7 + h, '#fff') } }
+    box(45, 8 + h, 2, 2, ink); if (fly) box(45, 14 + h, 3, 3, ink); else if (sad) { box(45, 15 + h, 3, 1, ink); dot(44, 16 + h, ink); dot(48, 16 + h, ink) } else { dot(44, 14 + h, ink); box(45, 15 + h, 3, 1, ink); dot(48, 14 + h, ink) }
+    // ink round the whole figure
+    const c = cv.getContext('2d'); c.clearRect(0, 0, GW, GH); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const v = g[y * GW + x], edge = !v && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && Y >= 0 && X < GW && Y < GH && g[Y * GW + X] }); if (v || edge) { c.fillStyle = v || ink; c.fillRect(x, y, 1, 1) } }
+  };
+  window.mantis = () => `<canvas class="mantis" width="${GW}" height="${GH}"></canvas>`;
+  window.mantisFrame = (bug, t) => { if (!bug.skin) return; const k = bug.e.classList, fly = k.contains('fly'), sad = k.contains('sad'), o = { fly, sad, beat: fly ? [0, 1, 2, 1][Math.floor(t / 95) % 4] : 0, puff: !fly && Math.floor(t / 620) % 2 === 1, blink: !fly && t % 3700 > 3560 }, key = JSON.stringify(o) + bug.skin.m; if (key !== bug.drawn) { bug.drawn = key; draw(bug.e.querySelector('canvas'), bug.skin, o) } };
+}
