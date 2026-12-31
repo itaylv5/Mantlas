@@ -5,6 +5,11 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const GENERIC=/\b(the|river|lake|loch|lough|lago|lac|laguna|ozero|mount|mountains?|mtn|range|ra|peak|cerro|monte|mont|gora|gunung|volcan|volcano|vulkan|jebel|jabal|djebel|pico|pic|nevado|pik|island|islands|isle|isles|isla|islas|ile|iles|of|sea|desert|strait|straits|gulf|bay|channel|state|city|province|region|county|prefecture|department|canton|republic|national|park|np|waterfalls?|falls|castle|palace|chateau|fort|fortress|bridge|stadium|arena|museum|gallery|peninsula|canal|airport|international|plateau|borough|empire|london borough)\b/g;
 const strip=s=>{const n=norm(s);return n.replace(GENERIC,' ').replace(/\s+/g,' ').trim()||n};
 
+// The everyday short form of a long town name: Rio (de Janeiro), Kingston (upon Hull), Antigua (Guatemala).
+// Only cuts at a joining word or the country's own name, and never leaves a bare "San" or "Port"
+const JOIN=/^(.+?) (?:de|del|della|dello|di|do|da|dos|das|du|des|d|l|la|le|les|el|en|am|an|der|ob|im|in|bei|upon|on|under|by|the|near|next|of|sur|sous|nad|na|pod|nell|nella|aan|den)(?: .+)$/,BARE=/^(san|santa|santo|saint|sao|villa|vila|ville|ciudad|cidade|pueblo|puerto|port|porto|punta|ponta|playa|praia|campo|monte|mount|cabo|cape|barra|boca|rio|la|le|el|los|las|les|bad|new|old|nova|nuevo|nueva|north|south|east|west|great|little|upper|lower|city|town|villanueva|vilanova|castel|castello|chateau|pont|fort|isla|ile|mas|puerta|casa|casas|lac|lago|lagoa|laguna|pointe|point|villar|fuente|pozo|colonia|lomas|quinta|alto|alta|santa maria|san juan|city)$/;
+const shorts=(name,iso)=>{const k=norm(name),o=[],c=CNAME[iso]&&norm(CNAME[iso]),m=JOIN.exec(k);if(m&&m[1].length>2&&(!BARE.test(m[1])||k==='rio de janeiro'))o.push(m[1]);if(c&&k.endsWith(' '+c)&&k.length>c.length+3){const x=k.slice(0,-c.length-1);if(!BARE.test(x))o.push(x)}return o};
+
 /* ---- places. Search keys are worked out on first use, since there are tens of thousands ---- */
 class Place{
  constructor(kind,names,o,x){this.kind=kind;this.names=names;this.o=o;this.id=PLACES.length;if(x)Object.assign(this,x);PLACES.push(this)}
@@ -12,6 +17,7 @@ class Place{
  get name(){return this._n??=label(this.kind,this.raw)}
  get keys(){return this._k??=[...new Set([...this.names,this.name].map(norm))]}
  get loose(){return this._l??=[...new Set(this.names.map(strip))]}
+ get short(){return this._s??=this.kind==='town'?this.names.flatMap(n=>shorts(n,this.iso)):[]}
  get flat(){return this._f??=norm(this.raw).replace(/ /g,'')}
 }
 const PLACES=[],KIND={};const put=(kind,names,o,x)=>{const p=new Place(kind,names.split('/'),o,x);(KIND[kind]=KIND[kind]||[]).push(p);return p};
@@ -124,7 +130,9 @@ const slip=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return 9;let p=[...Arr
 const easiest=a=>a.reduce((x,y)=>!x||y.o<x.o||(y.o===x.o&&y.id<x.id)?y:x,null);
 let INDEX;const index=()=>{if(INDEX)return INDEX;INDEX=new Map();for(const p of PLACES)for(const k of p.keys){const e=INDEX.get(k);if(!e||p.o<e.o)INDEX.set(k,p)}return INDEX};
 const find=(text,q,taken)=>{const k=norm(text),l=strip(text);if(!k)return{};const free=p=>!taken.has(p.name),pool=q.pool;
- let hit=pool.filter(p=>p.keys.includes(k));if(!hit.length&&l.length>1)hit=pool.filter(p=>p.loose.includes(l));
+ let hit=pool.filter(p=>p.keys.includes(k));if(!hit.length&&l.length>1){hit=pool.filter(p=>p.loose.includes(l)||p.short.includes(k));
+  // "London" means London, not the City of London, even when London itself doesn't fit
+  const star=index().get(k);if(star&&star.kind==='town')hit=hit.filter(p=>p.kind!=='town'||p.iso!==star.iso||p.o<=star.o)}
  if(!hit.length){const other=index().get(k);if(other&&(other.o<75||k.length<6))return{other};
   const max=k.length>=10?2:k.length>=5?1:0;
   if(max){let best=max+1;for(const p of pool)for(const n of p.keys.concat(p.loose)){if(n.length<5)continue;const d=Math.min(slip(k,n,max),slip(l,n,max));if(d<best){best=d;hit=[p]}else if(d===best&&d<=max)hit.push(p)}}

@@ -326,6 +326,6 @@ $('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers
 $('count').textContent=`${num(M.PROMPTS.length)} prompts, ${num(Math.floor(M.PLACES.length/1000)*1000)}+ places. `;
 document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);measure();home();invited();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
-const idle=window.requestIdleCallback||(f=>setTimeout(f,30));let warm=0;const heat=()=>{for(let i=0;i<900&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose}warm<M.PLACES.length?idle(heat):idle(()=>M.index())};idle(heat);
+const idle=window.requestIdleCallback||(f=>setTimeout(f,30));let warm=0;const heat=()=>{for(let i=0;i<900&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}warm<M.PLACES.length?idle(heat):idle(()=>M.index())};idle(heat);
 Object.assign(M,{state:()=>G,choose,rng,tier,S});
 }
