@@ -88,7 +88,7 @@ const begin=(o,resume)=>{
  run++;S.clear();
  G={mode:o.mode,topic:o.topic||'all',day:o.day,count:o.count,prompts:o.prompts,round:o.round>0?o.round:0,turn:o.me||0,busy:false,over:false,taken:new Set(),used:o.prompts.map(p=>p.id),fam:o.fam||{},lives:3,
   ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[],signs:[]}))};
- const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.names.length<2?st.best||null:null);
+ const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.mode==='daily'&&o.count?tally().best||null:null);
  G.ps.forEach(p=>p.bug=newBug(0,p.c));
  if(G.mode==='party')G.ps.forEach((p,i)=>{const lane=(i-G.turn+G.ps.length)%G.ps.length;p.bug.dx=-52*lane;p.bug.e.classList.toggle('back',lane>0);const t=document.createElement('span');t.className='who';t.textContent=lane?p.name:'You';p.bug.e.append(t);
   for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.n&&!lane)placeSign(p,l)}p.bug.move(total(p))});
@@ -96,7 +96,7 @@ const begin=(o,resume)=>{
  S.cam.cut(total(player()));screen('game');head();
  if(G.mode==='party'){S.trail.append(player().bug.e);$('readyGo').hidden=true;show('ready');$('readyText').textContent='Get ready, the swarm is off!';return}
  $('readyGo').hidden=false;G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
-const keep=()=>{if(G.mode!=='daily')return;const p=player();save('trail-'+G.day,{prompts:G.prompts.map(x=>x.id),leaps:p.leaps})};
+const keep=()=>{if(G.mode!=='daily')return;const p=player();save('trail-'+G.day,{prompts:G.prompts.map(x=>x.id),texts:G.prompts.map(x=>x.text),leaps:p.leaps});if(G.count&&p.leaps.length>=G.prompts.length)record(p)};
 const head=()=>{const p=player();
  $('slots').innerHTML=G.mode==='endless'?`<li class="word">${G.lives===1?'Last life':G.lives+' lives'}</li><li class="word">Prompt ${G.round+1}</li>`:G.prompts.map((_,i)=>{const l=p.leaps[i];return`<li class="${l?'t'+tier(l.s):''}${!G.over&&i===p.leaps.length&&i===G.round?' now':''}">${l?l.s:''}</li>`}).join('');
  $('total').textContent=(G.mode==='swarm'?p.name+' ':'')+num(total(p))};
@@ -163,11 +163,24 @@ const advance=()=>{const n=G.ps.length;
 /* ---------- the end ---------- */
 const Curve=makeCurve();$('tallyNote').hidden=!Curve.on;
 const SQ=['⬛','⬜','🟩','🟨','🟪','🌟'];
-const record=p=>{const s=load('stats2',null)||(o=>({n:0,best:0,sum:0,tiers:[0,0,0,0,0,0],streak:o.streak||0,last:o.last,top:o.top||0}))(load('stats',{})),t=total(p);
- p.leaps.forEach(l=>s.tiers[tier(l.s)]++);
- if(G.mode==='endless'){s.far=Math.max(s.far||0,t);s.runs=(s.runs||0)+1}else{s.n++;s.sum+=t;s.best=Math.max(s.best,t)}
- if(G.mode==='daily'&&G.count&&s.last!==G.day){s.streak=s.last===dayKey(1)?(s.streak||0)+1:1;s.last=G.day;s.top=Math.max(s.top||0,s.streak)}else if(G.count&&!s.streak)s.streak=1;
- save('stats2',s)};
+/* The record holds daily trails only: one entry per day, {'2026-12-31':[60,85,...]}, in 'mantlas-days'.
+   Everything shown is worked out from it. Never rename, clear or change the shape of the saved 'mantlas-' entries:
+   updates must keep every player's record (see CLAUDE.md, and run build/record_test.js) */
+const dayBefore=k=>new Date(dayNo(k)*864e5-864e5).toISOString().slice(0,10),okDay=(k,a)=>/^\d{4}-\d\d-\d\d$/.test(k)&&k>=LAUNCH&&Array.isArray(a)&&a.length===LEAPS&&a.every(v=>RANKS.some(r=>r.at===v||v===0));
+const days=()=>{const d=load('days',null);if(d)return d;
+ // First visit since the record became daily only: rebuild it from the daily trails already saved here
+ const o={},old=load('stats2',null)||load('stats',{});let k=old.last;for(let n=old.streak||0;k&&n>0;n--,k=dayBefore(k)){const t=load('trail-'+k,null),a=t&&(t.leaps||[]).map(l=>l.s);if(a&&okDay(k,a))o[k]=a}
+ save('days',o);return o};
+const tally=()=>{const d=days(),ks=Object.keys(d).filter(k=>okDay(k,d[k])).sort(),sums=ks.map(k=>d[k].reduce((a,b)=>a+b,0)),tiers=[0,0,0,0,0,0];let run=0,top=0;
+ ks.forEach((k,i)=>{d[k].forEach(v=>tiers[tier(v)]++);run=i&&ks[i-1]===dayBefore(k)?run+1:1;top=Math.max(top,run)});const last=ks[ks.length-1];
+ return{n:ks.length,best:Math.max(0,...sums),sum:sums.reduce((a,b)=>a+b,0),tiers,streak:last&&last>=dayKey(1)?run:0,top:Math.max(top,(load('stats2',{})||{}).top||0),d}};
+// The first finish of a day is the one that counts
+const record=p=>{const d=days();if(d[G.day])return;d[G.day]=p.leaps.map(l=>l.s);save('days',d);
+ // Ask the browser not to clear it when space runs low. Firefox would show a question, so it isn't asked
+ try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persist().catch(()=>{})}catch{}};
+// The record as a link, three characters a day, to open on another phone or computer
+const pack=()=>{const d=tally().d,ks=Object.keys(d).filter(k=>okDay(k,d[k])).sort();if(!ks.length)return'';let o=(dayNo(ks[0])-dayNo(LAUNCH)).toString(36)+'.';for(let n=dayNo(ks[0]);n<=dayNo(ks[ks.length-1]);n++){const a=d[new Date(n*864e5).toISOString().slice(0,10)];o+=a?a.reduce((t,v)=>t*6+tier(v),0).toString(36).padStart(3,'0'):'---'}return o};
+const unpack=c=>{const m=/^([0-9a-z]{1,4})\.((?:[0-9a-z]{3}|---){1,4000})$/.exec(c),o={};if(!m)return o;const end=dayNo(dayKey())+1;let n=dayNo(LAUNCH)+parseInt(m[1],36);for(let i=0;i<m[2].length&&n<=end;i+=3,n++){let v=parseInt(m[2].slice(i,i+3),36);if(!(v<6**LEAPS))continue;const a=[];for(let k=0;k<LEAPS;k++){a.unshift(RANKS[v%6].at);v=Math.floor(v/6)}o[new Date(n*864e5).toISOString().slice(0,10)]=a}return o};
 // Rarest first. Long lists open 40 at a time, since some prompts have thousands of answers
 const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=new Set();
  for(const[x,v]of[...M.scores(q)].sort((a,b)=>a[0].o-b[0].o))if(!seen.has(x.name)){seen.add(x.name);by[v].push(x.name)}
@@ -175,12 +188,13 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
   const sec=document.createElement('section'),list=document.createElement('div'),btn=document.createElement('button');
   sec.innerHTML=`<h3><span class="tag t${tier(v)}">${v} ${RANKS[tier(v)].n}</span> ${num(a.length)} ${a.length===1?'answer':'answers'}</h3>`;list.className='others';btn.className='alt';let shown=0;
   const more=n=>{list.insertAdjacentHTML('beforeend',a.slice(shown,shown+n).map(x=>`<span${said.has(x)?' class="said"':''}>${esc(x)}</span>`).join(''));shown+=n;btn.hidden=shown>=a.length;btn.textContent=`Show more (${num(a.length-shown)} left)`};
-  btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}};
+  btn.onclick=()=>more(200);more(40);sec.append(list,btn);box.append(sec)}
+ if(q.gone)box.innerHTML='<p>This question has since been retired, so its answers are no longer listed. Your score stays.</p>'};
 const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
 setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNext()},15000);
 const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
- const before=load('stats2',{}),newBest=!again&&one&&t>0&&t>(G.mode==='endless'?before.far||0:before.best||0)&&(before.n||before.runs);
- if(!again){sfx.end();if(one)record(p)}
+ const far=load('stats2',{})||{},past=days(),rest=Object.keys(past).filter(k=>k!==G.day).map(k=>past[k].reduce((a,b)=>a+b,0)),daily1=G.mode==='daily'&&G.count,kept=daily1&&past[G.day]?past[G.day].reduce((a,b)=>a+b,0):null,newBest=!again&&one&&t>0&&(G.mode==='endless'?far.runs&&t>(far.far||0):daily1&&kept===t&&rest.length>0&&t>Math.max(...rest));
+ if(!again){sfx.end();if(G.mode==='endless')save('stats2',{...far,far:Math.max(far.far||0,t),runs:(far.runs||0)+1})}
  G.ps.forEach(q=>{q.bug.e.classList.remove('back');q.signs.forEach(s=>s.e.classList.toggle('off',q!==p))});
  // Only now, with the trail over, does each prompt open up to show every answer and what it was worth
  const reveal=(q,i)=>{const l=p.leaps[i]||{};return`<details data-i="${i}"><summary><span><b>${esc(q.text)}</b>${one?`<br>${l.n?'You said '+esc(l.n):'No answer'}`:''}</span>${one?`<span class="tag t${tier(l.s||0)}">${l.s||0}</span>`:''}</summary><div class="all"></div></details>`},
@@ -189,7 +203,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+`
   <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
-  ${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
+  ${kept!=null&&kept!==t?`<p>Your record keeps today’s first finish, ${kept} of 600.</p>`:''}${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
   <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
@@ -203,15 +217,18 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
 };
 
 /* ---------- modes ---------- */
-// A saved trail counts only while its prompts and its fixed scores still exist
-const trail=day=>{const s=load('trail-'+day,null);return s&&s.prompts.every(i=>M.byId[i])&&s.leaps.every(l=>[0,10,30,60,85,100].includes(l.s))?s:null};
-const daily=(day=dayKey(),count=true)=>{const s=trail(day),ok=!!s;start({mode:'daily',day,count,prompts:ok?s.prompts.map(i=>M.byId[i]):deal(day).slice(),names:['You']},ok?s:null)};
+// A saved trail, as long as its scores make sense
+const trail=day=>{const s=load('trail-'+day,null);return s&&Array.isArray(s.prompts)&&Array.isArray(s.leaps)&&s.leaps.every(l=>l&&[0,10,30,60,85,100].includes(l.s))?s:null};
+// If an update has dropped a question from a started trail, the leaps already made stay, and only unplayed ones are swapped
+const daily=(day=dayKey(),count=true)=>{const s=trail(day);if(!s||!s.leaps.length)return start({mode:'daily',day,count,prompts:deal(day).slice(),names:['You']},null);
+ const have=s.prompts.map((id,i)=>M.byId[id]||(i<s.leaps.length?{id,text:(s.texts||[])[i]||'A question from an earlier version',gone:true,pool:[],about:[]}:null)),spare=deal(day).concat(M.PROMPTS.filter(p=>p.topic==='country'&&p.wide)).filter(p=>!have.includes(p));
+ start({mode:'daily',day,count,prompts:have.map(p=>p||spare.shift()),names:['You']},s)};
 const free=topic=>{const seen=load('seen',[]),prompts=choose(Math.random,topic,LEAPS,seen);save('seen',seen.concat(prompts.map(p=>p.id)).slice(-90));start({mode:'free',topic,prompts,names:['You']})};
 const endless=()=>{const fam={};start({mode:'endless',fam,prompts:choose(Math.random,'all',1,[],fam),names:['You']})};
 const swarm=names=>{save('names',names);start({mode:'swarm',prompts:choose(Math.random),names})};
 let homeBug;
 const home=()=>{const back=()=>{run++;clearInterval(timer);G=null;S.clear();S.cam.cut(0);homeBug=newBug(0,COLOURS[0]);screen('home')};if(document.body.dataset.at==='home'||S.cam.x<25)back();else wipe(back);note()};
-const note=()=>{if(!M.byId)return;const s=trail(dayKey()),n=s?s.leaps.length:0;$('dailyNote').textContent=!n?'Six prompts, same for everyone':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
+const note=()=>{if(!M.byId)return;const s=trail(dayKey()),n=s?s.leaps.length:0,d=days()[dayKey()];$('dailyNote').textContent=d?`Done today: ${d.reduce((a,b)=>a+b,0)} of 600`+(n<LEAPS?'':'. See your trail'):!n?'Six prompts, same for everyone':n<LEAPS?`Carry on from leap ${n+1}`:`Done today: ${s.leaps.reduce((t,l)=>t+l.s,0)} of 600. See your trail`};
 $('daily').onclick=()=>daily();$('quit').onclick=()=>P?$('leaveBox').showModal():home();
 // Endless is resting for now. Give a button the id "endless" and it works again
 if($('endless'))$('endless').onclick=endless;
@@ -333,20 +350,24 @@ const partyLeap=place=>{G.busy=true;const m={t:'answer',r:G.round,n:place.name};
 const partyOut=()=>{clearInterval(timer);if(G.busy||P.pick)return;G.busy=true;$('answer').blur();sfx.no();waiting('Time ran out',P.ins);P.host?give(0,G.round,null):P.net.send({t:'out',r:G.round})};
 // A link such as #party-ABCDE opens the join screen with the code filled in
 const invited=()=>{const h=/^#party-([A-Za-z0-9]{5})$/.exec(location.hash);if(!h||P)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}joinView(h[1].toUpperCase())};
-addEventListener('hashchange',invited);addEventListener('pagehide',()=>{if(P&&P.net)P.net.close()});
+addEventListener('hashchange',()=>{invited();brought()});addEventListener('pagehide',()=>{if(P&&P.net)P.net.close()});
 
 $('past').onclick=()=>{const list=[];for(let i=1;i<400;i++){const k=dayKey(i);if(k<LAUNCH)break;list.push(k)}
  $('days').innerHTML=list.map(k=>{const s=trail(k),n=s?s.leaps.length:0;return`<button class="${n>=LEAPS?'':'alt'}" data-day="${k}">${niceDay(k,{day:'numeric',month:'short'})}<small>${n>=LEAPS?s.leaps.reduce((t,l)=>t+l.s,0)+' of 600':n?'Leap '+(n+1):'Not played'}</small></button>`}).join('');
  $('pastNote').textContent=list.length?'Every trail since launch day, 30 December. These don’t count towards your streak.':'Mantlas launched on 30 December, so today’s trail is the very first. Finished days will collect here.';open('pastBox')};
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){$('pastBox').close();daily(b.dataset.day,false)}};
-$('statBtn').onclick=()=>{const s=load('stats2',null),y=s&&Math.max(1,...s.tiers);
- $('stats').innerHTML='<h2>Your record</h2>'+(s?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${s.n?Math.round(s.sum/s.n):0}</b>average trail</div><div><b class="big">${s.streak||0}</b>day streak, best ${s.top||0}</div><div><b class="big">${num(s.n)}</b>trails finished</div></div>
- <table><tbody>${[5,4,3,2,1,0].map(t=>`<tr><td style="width:7em">${t?RANKS[t].n:'No leap'}</td><td><div class="t${t}" style="height:21px;min-width:3px;width:${s.tiers[t]/y*100}%"></div></td><td>${s.tiers[t]}</td></tr>`).join('')}</tbody></table><p>Kept in this browser only.</p>`:'<p>Nothing yet. Finish a trail and your best score, streak and nicknames will show up here.</p>')+'<button class="go">Close</button>';
- $('stats').querySelector('button').onclick=()=>$('statBox').close();open('statBox')};
+$('statBtn').onclick=()=>{const s=tally(),y=Math.max(1,...s.tiers);
+ $('stats').innerHTML='<h2>Your record</h2>'+(s.n?`<div class="figs"><div><b class="big">${num(s.best)}</b>best of 600</div><div><b class="big">${Math.round(s.sum/s.n)}</b>average trail</div><div><b class="big">${s.streak}</b>day streak, best ${s.top}</div><div><b class="big">${num(s.n)}</b>daily ${s.n===1?'trail':'trails'}</div></div>
+ <table><tbody>${[5,4,3,2,1,0].map(t=>`<tr><td style="width:7em">${t?RANKS[t].n:'No leap'}</td><td><div class="t${t}" style="height:21px;min-width:3px;width:${s.tiers[t]/y*100}%"></div></td><td>${s.tiers[t]}</td></tr>`).join('')}</tbody></table><p>Daily trails only, saved on this device. To add them to your phone or another computer, copy the link and open it there.</p><button class="alt" id="takeRec">Copy my record link</button>`:'<p>Finish today’s daily trail and it will show up here. Free play and Swarm don’t count.</p>')+'<button class="go" id="statClose">Close</button>';
+ $('statClose').onclick=()=>$('statBox').close();if(s.n)$('takeRec').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText((onSite?location.origin+location.pathname:SITE)+'#record-'+pack());b.textContent='Link copied'}catch{b.textContent='Copy was blocked'}};open('statBox')};
+// A link such as #record-0.abc brings a record from another device. It only ever adds days, never replaces one
+const brought=()=>{const h=/^#record-([0-9a-z.-]+)$/.exec(location.hash);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ const got=unpack(h[1]),d=days(),fresh=Object.keys(got).filter(k=>okDay(k,got[k])&&!d[k]),n=fresh.length;$('bringText').textContent=n?`This link holds ${n} daily ${n===1?'trail':'trails'} that ${n===1?'isn’t':'aren’t'} on this device yet. Only add them if the record is yours.`:'Everything in this link is already on this device.';$('bringYes').hidden=!n;$('bringNo').textContent=n?'Not now':'Close';
+ $('bringYes').onclick=()=>{const d=days();for(const k of fresh)d[k]=d[k]||got[k];save('days',d);$('bringBox').close();note();$('statBtn').click()};open('bringBox')};
 
 measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30));let warm=0;const heat=d=>{do for(let i=0;i<60&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}while(warm<M.PLACES.length&&d.timeRemaining()>3);warm<M.PLACES.length?idle(heat):idle(()=>M.index())};
-M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();idle(heat)};
+M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();brought();idle(heat)};
 Object.assign(M,{state:()=>G,choose,deal,rng,tier,S});
 }
