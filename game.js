@@ -29,16 +29,23 @@ const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wi
 // One or two in six are narrow, such as one region
 const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.75),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
- const extra=()=>{const x=r();return x<.45?'city':x<.84?'wild':'region'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
+ let cities=0,states=0;const extra=()=>{const x=r();return x<.47&&cities++<2?'city':x>.93&&states++<1?'region':'wild'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
  const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.35?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
  // About one trail in four holds a challenging prompt
  const tough=n===1?(r()<.08?0:-1):r()<.25?Math.floor(r()*n):-1;
- plan.forEach((g,i)=>{const of=(h,w,av)=>M.PROMPTS.filter(p=>p.topic===g&&p.hard===h&&(w===null||p.wide===w)&&!out.includes(p)&&!av.includes(p.id)),w=!thin.has(i);let all=of(i===tough,w,avoid);if(!all.length)all=of(false,w,avoid);if(!all.length)all=of(false,null,avoid);if(!all.length)all=of(false,null,[]);if(!all.length)all=M.PROMPTS.filter(p=>p.topic===g);
-  const least=Math.min(...all.map(p=>fam[p.fam]||0)),f=draw(all.filter(p=>(fam[p.fam]||0)===least),r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;out.push(p)});
+ // Never the same theme twice in a trail while there is any other choice. Then the right width, then the smallest clash
+ const told={},clash=p=>p.about.reduce((t,a)=>t+(told[a]||0),0);
+ plan.forEach((g,i)=>{const mine=M.PROMPTS.filter(p=>p.topic===g&&!out.includes(p)),fresh=mine.filter(p=>!avoid.includes(p.id)),w=!thin.has(i),base=fresh.length?fresh:mine;
+  const least=l=>{const m=Math.min(...l.map(clash));return l.filter(p=>clash(p)===m)},clean=l=>l.filter(p=>!clash(p)),level=base.filter(p=>p.hard===(i===tough)),easy=base.filter(p=>!p.hard);
+  let all=clean(level.filter(p=>p.wide===w));if(!all.length)all=clean(easy.filter(p=>p.wide===w));if(!all.length)all=clean(easy);if(!all.length)all=clean(base);if(!all.length)all=least(easy.length?easy:base);
+  const few=Math.min(...all.map(p=>fam[p.fam]||0)),f=draw(all.filter(p=>(fam[p.fam]||0)===few),r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;for(const a of p.about)told[a]=(told[a]||0)+1;out.push(p)});
  return out};
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const LAUNCH='2026-12-30';
+// Days are dealt in blocks of two weeks, and nothing repeats inside a block. Everyone's browser works out the same trail
+const dealt={},dayNo=k=>Math.round(Date.UTC(...k.split('-').map((n,i)=>i===1?n-1:+n))/864e5),deal=k=>{if(dealt[k])return dealt[k];const n=dayNo(k)-dayNo(LAUNCH),from=n-((n%14)+14)%14,used=[];let out;
+ for(let d=from;d<=n;d++){const key=new Date((dayNo(LAUNCH)+d)*864e5).toISOString().slice(0,10);out=dealt[key]=dealt[key]||choose(rng('mantlas trail '+key),'all',LEAPS,used.slice());used.push(...out.map(p=>p.id))}return out};
 const niceDay=(k,o={day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',o)};
 
 /* ---------- the trail ---------- */
@@ -198,7 +205,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
 /* ---------- modes ---------- */
 // A saved trail counts only while its prompts and its fixed scores still exist
 const trail=day=>{const s=load('trail-'+day,null);return s&&s.prompts.every(i=>M.byId[i])&&s.leaps.every(l=>[0,10,30,60,85,100].includes(l.s))?s:null};
-const daily=(day=dayKey(),count=true)=>{const s=trail(day),ok=!!s;start({mode:'daily',day,count,prompts:ok?s.prompts.map(i=>M.byId[i]):choose(rng('mantlas trail '+day)),names:['You']},ok?s:null)};
+const daily=(day=dayKey(),count=true)=>{const s=trail(day),ok=!!s;start({mode:'daily',day,count,prompts:ok?s.prompts.map(i=>M.byId[i]):deal(day).slice(),names:['You']},ok?s:null)};
 const free=topic=>{const seen=load('seen',[]),prompts=choose(Math.random,topic,LEAPS,seen);save('seen',seen.concat(prompts.map(p=>p.id)).slice(-90));start({mode:'free',topic,prompts,names:['You']})};
 const endless=()=>{const fam={};start({mode:'endless',fam,prompts:choose(Math.random,'all',1,[],fam),names:['You']})};
 const swarm=names=>{save('names',names);start({mode:'swarm',prompts:choose(Math.random),names})};
@@ -341,5 +348,5 @@ measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30));let warm=0;const heat=d=>{do for(let i=0;i<60&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}while(warm<M.PLACES.length&&d.timeRemaining()>3);warm<M.PLACES.length?idle(heat):idle(()=>M.index())};
 M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();idle(heat)};
-Object.assign(M,{state:()=>G,choose,rng,tier,S});
+Object.assign(M,{state:()=>G,choose,deal,rng,tier,S});
 }

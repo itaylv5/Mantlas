@@ -144,6 +144,9 @@ body:not([data-at=home]) #home{opacity:0;transform:translateX(-60px);visibility:
 /* dialogs */
 dialog{border:0;padding:24px;width:min(580px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--paper);color:var(--cream)}
 dialog[open]{animation:rise .35s var(--go)}
+/* scrollbars in the game's own colours */
+::-webkit-scrollbar{width:14px;height:14px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:#0f211b}::-webkit-scrollbar-thumb{background:var(--leaf);border:3px solid #0f211b}::-webkit-scrollbar-thumb:hover{background:var(--sun)}::-webkit-scrollbar-button{display:none}
+@supports not selector(::-webkit-scrollbar){#sheet,dialog{scrollbar-color:var(--leaf) #0f211b}}
 dialog::backdrop{background:#0b1713cc}
 dialog>div,dialog>form{display:grid;gap:14px}
 dialog h2{font-size:24px}
