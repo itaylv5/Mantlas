@@ -202,6 +202,7 @@ const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=
  if(q.gone)box.innerHTML='<p>This question has since been retired, so its answers are no longer listed. Your score stays.</p>'};
 const untilNext=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),k=Math.ceil(m%36e5/6e4);return h?`${h} hr ${k} min`:`${k} min`};
 setInterval(()=>{const e=$('until');if(e&&!document.hidden)e.textContent=untilNext()},15000);
+const COPY=false; // the Copy result button is switched off for now. Set to true to bring it back
 const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort((a,b)=>total(b)-total(a));const party=G.mode==='party';if(!one&&!party)G.turn=G.ps.indexOf(rankd[0]);const champ=rankd[0],p=player(),t=total(p),avg=t/p.leaps.length;head();
  const far=load('stats2',{})||{},past=days(),rest=Object.keys(past).filter(k=>k!==G.day).map(k=>past[k].reduce((a,b)=>a+b,0)),daily1=G.mode==='daily'&&G.count,kept=daily1&&past[G.day]?past[G.day].reduce((a,b)=>a+b,0):null,newBest=!again&&one&&t>0&&(G.mode==='endless'?far.runs&&t>(far.far||0):daily1&&kept===t&&rest.length>0&&t>Math.max(...rest));
  if(!again){sfx.end();if(G.mode==='endless')save('stats2',{...far,far:Math.max(far.far||0,t),runs:(far.runs||0)+1})}
@@ -212,7 +213,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  const what=G.mode==='daily'?niceDay(G.day):G.mode==='endless'?'endless':'free play',share=`Mantlas, ${what}\n${num(t)}${G.mode==='endless'?' points':' of 600'} 🌿 ${RANKS[tier(avg)].n}\n${p.leaps.slice(0,60).map(l=>SQ[tier(l.s)]).join('')}`;
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+(G.mode==='endless'?'':`<p>${t>=600?'You crossed every land on the trail!':t>=100?`You made it to the <b>${S.LANDS[S.land(t)].name}</b>.`:'Next time, try to leave the <b>Sunset jungle</b>.'}</p>`)+`
-  <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
+  <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button>${COPY?'<button class="alt" id="copy">Copy result</button>':''}<button class="alt" id="toHome">Title screen</button></div>
   ${kept!=null&&kept!==t?`<p>Your record keeps today’s first finish, ${kept} of 600.</p>`:''}${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
   <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
@@ -221,7 +222,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
  // The curve is for daily trails, where everyone had the same questions. The score sent is the one on the record
  if(one&&G.mode==='daily'&&p.leaps.length===LEAPS)Curve.show($('curve'),G.day,kept??t,G.count?'today’s trail':'this trail');
- if(one)$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};
+ if(one&&$('copy'))$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};
 };
 
 /* ---------- modes ---------- */
