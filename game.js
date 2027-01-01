@@ -110,6 +110,7 @@ const head=()=>{const p=player();
 const gate=()=>{const p=player();G.ps.forEach(q=>q.bug.e.classList.toggle('back',q!==p));S.trail.append(p.bug.e);head();
  if(solo()&&p.leaps.length&&!G.fresh)return prompt();G.fresh=false;
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
+ $('readyBack').hidden=!solo()&&G.ps.some(q=>q.leaps.length); // between turns, one stray tap would end everyone's game
  $('readyGo').focus({preventScroll:true});go(total(p))};
 $('readyBack').onclick=()=>home();
 $('readyGo').onclick=()=>{beep(1,1,.01,'sine',.0011);prompt()};
