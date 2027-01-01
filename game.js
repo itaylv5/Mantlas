@@ -99,8 +99,8 @@ const begin=(o,resume)=>{
   for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.s&&!lane)reach(total(p))}p.bug.move(total(p))});
  if(resume){const p=player();for(const l of resume.leaps){p.leaps.push(l);if(l.s)reach(total(p))}G.round=p.leaps.length;p.bug.move(total(p));G.fresh=true}
  S.cam.cut(total(player()));screen('game');head();
- if(G.mode==='party'){S.trail.append(player().bug.e);$('readyGo').hidden=true;show('ready');$('readyText').textContent='Get ready, the swarm is off!';return}
- $('readyGo').hidden=false;G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
+ if(G.mode==='party'){S.trail.append(player().bug.e);$('readyGo').hidden=$('readyBack').hidden=true;show('ready');$('readyText').textContent='Get ready, the swarm is off!';return}
+ $('readyGo').hidden=$('readyBack').hidden=false;G.mode!=='endless'&&G.round>=G.prompts.length?finish(true):gate()};
 const keep=()=>{if(G.mode!=='daily')return;const p=player();save('trail-'+G.day,{prompts:G.prompts.map(x=>x.id),texts:G.prompts.map(x=>x.text),leaps:p.leaps});if(G.count&&p.leaps.length>=G.prompts.length)record(p)};
 const head=()=>{const p=player();
  $('slots').innerHTML=G.mode==='endless'?`<li class="word">${G.lives===1?'Last life':G.lives+' lives'}</li><li class="word">Prompt ${G.round+1}</li>`:G.prompts.map((_,i)=>{const l=p.leaps[i];return`<li class="${l?'t'+tier(l.s):''}${!G.over&&i===p.leaps.length&&i===G.round?' now':''}">${l?l.s:''}</li>`}).join('');
@@ -111,6 +111,7 @@ const gate=()=>{const p=player();G.ps.forEach(q=>q.bug.e.classList.toggle('back'
  if(solo()&&p.leaps.length&&!G.fresh)return prompt();G.fresh=false;
  show('ready');$('readyText').textContent=!solo()?`${p.name}, it’s your turn`:p.leaps.length?`Back on the trail, leap ${G.round+1}`:G.mode==='daily'?(G.count?'Today’s trail':'The trail for '+niceDay(G.day,{day:'numeric',month:'long'})):G.mode==='endless'?'How far can you get?':TOPICS[G.topic];
  $('readyGo').focus({preventScroll:true});go(total(p))};
+$('readyBack').onclick=()=>home();
 $('readyGo').onclick=()=>{beep(1,1,.01,'sine',.0011);prompt()};
 // The long list for this kind of place is fetched while the player is still thinking
 const prompt=left=>{const p=player(),q=G.prompts[G.round];if(q.more)M.loadMore(q);show('ask');$('prompt').textContent=q.text;$('prompt').classList.toggle('long',q.text.length>44);$('answer').value='';$('say').textContent='';$('say').className='';
@@ -213,13 +214,13 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  const what=G.mode==='daily'?niceDay(G.day):G.mode==='endless'?'endless':'free play',share=`Mantlas, ${what}\n${num(t)}${G.mode==='endless'?' points':' of 600'} 🌿 ${RANKS[tier(avg)].n}\n${p.leaps.slice(0,60).map(l=>SQ[tier(l.s)]).join('')}`;
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
   <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+(G.mode==='endless'?'':`<p>${t>=600?'You crossed every land on the trail!':t>=100?`You made it to the <b>${S.LANDS[S.land(t)].name}</b>.`:'Next time, try to leave the <b>Sunset jungle</b>.'}</p>`)+`
-  <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button>${COPY?'<button class="alt" id="copy">Copy result</button>':''}<button class="alt" id="toHome">Title screen</button></div>
+  <div class="row"><button class="go" id="again"${G.mode==='daily'?' hidden':''}>Go again</button>${COPY?'<button class="alt" id="copy">Copy result</button>':''}<button class="${G.mode==='daily'?'go':'alt'}" id="toHome">Back to menu</button></div>
   ${kept!=null&&kept!==t?`<p>Your record keeps today’s first finish, ${kept} of 600.</p>`:''}${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
-  <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Title screen'}</button></div>${answers}`;
+  <div class="row">${party&&!(P&&P.host)?`<span class="tag">${P?'Waiting for '+esc(P.ps[0].name)+' to start another':'The party has closed'}</span><button id="again" hidden></button>`:'<button class="go" id="again">Rematch</button>'}<button class="alt" id="toHome">${party&&P?'Leave the party':'Back to menu'}</button></div>${answers}`;
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
  $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Map(G.ps.map(x=>x.leaps[d.dataset.i]||{}).map(l=>[l.n,l.s])))}});
- $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
+ $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.topic);
  // The curve is for daily trails, where everyone had the same questions. The score sent is the one on the record
  if(one&&G.mode==='daily'&&p.leaps.length===LEAPS)Curve.show($('curve'),G.day,kept??t,G.count?'today’s trail':'this trail');
  if(one&&$('copy'))$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};

@@ -94,7 +94,7 @@ body[data-at=home] #top{transform:translateY(-150%);visibility:hidden;transition
 #clock b{position:absolute;inset:0;background:var(--leaf);transform-origin:left}
 .hot #clock b{background:var(--pink)}.hot #secs{background:var(--pink);animation:thump 1s infinite}
 @keyframes thump{0%{transform:scale(1.14)}40%,100%{transform:none}}
-.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.between{justify-content:space-between;flex-wrap:nowrap}.between button{flex:none}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.between{justify-content:space-between;flex-wrap:nowrap}.between button{flex:none}#ready .row .row{flex:none}
 #form{display:flex;gap:9px}
 #answer{flex:1;min-height:54px;padding:8px 16px;font-size:16px;font-weight:400;border:3px solid var(--ink);background:var(--cream)}
 #answer:focus{outline:none;border-color:var(--pink)}
@@ -198,7 +198,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
  #top{top:8px;width:calc(100% - 16px);flex-wrap:wrap;padding:4px 6px 7px;gap:2px 8px}#slots{order:4;flex-basis:100%;padding-inline:4px}#slots li{width:auto;flex:1;height:28px}
  #total{margin-left:auto}.sum{font-size:24px}#prompt.long{font-size:16px;line-height:1.5;text-wrap:wrap}
  #dock{width:calc(100% - 16px);bottom:calc(8px + var(--kb));padding:16px 14px 13px;}
- #secs{width:48px;height:48px}#form .go{padding-inline:18px}
+ #secs{width:48px;height:48px}#form .go{padding-inline:18px}#ready .between{flex-wrap:wrap}#ready .row .row{display:grid;width:100%}
  #sheet{padding:20px 14px 24px}
  .meter b{font-size:48px}
  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -217,14 +217,14 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 <section id="stage" aria-hidden="true"></section>
 
 <header id="top" class="dark">
-  <button id="quit" aria-label="Back to the title screen"><span id="logo">Mantlas</span></button>
+  <button id="quit" aria-label="Back to menu"><span id="logo">Mantlas</span></button>
   <ol id="slots" aria-label="Your leaps"></ol>
   <span id="total"></span>
   <button id="sound" aria-pressed="true"></button>
 </header>
 
 <section id="dock">
-  <div id="ready"><div class="row between"><h2 id="readyText" class="sum"></h2><button id="readyGo" class="go">Start the clock</button></div></div>
+  <div id="ready"><div class="row between"><h2 id="readyText" class="sum"></h2><div class="row"><button id="readyGo" class="go">Start the clock</button><button id="readyBack" class="alt">Back to menu</button></div></div></div>
   <div id="ask" hidden>
     <div class="ask-top"><h2 id="prompt"></h2><span id="secs" role="timer" aria-label="Seconds left">30</span></div>
     <div id="clock"><b></b></div>
@@ -320,7 +320,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 <script src="curve.js?7"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
-<script src="game.js?8"></script>
+<script src="game.js?9"></script>
 <script src="atlas.js" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
 <script src="prompts.js?5" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
 </body>
