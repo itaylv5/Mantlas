@@ -212,18 +212,27 @@ const THEMES=[['coast',/coast|Ocean|Pacific|Atlantic|\bSea\b|Gulf\b/],['island',
 for(const q of PROMPTS)q.about=THEMES.filter(t=>t[1].test(q.text)).map(t=>t[0]);
 
 /* ---- scoring: every answer is worth exactly 10, 30, 60, 85 or 100 ----
-   How well known a place is decides its points, plus how surprising it is for this question, such as Iraq having a
-   coast. A question can make an answer easier, when it is among the first to come to mind, but never rarer
-   than it really is: Sweden is never a rare find. The rarest answer of all is the 100. */
-const rarity=(q,p)=>{if(!q.odd)return p.o;let v=0;if(p.iso)v=q.odd(p.iso);else if(p.in&&p.in.size)v=Math.min(...[...p.in].map(q.odd));return p.o+q.pull*v};
+   Points belong to the question, not to the place. The answers are lined up from the first to come to mind to the last:
+   by fame, by how surprising the fact is (Iraq has a coast), and, for questions of size or number, by how plainly they
+   pass (China for "more than 100 million people" before Egypt). That line is then cut into five parts, so every
+   question has its easy answers and its finds. Two limits keep it sensible: a household name is never a rare find, and
+   an obscure place is never a giveaway. In lists of hundreds or thousands an answer also has to be well known to be easy. */
+const SIZES={};for(const[l,k,d]of[['t-big t-eu10 w-af10 w-as10 pp-CAN pp-DEU pp-AUS pp-FRA pp-ITA pp-ESP pp-JPN','pop',1],['t-small pp-nyc','pop',-1],['ar-tx ab-EGY ab-ITA ab-DEU ab-MEX w-szukb w-szes sz-500','area',1],['ar-jp as-IRL as-PRT as-CUB as-DNK w-szuk w-szbe sz-eus t-micro','area',-1]])for(const id of l.split(' '))SIZES[id]=[k,d];
+const plainly=(q,p)=>{const z=SIZES[q.id];if(!z||!p[z[0]])return 0;if(!q.line)q.line=new Map(q.pool.slice().sort((a,b)=>(a[z[0]]-b[z[0]])*z[1]).map((x,i,a)=>[x,i/Math.max(1,a.length-1)]));const at=q.line.get(p);return at==null?0:10-20*at};
+const known=p=>p.kind==='town'&&p.f.includes('C')?p.o-12:p.o; // people know a country's capital before its other cities
+const rarity=(q,p)=>{const o=known(p)+plainly(q,p);if(!q.odd)return o;let v=0;if(p.iso)v=q.odd(p.iso);else if(p.in&&p.in.size)v=Math.min(...[...p.in].map(q.odd));return o+q.pull*v};
 const scores=q=>{if(q.sc)return q.sc;const of=new Map(q.pool.map(p=>[p,rarity(q,p)]));const m=q.sc=new Map(),seen=new Map(),a=q.pool.slice().sort((x,y)=>of.get(x)-of.get(y)||x.id-y.id),u=[];
  for(const p of a)if(!seen.has(p.raw)){seen.set(p.raw,0);u.push(p)}
- const n=u.length,n100=n<200?1:n<2000?2:3,n10=Math.max(1,Math.round(.55*Math.min(n,220)**.6)),n30=Math.round(n10*2.4);
+ const n=u.length,n100=n<200?1:n<2000?2:3,far=Math.max(0,Math.min(1,Math.log(n/10)/Math.log(20))),part=(a,b)=>(a+(b-a)*far)*n; // shares for a list of ten, and of two hundred
+ const keep=n>=5?1:0,e10=Math.max(1,Math.min(n-n100-3*keep,Math.round(part(.3,.09)))),e30=Math.max(e10,Math.min(n-n100-2*keep,e10+Math.max(1,Math.round(part(.26,.14))))),e60=Math.max(e30,Math.min(n-n100-keep,e30+Math.max(1,Math.round(part(.22,.27)))));
  // Countries that only partly belong to a continent never get its top score
  const okTop=p=>!(q.fam==='continent'&&CONTS[p.iso][0]!==q.id.slice(2)),top=new Set(u.filter(okTop).slice(-n100));
- u.forEach((p,i)=>{const o=of.get(p);let s=o<=25?10:o<=42?30:o<=63?60:85;
-  // The first ones to come to mind for this very question are easier still, like New Zealand for Oceania
-  if(i<n10)s=Math.min(s,o<=48?10:30);else if(i<n30)s=Math.min(s,o<=62?30:60);
+ u.forEach((p,i)=>{const o=of.get(p);let s;
+  if(n>220){s=Math.max(o<=25?10:o<=42?30:o<=63?60:85,i<Math.min(.15*n,Math.max(45,n*.04))?10:i<Math.min(.4*n,Math.max(130,n*.1))?30:i<Math.min(.7*n,Math.max(290,n*.25))?60:85);
+   if(p.o<=20)s=Math.min(s,30);else if(p.o<=27)s=Math.min(s,60);s=Math.min(s,i<(/^nc-/.test(q.id)?8:3)?10:i<12?30:i<24?60:85)} // the best known few are always the easy ones
+  else{s=i<e10?10:i<e30?30:i<e60?60:85;
+   if(p.o<=16&&n>24)s=Math.min(s,30);else if(p.o<=20)s=Math.min(s,n>40?30:60);else if(p.o<=27&&n>12)s=Math.min(s,60); // Sweden is never an 85
+   if(n>24){if(p.o>=88)s=Math.max(s,60);else if(p.o>=66)s=Math.max(s,30)}}
   // Named after a state, a country or a big city: an easy guess, like the Delaware or the Ohio
   if(s>30&&/^(river|lake|island|peak)$/.test(p.kind)){const f=famous(p.loose[0],p.kind);if(f&&f.o<=30&&/country|region|town|uscap/.test(f.kind))s=30}
   seen.set(p.raw,top.has(p)?100:s)});

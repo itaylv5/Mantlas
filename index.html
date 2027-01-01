@@ -111,9 +111,8 @@ body[data-at=home] #top{transform:translateY(-150%);visibility:hidden;transition
 /* how everyone did */
 #curve{--ink:#f8ebc8;--curve-below:#e4703a;--curve-rest:#3f6a56;display:grid;gap:9px;padding:16px 16px 12px;background:#1b382d}
 #curve h2{font-size:24px}
-#curve svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+#curve svg{display:block;width:100%}
 #curve text{font-size:16px;fill:var(--ink)}#curve .lab{font-weight:700;font-size:16px;paint-order:stroke;stroke:#1b382d;stroke-width:5px}
-#curve .tip{font-size:16px}
 #answers{display:grid;gap:8px}
 details{background:var(--soft)}
 summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none;min-height:48px;}
@@ -318,11 +317,11 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 
 <script src="mantis.js?3"></script>
 <script src="scene.js?4"></script>
-<script src="curve.js?6"></script>
+<script src="curve.js?7"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
-<script src="game.js?6"></script>
+<script src="game.js?7"></script>
 <script src="atlas.js" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
-<script src="prompts.js?4" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
+<script src="prompts.js?5" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
 </body>
 </html>

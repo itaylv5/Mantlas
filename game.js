@@ -191,7 +191,7 @@ const pack=()=>{const d=tally().d,ks=Object.keys(d).filter(k=>okDay(k,d[k])).sor
 const unpack=c=>{const m=/^([0-9a-z]{1,4})\.((?:[0-9a-z]{3}|---){1,4000})$/.exec(c),o={};if(!m)return o;const end=dayNo(dayKey())+1;let n=dayNo(LAUNCH)+parseInt(m[1],36);for(let i=0;i<m[2].length&&n<=end;i+=3,n++){let v=parseInt(m[2].slice(i,i+3),36);if(!(v<6**LEAPS))continue;const a=[];for(let k=0;k<LEAPS;k++){a.unshift(RANKS[v%6].at);v=Math.floor(v/6)}o[new Date(n*864e5).toISOString().slice(0,10)]=a}return o};
 // Rarest first. Long lists open 40 at a time, since some prompts have thousands of answers
 const fillAnswers=(box,q,said)=>{const by={100:[],85:[],60:[],30:[],10:[]},seen=new Set();
- for(const[x,v]of[...M.scores(q)].sort((a,b)=>a[0].o-b[0].o))if(!seen.has(x.name)){seen.add(x.name);by[v].push(x.name)}
+ for(const[x,v]of[...M.scores(q)].sort((a,b)=>a[0].o-b[0].o))if(!seen.has(x.name)){seen.add(x.name);const got=said.get&&said.get(x.name);(by[got]||by[v]).push(x.name)} // your own answer stays under the score it got
  if(said.forEach)said.forEach((v,n)=>{if(n&&by[v]&&!seen.has(n))by[v].push(n)});
  for(const v of[100,85,60,30,10]){const a=by[v];if(!a.length)continue;a.sort((x,y)=>said.has(y)-said.has(x));
   const sec=document.createElement('section'),list=document.createElement('div'),btn=document.createElement('button');
