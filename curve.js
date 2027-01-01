@@ -3,7 +3,7 @@
 // To switch it on, run build/tally.sql in a Supabase project and put the project's address and its publishable (anon)
 // key here. Both are meant to be public: the database only lets them add one score and read a day's counts.
 // Left blank, nothing is sent or shown.
-window.MANTLAS_STATS = window.MANTLAS_STATS || { url: '', key: '' };
+window.MANTLAS_STATS = window.MANTLAS_STATS || { url: 'https://rrnjieqdydlcgluxngdj.supabase.co', key: 'sb_publishable_wmGkz0rwZQ8hNgah_q0R-w_g3x0EIB8' };
 
 window.makeCurve = () => {
   const { url, key } = window.MANTLAS_STATS, ENOUGH = 3, on = !!(url && key); // the curve needs three different devices
@@ -11,7 +11,10 @@ window.makeCurve = () => {
   const uuid = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-') };
   const device = () => { let d = null; try { d = JSON.parse(localStorage.getItem('mantlas-device')) } catch { } if (!/^[0-9a-f-]{36}$/.test(d)) { d = uuid(); localStorage.setItem('mantlas-device', JSON.stringify(d)) } return d };
   // Sending the same day again changes nothing, so a failed send is simply repeated the next time the trail is opened
-  const send = (day, score) => ask('add_score', { p_day: day, p_device: device(), p_score: score });
+  const send = (day, score) => ask('add_score', { p_day: day, p_device: device(), p_score: score }).then(r => { const l = sent(); if (!l.includes(day)) localStorage.setItem('mantlas-sent', JSON.stringify(l.concat(day))); return r });
+  const sent = () => { try { return JSON.parse(localStorage.getItem('mantlas-sent')) || [] } catch { return [] } };
+  // Days finished on this device that never reached the tally: the connection failed, or it was before there was one
+  const catchUp = async list => { if (!on) return; for (const [day, score] of list.filter(d => !sent().includes(d[0]))) try { await send(day, score) } catch { return } };
 
   const sum = rows => { const n = rows.reduce((t, r) => t + r[1], 0), mean = rows.reduce((t, r) => t + r[0] * r[1], 0) / (n || 1), sd = Math.sqrt(rows.reduce((t, r) => t + r[1] * (r[0] - mean) ** 2, 0) / (n || 1)); return { n, mean, sd } };
   // The share of other players who scored less. My own result is already in the tally, so it is left out
@@ -45,5 +48,5 @@ window.makeCurve = () => {
       box.innerHTML = `<h2>${pc === 100 ? 'You beat everyone so far' : pc ? `You did better than ${pc}% of players` : 'The curve got you this time'}</h2><p>The average for ${who} is <b>${Math.round(mean)}</b>. You scored <b>${me}</b>, ${gap ? `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} it` : 'right on it'}.</p><svg shape-rendering="crispEdges" role="img" aria-label="Curve of all scores from 0 to 600. Average ${Math.round(mean)}, you ${me}, better than ${pc} percent of players."></svg><p class="tip" data-rest="${rest}">${rest}</p>`;
       const ro = new ResizeObserver(() => box.isConnected ? draw(box, rows, me) : ro.disconnect()); ro.observe(box);
     } catch { } };
-  return { on, show, send, beaten, sum, smooth };
+  return { on, show, send, catchUp, beaten, sum, smooth };
 };

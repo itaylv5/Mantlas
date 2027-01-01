@@ -376,6 +376,8 @@ const brought=()=>{const h=/^#record-([0-9a-z.-]+)$/.exec(location.hash);if(!h)r
 measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30));let warm=0;const heat=d=>{do for(let i=0;i<60&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}while(warm<M.PLACES.length&&d.timeRemaining()>3);warm<M.PLACES.length?idle(heat):idle(()=>M.index())};
-M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();brought();idle(heat);setTimeout(S.rest,500)};
+M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();brought();idle(heat);
+ // Only trails played on this very device, so a record brought over by link isn't counted twice
+ const d=days();Curve.catchUp(Object.keys(d).filter(k=>{const t=trail(k);return okDay(k,d[k])&&t&&t.leaps.length>=LEAPS}).map(k=>[k,d[k].reduce((a,b)=>a+b,0)]));setTimeout(S.rest,500)};
 Object.assign(M,{state:()=>G,choose,deal,rng,tier,S});
 }
