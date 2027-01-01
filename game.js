@@ -219,10 +219,8 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
  show('final');$('sheet').scrollTop=0;screen('end');go(t);if(newBest)[0,350,700].forEach((d,i)=>setTimeout(()=>G&&G.over&&S.burst(t+(i-1)*8,150,34,PETALS,{v:420,g:420,life:1.9,r:9}),d+350));
  $('answers').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;fillAnswers(d.querySelector('.all'),G.prompts[d.dataset.i],new Map(G.ps.map(x=>x.leaps[d.dataset.i]||{}).map(l=>[l.n,l.s])))}});
  $('toHome').onclick=()=>party&&P?$('leaveBox').showModal():home();$('again').onclick=()=>party?release():!one?swarm(G.ps.map(q=>q.name)):G.mode==='endless'?endless():free(G.mode==='daily'?'all':G.topic);
- if(one&&/daily|free/.test(G.mode)&&p.leaps.length===LEAPS){
-  // A daily trail counts once per browser. Every finished free trail counts
-  const day=G.mode==='daily',id=day?'day-'+G.day:'free',fresh=day?!load('sent-'+id,false):!again;
-  Curve.show($('curve'),id,t,{add:fresh,who:day?(G.count?'today’s trail':'this trail'):'free play'}).then(ok=>{if(ok&&day)save('sent-'+id,true)})}
+ // The curve is for daily trails, where everyone had the same questions. The score sent is the one on the record
+ if(one&&G.mode==='daily'&&p.leaps.length===LEAPS)Curve.show($('curve'),G.day,kept??t,G.count?'today’s trail':'this trail');
  if(one)$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}};
 };
 

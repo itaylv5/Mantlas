@@ -1,17 +1,17 @@
-// How everyone did: an anonymous tally of finished scores, and the curve drawn from it.
-// Each trail is one Firestore document holding a count for every possible score (s0, s5 … s600). Nothing else is stored.
-// To switch it on, paste your Firebase project ID and web API key here and publish build/firestore.rules in that
-// project. Both values are meant to be public: the rules are what protect the tally. Left blank, nothing is sent or shown.
-window.MANTLAS_STATS = window.MANTLAS_STATS || { project: '', key: '' };
+// How everyone did: an anonymous tally of finished daily trails, and the curve drawn from it.
+// Each device has a random number, made here and tied to nothing else. It counts once a day: day, number, score.
+// To switch it on, run build/tally.sql in a Supabase project and put the project's address and its publishable (anon)
+// key here. Both are meant to be public: the database only lets them add one score and read a day's counts.
+// Left blank, nothing is sent or shown.
+window.MANTLAS_STATS = window.MANTLAS_STATS || { url: '', key: '' };
 
 window.makeCurve = () => {
-  const { project, key, base = 'https://firestore.googleapis.com/v1' } = window.MANTLAS_STATS, ENOUGH = 20;
-  const root = `projects/${project}/databases/(default)/documents`, on = !!project;
-  const ask = async (path, body) => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000); try { const r = await fetch(`${base}/${path}?key=${encodeURIComponent(key)}`, { signal: stop.signal, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); if (r.status === 404) return {}; if (!r.ok) throw r.status; return await r.json() } finally { clearTimeout(t) } };
-
-  // Add one to this score's count. The rules allow exactly that and nothing more
-  const send = (id, score) => { const k = 's' + score; return ask(root + ':commit', { writes: [{ update: { name: `${root}/scores/${id}`, fields: { k: { stringValue: k } } }, updateMask: { fieldPaths: ['k'] }, updateTransforms: [{ fieldPath: k, increment: { integerValue: '1' } }] }] }) };
-  const read = async id => { const f = (await ask(`${root}/scores/${id}`)).fields || {}, out = []; for (const k in f) { const s = /^s(\d{1,3})$/.exec(k), n = +(f[k].integerValue || 0); if (s && s[1] <= 600 && n > 0) out.push([+s[1], n]) } return out.sort((a, b) => a[0] - b[0]) };
+  const { url, key } = window.MANTLAS_STATS, ENOUGH = 3, on = !!(url && key); // the curve needs three different devices
+  const ask = async (name, body) => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000); try { const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: 'POST', signal: stop.signal, headers: { apikey: key, 'content-type': 'application/json', ...(/^ey/.test(key) ? { authorization: 'Bearer ' + key } : {}) }, body: JSON.stringify(body) }); if (!r.ok) throw r.status; return await r.json() } finally { clearTimeout(t) } };
+  const uuid = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-') };
+  const device = () => { let d = null; try { d = JSON.parse(localStorage.getItem('mantlas-device')) } catch { } if (!/^[0-9a-f-]{36}$/.test(d)) { d = uuid(); localStorage.setItem('mantlas-device', JSON.stringify(d)) } return d };
+  // Sending the same day again changes nothing, so a failed send is simply repeated the next time the trail is opened
+  const send = (day, score) => ask('add_score', { p_day: day, p_device: device(), p_score: score });
 
   const sum = rows => { const n = rows.reduce((t, r) => t + r[1], 0), mean = rows.reduce((t, r) => t + r[0] * r[1], 0) / (n || 1), sd = Math.sqrt(rows.reduce((t, r) => t + r[1] * (r[0] - mean) ** 2, 0) / (n || 1)); return { n, mean, sd } };
   // The share of other players who scored less. My own result is already in the tally, so it is left out
@@ -36,14 +36,14 @@ window.makeCurve = () => {
   };
 
   // Fill the box on the end screen. If the tally can't be reached the box simply stays hidden
-  const show = async (box, id, me, { add, who }) => {
-    if (!on || !box) return false; let sent = false;
-    try { if (add) { await send(id, me); sent = true } const rows = await read(id), { n, mean } = sum(rows); if (!box.isConnected || !n) return sent;
+  const show = async (box, day, score, who) => {
+    if (!on || !box) return;
+    try { const got = await send(day, score), rows = Object.entries(got.scores || {}).map(([s, n]) => [+s, +n]).filter(r => r[0] >= 0 && r[0] <= 600 && r[1] > 0).sort((a, b) => a[0] - b[0]), me = got.mine ?? score, { n, mean } = sum(rows); if (!box.isConnected || !n) return;
       const num = x => x.toLocaleString('en-US'), pc = Math.round(beaten(rows, me) * 100), gap = Math.round(me - mean); box.hidden = false;
-      if (n < ENOUGH) { box.innerHTML = `<h2>How everyone did</h2><p>${num(n)} ${n === 1 ? 'person has' : 'people have'} finished ${who} so far. The curve appears once ${ENOUGH} have, so send it to a friend.</p>`; return sent }
-      const rest = `From ${num(n)} finished trails. Touch the curve to compare any score.`;
-      box.innerHTML = `<h2>${pc ? `You did better than ${pc}% of players` : 'The curve got you this time'}</h2><p>The average for ${who} is <b>${Math.round(mean)}</b>. You scored <b>${me}</b>, ${gap ? `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} it` : 'right on it'}.</p><svg shape-rendering="crispEdges" role="img" aria-label="Curve of all scores from 0 to 600. Average ${Math.round(mean)}, you ${me}, better than ${pc} percent of players."></svg><p class="tip" data-rest="${rest}">${rest}</p>`;
+      if (n < ENOUGH) { box.innerHTML = `<h2>How everyone did</h2><p>${n === 1 ? 'You are the first to finish' : 'Two players have finished'} ${who}. The curve appears once three have, so send it to a friend.</p>`; return }
+      const rest = `From ${num(n)} players, one score each. Touch the curve to compare any score.`;
+      box.innerHTML = `<h2>${pc === 100 ? 'You beat everyone so far' : pc ? `You did better than ${pc}% of players` : 'The curve got you this time'}</h2><p>The average for ${who} is <b>${Math.round(mean)}</b>. You scored <b>${me}</b>, ${gap ? `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} it` : 'right on it'}.</p><svg shape-rendering="crispEdges" role="img" aria-label="Curve of all scores from 0 to 600. Average ${Math.round(mean)}, you ${me}, better than ${pc} percent of players."></svg><p class="tip" data-rest="${rest}">${rest}</p>`;
       const ro = new ResizeObserver(() => box.isConnected ? draw(box, rows, me) : ro.disconnect()); ro.observe(box);
-    } catch { } return sent };
-  return { on, show, send, read, beaten, sum, smooth };
+    } catch { } };
+  return { on, show, send, beaten, sum, smooth };
 };
