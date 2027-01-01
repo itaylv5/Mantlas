@@ -25,7 +25,7 @@ const tags={},tag=(c,t)=>(tags[c]=tags[c]||new Set()).add(t);
 txt('tags.txt').forEach(l=>{const[t,...c]=l.split(' ');if(!/^b[A-Z]/.test(t))c.forEach(x=>tag(x,t))});
 const facts=txt('facts.txt').map(l=>{const[id,fam,text,list]=l.split('|');list.split(' ').forEach(c=>tag(c,id));return[id,fam,text]});
 const cont={Africa:'af',Asia:'as',Europe:'eu','North America':'na','South America':'sa',Oceania:'oc'};
-const contFix={MDV:'as',MUS:'af',SYC:'af',TUV:'oc'},both={RUS:'as',TUR:'eu',KAZ:'eu',GEO:'eu',AZE:'eu',ARM:'eu',EGY:'as',CYP:'eu'};
+const contFix={MDV:'as',MUS:'af',SYC:'af',TUV:'oc'},both={RUS:'as',TUR:'eu',CYP:'eu'};
 const seen={},contOf={};for(const l of txt('countries.txt')){const[t,...cs]=l.split(' ');cs.forEach((c,i)=>{if(!seen[c])seen[c]=TIER[t]-7+Math.round(14*i/cs.length)})}
 const PALIAS={GBR:['England'],LKA:['Ceylon'],IRL:['Republic of Ireland','Eire'],IRN:['Persia'],THA:['Siam'],KHM:['Kampuchea'],BLZ:['British Honduras'],BLR:['Belorussia','White Russia'],ZWE:['Rhodesia'],BEN:['Dahomey'],BFA:['Upper Volta']};
 const countries=[];

@@ -24,19 +24,19 @@ $('sound').onclick=()=>{loud=!loud;save('sound',loud);soundLabel()};
 /* ---------- choosing prompts ---------- */
 const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
-const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas',region:'States and provinces'};
+const TOPICS={all:'Everything',country:'Countries',city:'Capitals and cities',wild:'Rivers, peaks and seas'};
 // Countries lead, the wider world follows. Most prompts are wide, with dozens or hundreds of answers.
 // One or two in six are narrow, such as one region
 const draw=(list,r)=>{const n={};for(const p of list)n[p.fam]=(n[p.fam]||0)+1;const k=Object.keys(n),w=k.map(f=>n[f]**.75),sum=w.reduce((a,b)=>a+b,0);let x=r()*sum;for(let i=0;i<k.length;i++)if((x-=w[i])<0)return k[i];return k[k.length-1]};
 const choose=(r,topic='all',n=LEAPS,avoid=[],fam={})=>{
- let cities=0,states=0;const extra=()=>{const x=r();return x<.47&&cities++<2?'city':x>.93&&states++<1?'region':'wild'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
+ let cities=0,states=0;const extra=()=>{const x=r();return x<.47&&cities++<2?'city':x>.96&&states++<1?'region':'wild'},plan=topic!=='all'?Array(n).fill(topic):n===LEAPS?['country','country','country',extra(),extra(),extra()]:Array.from({length:n},()=>r()<.52?'country':extra()),out=[];
  for(let i=plan.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[plan[i],plan[j]]=[plan[j],plan[i]]}
  const lands=plan.map((g,i)=>g==='country'?i:-1).filter(i=>i>=0),thin=new Set(n===1?(r()<.33?[0]:[]):topic==='all'?[lands[0],lands[1]].slice(0,r()<.35?2:1):plan.map((_,i)=>i).filter(()=>r()<.3));
  // About one trail in four holds a challenging prompt
  const tough=n===1?(r()<.08?0:-1):r()<.25?Math.floor(r()*n):-1;
  // Never the same theme twice in a trail while there is any other choice. Then the right width, then the smallest clash
  const told={},clash=p=>p.about.reduce((t,a)=>t+(told[a]||0),0);
- plan.forEach((g,i)=>{const mine=M.PROMPTS.filter(p=>p.topic===g&&!out.includes(p)),fresh=mine.filter(p=>!avoid.includes(p.id)),w=!thin.has(i),base=fresh.length?fresh:mine;
+ plan.forEach((g,i)=>{const left=M.PROMPTS.filter(p=>p.topic===g&&!out.includes(p)),mine=left.length?left:M.PROMPTS.filter(p=>p.topic!=='inside'&&!out.includes(p)),fresh=mine.filter(p=>!avoid.includes(p.id)),w=!thin.has(i),base=fresh.length?fresh:mine;
   const least=l=>{const m=Math.min(...l.map(clash));return l.filter(p=>clash(p)===m)},clean=l=>l.filter(p=>!clash(p)),level=base.filter(p=>p.hard===(i===tough)),easy=base.filter(p=>!p.hard);
   let all=clean(level.filter(p=>p.wide===w));if(!all.length)all=clean(easy.filter(p=>p.wide===w));if(!all.length)all=clean(easy);if(!all.length)all=clean(base);if(!all.length)all=least(easy.length?easy:base);
   const few=Math.min(...all.map(p=>fam[p.fam]||0)),f=draw(all.filter(p=>(fam[p.fam]||0)===few),r),p=pick(all.filter(p=>p.fam===f),r);fam[f]=(fam[f]||0)+1;for(const a of p.about)told[a]=(told[a]||0)+1;out.push(p)});
@@ -306,7 +306,7 @@ const hear=(id,m)=>{if(!P||!H)return;const i=H.ids.indexOf(id);
   P.ps.push({name,on:true});H.ids.push(id);H.keys.push(String(m.key).slice(0,60));beep(520,780,.16);return roll()}
  if(i<1)return;if(m.t==='bye')return gone(i);if(m.t==='answer')judge(i,m);if(m.t==='out')give(i,m.r,null)};
 const tell=(i,m)=>i===0?take(m):H.ids[i]&&P.net.send(H.ids[i],m);
-const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round];let place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place&&q.more&&typeof m.n==='string'){if(!M.moreIn(q)&&!m.again)return void M.loadMore(q).then(()=>H&&judge(i,{...m,again:true}));place=M.seek(m.n.slice(0,80),q)}if(!place)return tell(i,{t:'again',r:m.r});
+const judge=(i,m)=>{if(!H.live||m.r!==H.round||H.got[i])return;const q=G.prompts[H.round];let place=q.pool.filter(x=>x.name===m.n).sort((a,b)=>a.o-b.o)[0];if(!place&&q.more&&typeof m.n==='string'){if(!M.moreIn(q)&&!m.again)return void M.loadMore(q).then(()=>H&&judge(i,{...m,again:true}));}if(!place&&typeof m.n==='string')place=M.find(m.n.slice(0,80),q,new Set()).hit;if(!place)return tell(i,{t:'again',r:m.r});
  const by=H.taken.get(place.name);if(by!=null)return tell(i,{t:'beaten',r:m.r,n:place.name,by:P.ps[by].name});
  H.taken.set(place.name,i);tell(i,{t:'locked',r:m.r,n:place.name});give(i,m.r,{q:q.id,n:place.name,w:M.where(place),s:M.score(q,place)})};
 const give=(i,r,l)=>{if(!H.live||r!==H.round||H.got[i])return;H.got[i]={l};cast({t:'count',r,in:P.ps.map((p,k)=>!!H.got[k])});check()};
@@ -314,7 +314,7 @@ const check=()=>{if(H.live&&P.ps.every((p,i)=>!p.on||H.got[i]))close()};
 const close=()=>{if(!H.live)return;H.live=false;clearTimeout(H.timer);const last=H.round>=G.prompts.length-1;cast({t:'reveal',r:H.round,last,res:P.ps.map((p,i)=>H.got[i]&&H.got[i].l||null)});clearTimeout(H.next);H.next=setTimeout(onward,last?16000:13000)};
 const onward=()=>{if(!P||!H||H.live||P.state!=='play')return;clearTimeout(H.next);H.round++;if(H.round>=G.prompts.length)return cast({t:'end'});H.taken.clear();H.got=[];H.live=true;H.until=Date.now()+(SECONDS+2.5)*1000;H.timer=setTimeout(close,(SECONDS+2.5)*1000);cast({t:'round',r:H.round})};
 const release=()=>{for(let k=P.ps.length-1;k>0;k--)if(!P.ps[k].on){P.ps.splice(k,1);H.ids.splice(k,1);H.keys.splice(k,1)}
- if(P.ps.length<2){P.state='lobby';home();return lobby()}clearTimeout(H.next);H.round=-1;H.live=false;P.state='play';roll();const prompts=choose(Math.random,'all',LEAPS,load('seen',[]));save('seen',load('seen',[]).concat(prompts.map(p=>p.id)).slice(-90));cast({t:'start',prompts:prompts.map(p=>p.id)});H.next=setTimeout(onward,3400)};
+ if(P.ps.length<2){P.state='lobby';home();return lobby()}clearTimeout(H.next);H.round=-1;H.live=false;P.state='play';roll();const prompts=choose(Math.random,'all',LEAPS,load('seen',[]).concat(M.PROMPTS.filter(q=>q.pool.length<10).map(q=>q.id)));save('seen',load('seen',[]).concat(prompts.map(p=>p.id)).slice(-90));cast({t:'start',prompts:prompts.map(p=>p.id)});H.next=setTimeout(onward,3400)};
 $('partyGo').onclick=release;
 
 /* joining one */

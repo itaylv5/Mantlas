@@ -102,17 +102,18 @@ window.makeScene = (root, calm) => {
       const b = Math.sin(T * 1.8 * q.s + q.a); if (b < -.2) return; c.fillStyle = night || kind === 'flies' ? '#eaf58a' : '#fbe7b4'; c.fillRect(x, y, 1, 1); if (night && b > .4) { c.globalAlpha = .35; c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); c.globalAlpha = 1 } });
     if (kind === 'motes' || kind === 'leaves') for (const f of wings) { const span = lw + 300 * v, x = I(mod(f.o * v + T * 34 * v - P * .8, span) - 150 * v), y = I((f.y + Math.sin(T * 1.3 + f.a) * 34) * v - L), o = Math.floor(T * 7 + f.a) % 2; c.fillStyle = f.c; if (o) { c.fillRect(x - 3, y - 2, 3, 3); c.fillRect(x + 1, y - 2, 3, 3); c.fillRect(x - 2, y + 1, 2, 2); c.fillRect(x + 1, y + 1, 2, 2) } else { c.fillRect(x - 1, y - 2, 1, 4); c.fillRect(x + 1, y - 2, 1, 4) } c.fillStyle = '#17201b'; c.fillRect(x, y - 2, 1, 5) } };
 
-  // The dissolve from one backdrop to the next. A small still of the next land, as it will look at the border, fills in
-  // over the old one in a checkered stencil, sixteen steps. At the border the real layers take over in the same place
+  // The dissolve from one backdrop to the next. A small copy of the next land fills in over the
+  // old one in a checkered stencil, sixteen steps, and then the real layers take over in the same place
   const still = sheet(1, 1), shot = document.createElement('canvas'), masks = {}; still.className = 'still'; backs.append(still); let shown = '', taken = '';
   const stencil = lv => { if (!masks[lv]) { const t = masks[lv] = document.createElement('canvas'); t.width = t.height = 4; const x = t.getContext('2d'); for (let i = 0; i < 16; i++) if (BAYER[i] < lv) x.fillRect(i & 3, i >> 2, 1, 1) } return masks[lv] };
-  const dissolve = (L, k, lv, lift) => { const key = [L.name, k, I(lift), W, H, api.focus.x.toFixed(2)].join(); if (taken !== key) { taken = key; shown = ''; shot.width = lw; shot.height = lh; const x = shot.getContext('2d'), X = (k * LAND - 1) * PACE * api.u - W * api.focus.x; x.drawImage(L.box.firstChild, 0, 0); for (const n of ['far', 'mid', 'near']) { const q = LAYERS[n][2], t = L.move[n].firstChild, w = TILE * v; for (let a = -mod(X * q / PX, w); a < lw; a += w) x.drawImage(t, I(a), I((-60 * api.u - lift * (.25 + .75 * q)) / PX)) } }
+  const dissolve = (L, k, lv, lift) => { const key = [L.name, I(edge()), I(lift), W, H].join(); if (taken !== key) { taken = key; shown = ''; shot.width = lw; shot.height = lh; const x = shot.getContext('2d'), X = edge(); x.drawImage(L.box.firstChild, 0, 0); for (const n of ['far', 'mid', 'near']) { const q = LAYERS[n][2], t = L.move[n].firstChild, w = TILE * v; for (let a = -mod(X * q / PX, w); a < lw; a += w) x.drawImage(t, I(a), I((-60 * api.u - lift * (.25 + .75 * q)) / PX)) } }
     if (shown === key + lv) return; shown = key + lv; if (still.width !== lw || still.height !== lh) { still.width = lw; still.height = lh; still.style.width = lw * PX + 'px'; still.style.height = lh * PX + 'px' } const x = still.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(shot, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillStyle = x.createPattern(stencil(lv), 'repeat'); x.fillRect(0, 0, lw, lh) };
-  const landAt = k => LANDS[Math.max(0, Math.min(LANDS.length - 1, k))], MEET = 15; // points before a border where the next backdrop starts to dissolve in. By the border itself it is fully there
+  const landAt = k => LANDS[Math.max(0, Math.min(LANDS.length - 1, k))], MEET = 9; // points before a border where the next backdrop starts to dissolve in
+  let seen = null, fade = 1
   const set = (e, k, val) => { if (e['_' + k] !== val) { e['_' + k] = val; e.style[k] = val } };
   const slide = (L, X, lift) => { for (const k of ['far', 'mid', 'near']) { const q = LAYERS[k][2]; L.move[k].style.transform = `translate3d(${-hold(mod(X * q, TILE * api.u))}px,${hold(-60 * api.u - lift * (.25 + .75 * q))}px,0)` } };
   const draw = dt => {
-    const X = edge(), lift = api.lift.x, pos = api.cam.x / LAND, k = Math.floor(pos + .5), t = up((pos - k) * LAND, -MEET, -1); let A = landAt(k - 1), B = landAt(k); build(A, LANDS.indexOf(A)); build(B, LANDS.indexOf(B)); if (!B.ready) B = A.ready ? A : LANDS[0]; if (!A.ready) A = B; const blend = A === B ? 1 : t;
+    const X = edge(), lift = api.lift.x, pos = api.cam.x / LAND, k = Math.floor(pos + .5), near = (pos - k) * LAND > -MEET ? 1 : 0; let A = landAt(k - 1), B = landAt(k); build(A, LANDS.indexOf(A)); build(B, LANDS.indexOf(B)); if (!B.ready) B = A.ready ? A : LANDS[0]; if (!A.ready) A = B; if (seen !== k) { seen = k; fade = near } else if (fade !== near) fade = calm ? near : near ? Math.min(1, fade + dt / .45) : Math.max(0, fade - dt / .45); const blend = A === B ? 1 : fade; api.busy = fade !== near;
     const back = blend < 1 ? A : B; for (const Z of LANDS) if (Z.box) set(Z.box, 'display', Z === back ? 'block' : 'none'); if (back.box) slide(back, X, lift);
     const lv = blend > 0 && blend < 1 ? Math.max(1, Math.min(15, I(blend * 16))) : 0; set(still, 'display', lv ? 'block' : 'none'); if (lv) dissolve(B, k, lv, lift);
     world.style.transform = `translate3d(${-hold(X)}px,${-hold(lift)}px,0)`; trail.style.transform = `translate3d(${-hold(X)}px,${-hold(lift)}px,0)`;
@@ -143,7 +144,7 @@ window.makeScene = (root, calm) => {
     const z = api.zoom.step(dt), moving = [api.cam.step(dt), api.focus.step(dt), api.lift.step(dt), z].some(Boolean);
     if (z || dirty) for (const o of api.things) if (o.bug) place(o);
     if (calm && !moving && !dirty) return; if (!calm) T += dt; owed += dt;
-    odd = !odd; if (!moving && !dirty && !bits.length && odd) return;
+    odd = !odd; if (!moving && !dirty && !bits.length && !api.busy && odd) return;
     dirty = false; draw(owed); owed = 0 };
   requestAnimationFrame(loop);
   return api;
