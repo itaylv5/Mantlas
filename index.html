@@ -35,24 +35,29 @@ button.alt{background:var(--soft);color:var(--cream)}button.alt:hover{background
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
 button{box-shadow:inset 0 -6px 0 #0003,inset 0 3px 0 #ffffff1f}#top button,.links button{box-shadow:none;clip-path:none}
+/* an old-game frame: a dark edge, then a line in the colour of the land you are in */
+#top,#dock,.card,dialog{box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 6px var(--land,#d98a4a),inset 0 0 0 9px #0a1712}
+#sheet{border:solid #0a1712;border-width:3px 3px 0;box-shadow:inset 0 3px 0 var(--land,#d98a4a),inset 3px 0 0 var(--land,#d98a4a),inset -3px 0 0 var(--land,#d98a4a)}
 .dark :focus-visible{outline-color:var(--cream)}
 [hidden]{display:none!important}
 
 /* the trail */
 #stage{position:fixed;inset:0;overflow:hidden;contain:strict}
-#stage canvas{image-rendering:pixelated;position:absolute;left:0;top:0;display:block}
+#stage canvas{image-rendering:pixelated;display:block}.backs,.world,.back,.strip,.air,.back>canvas,.strip canvas,.still,.world>*{position:absolute;left:0;top:0}.backs,.back{width:100%;height:100%}.backs{z-index:0;isolation:isolate}.still{z-index:3}.world{z-index:1}.air{z-index:2}.trail{z-index:3}.back{overflow:hidden;contain:strict}.strip,.world,.air,.backs .back{will-change:transform}.world{width:0;height:0}
 .trail{position:absolute;left:0;top:0;will-change:transform}
 .trail>*{position:absolute;left:0;top:calc(var(--u)*530)}
-.bug{width:calc(var(--px)*64);height:calc(var(--px)*60);margin:calc(var(--px)*-57) 0 0 calc(var(--px)*-31);z-index:3;transform-origin:calc(var(--px)*31) calc(var(--px)*57);will-change:transform}
+.bug{width:calc(var(--px)*46);height:calc(var(--px)*42);margin:calc(var(--px)*-39) 0 0 calc(var(--px)*-23);z-index:3;transform-origin:calc(var(--px)*23) calc(var(--px)*39);will-change:transform}
 .bug.back{opacity:.8;z-index:1}
-.shadow{width:calc(var(--px)*36);height:calc(var(--px)*3);margin:calc(var(--px)*-1) 0 0 calc(var(--px)*-18);background:#17201b;opacity:.32;clip-path:polygon(0 33.3%,8.3% 33.3%,8.3% 0,91.7% 0,91.7% 33.3%,100% 33.3%,100% 66.6%,91.7% 66.6%,91.7% 100%,8.3% 100%,8.3% 66.6%,0 66.6%)}
+.shadow{width:calc(var(--px)*26);height:calc(var(--px)*3);margin:calc(var(--px)*-1) 0 0 calc(var(--px)*-13);background:#17201b;opacity:.32;clip-path:polygon(0 33.3%,8.3% 33.3%,8.3% 0,91.7% 0,91.7% 33.3%,100% 33.3%,100% 66.6%,91.7% 66.6%,91.7% 100%,8.3% 100%,8.3% 66.6%,0 66.6%)}
 .mantis,.end canvas{display:block;width:100%;image-rendering:pixelated}
-.meter{z-index:4;width:300px;margin:calc(var(--px)*-58 - 84px) 0 0 -150px;text-align:center;pointer-events:none;transition:opacity .35s}
+.meter{z-index:4;width:300px;margin:calc(var(--px)*-41 - 84px) 0 0 -150px;text-align:center;pointer-events:none;transition:opacity .35s}
 .meter.out,body[data-at=end] .meter{opacity:0}
 .meter b{display:block;font-size:48px;line-height:1;color:var(--cream);font-weight:700;--o:.125em;text-shadow:var(--o) 0 var(--ink),calc(var(--o)*-1) 0 var(--ink),0 var(--o) var(--ink),0 calc(var(--o)*-1) var(--ink),var(--o) var(--o) var(--ink),calc(var(--o)*-1) var(--o) var(--ink),var(--o) calc(var(--o)*-1) var(--ink),calc(var(--o)*-1) calc(var(--o)*-1) var(--ink),0 calc(var(--o)*2) var(--ink)}
 .meter span{display:inline-block;padding:2px 14px;font-weight:700;font-size:16px}
-.post{width:46px;height:64px;margin:-64px 0 0 -23px;text-align:center;font-weight:700;font-size:16px;line-height:27px;background:linear-gradient(#f3dcae,#f3dcae) 0 0/100% 29px no-repeat}
-.post::before{content:"";position:absolute;left:20px;top:28px;width:7px;height:38px;background:#7a3a1f}
+.post{z-index:1;width:0;height:0}
+.post::before{content:"";position:absolute;left:calc(var(--px)*-1.5);top:calc(var(--px)*-22);width:calc(var(--px)*3);height:calc(var(--px)*24);background:linear-gradient(90deg,#7a4a2a 66.6%,#55301c 0)}
+.post b,.post span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;text-align:center;color:#2a1c14;background:#e3b878;box-shadow:inset 0 3px 0 #f6d9a4,inset 0 -3px 0 #a8743f;clip-path:var(--notch)}
+.post b{bottom:calc(var(--px)*15 + 27px);padding:6px 12px 8px;font-size:16px;line-height:16px}.post span{bottom:calc(var(--px)*15 - 3px);padding:6px 12px 8px;font-size:16px;line-height:16px;font-weight:700}
 .mark i{position:absolute;left:0;top:calc(var(--u)*34 - var(--px)*3);width:var(--px);height:calc(var(--px)*3);background:var(--cream);opacity:.75}
 .mark b{position:absolute;left:0;top:calc(var(--u)*34 + 3px);transform:translateX(-50%);font-size:16px;line-height:1;color:var(--cream)}
 .mark.full b{color:var(--sun)}.mark.five i{top:calc(var(--u)*34 - var(--px)*2);height:calc(var(--px)*2);opacity:.5}.mark.five b{font-weight:400;opacity:.6}
@@ -205,7 +210,7 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 @media(max-width:360px){#home h1{--tp:3px}#prompt.long{font-weight:400;line-height:1.25}.links button{padding-inline:4px 8px}}
 @media(max-width:760px) and (max-height:640px){#home .lead{display:none}.card{gap:9px;padding-block:14px 12px}.modes{gap:8px}}
 @media(min-width:761px) and (max-height:560px){#home .lead{display:none}#home h1{--tp:3px}#home .txt{padding:0;width:min(60%,560px)}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.modes .wide{grid-column:auto}}
-.roomy #top,.roomy #dock,.roomy #sheet,.roomy #home .txt,.roomy dialog,.roomy #toast{zoom:1.5}.roomy #sheet{height:calc(var(--H)*.64/1.5)}.roomy dialog{max-height:calc((100vh - 42px)/1.5)}.roomy .meter b{font-size:64px}.roomy .meter{margin-top:calc(var(--px)*-58 - 100px)}
+.roomy #top,.roomy #dock,.roomy #sheet,.roomy #home .txt,.roomy dialog,.roomy #toast{zoom:1.5}.roomy #sheet{height:calc(var(--H)*.64/1.5)}.roomy dialog{max-height:calc((100vh - 42px)/1.5)}.roomy .meter b{font-size:64px}.roomy .meter{margin-top:calc(var(--px)*-41 - 100px)}
 </style>
 </head>
 <body data-at="home">
@@ -311,13 +316,13 @@ td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 <dialog id="statBox"><div id="stats"></div></dialog>
 <dialog id="bringBox"><div><h2>Add this record?</h2><p id="bringText"></p><div class="row"><button class="go" id="bringYes">Add it</button><button class="alt" id="bringNo" data-close>Not now</button></div></div></dialog>
 
-<script src="mantis.js"></script>
-<script src="scene.js"></script>
+<script src="mantis.js?3"></script>
+<script src="scene.js?3"></script>
 <script src="curve.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
-<script src="game.js?2"></script>
+<script src="game.js?3"></script>
 <script src="atlas.js" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
-<script src="prompts.js?2" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
+<script src="prompts.js?3" onerror="document.getElementById('dailyNote').textContent='Couldn’t load the atlas. Refresh to try again.'"></script>
 </body>
 </html>

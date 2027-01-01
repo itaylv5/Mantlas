@@ -61,7 +61,7 @@ let typed=0;
 const layout=()=>{const{w,h}=base,small=w<=760,at=document.body.dataset.at,roomy=w>=1700&&h>=880,room=small?(h<560?200:254):h<620?196:roomy?372:248,de=document.documentElement.style;
  de.setProperty('--H',h+'px');de.setProperty('--kb',own+'px');de.setProperty('--z',1);de.setProperty('--card',(roomy?228:room-(small?18:20))+'px');document.body.classList.toggle('roomy',roomy);S.size(w,Math.max(190,h-room),h);
  const feet=S.FEET*S.u;S.focus.to=at==='home'?(small?.5:.735):small?.3:.33;S.zoom.to=at==='home'&&!small&&h>=560?2:1;
- S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-60):Math.min(kb,Math.max(0,feet-(small?104:70)-182*S.u))};
+ S.lift.to=at==='home'?(small?feet-(h-document.querySelector('.card').offsetHeight-30):0):at==='end'?feet-(h*.36-60):Math.min(kb,Math.max(0,feet-(small?104:70)-132*S.u))};
 // A phone's keyboard slides the card and the camera up. It never resizes the scene
 const measure=()=>{const w=innerWidth,h=innerHeight,vv=window.visualViewport,typing=document.activeElement===$('answer');clearTimeout(settle);if(typing)typed=Date.now();
  if(w===base.w&&h<base.h-90&&typing){kb=base.h-h;own=0}
@@ -73,12 +73,14 @@ $('answer').addEventListener('blur',()=>{typed=Date.now();kb=own=0;layout()});
 const screen=at=>{document.body.dataset.at=at;$('home').inert=at!=='home';$('dock').inert=at!=='game';$('sheet').inert=at!=='end';layout()};
 // A leaf-green curtain for the big jumps along the trail
 let veiled=0;const wipe=f=>{const me=++veiled;if(calm)return f();const o={fill:'forwards',easing:'cubic-bezier(.5,0,.5,1)'},v=$('veil');v.animate([{transform:'translateY(120%)'},{transform:'none'}],{duration:260,...o});setTimeout(()=>{if(me!==veiled)return;f();v.animate([{transform:'none'},{transform:'translateY(-120%)'}],{duration:380,...o})},280)};
-const arch=`<svg viewBox="0 0 360 450"><path fill="#23483c" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><g fill="#23483c"><ellipse cx="90" cy="96" rx="86" ry="46"/><ellipse cx="270" cy="96" rx="86" ry="46"/><ellipse cx="180" cy="52" rx="104" ry="50"/></g></svg>`;
+const arch=`<svg viewBox="0 0 360 450"><path fill="#0e1a30" d="M20 450C52 330 40 210 66 120C96 20 264 20 294 120C320 210 308 330 340 450H270C262 330 268 230 246 160C228 104 132 104 114 160C92 230 98 330 90 450Z"/><g fill="#0e1a30"><ellipse cx="90" cy="96" rx="86" ry="46"/><ellipse cx="270" cy="96" rx="86" ry="46"/><ellipse cx="180" cy="52" rx="104" ry="50"/></g></svg>`;
 // A ruler along the ground: a numbered mark every 10 points, and a smaller one on each 5, where an 85 can land you
 let marks={};
 const ruler=()=>{marks={};for(let n=0;n<=600;n+=5)marks[n]=S.put(n%100===0?'mark full':n%10?'mark five':'mark',n,`<i></i><b>${n}</b>`)};
 const reach=n=>{if(marks[n])marks[n].e.classList.add('hit')};
-const dress=(posts,best)=>{if(posts===6)ruler();else marks={};for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100,String(i*100));if(posts===6)S.pixelate(arch,360,450,S.put('end',607,'<canvas></canvas>').e.firstChild);if(best>0)S.put('best',best,'<em>Your best</em>')};
+const dress=(posts,best)=>{if(posts===6)ruler();else marks={};for(let i=1;i<=posts;i++)if(!(best!=null&&Math.abs(best-i*100)<4))S.put('post',i*100+4.5,`<b>${i*100}</b>${i<S.LANDS.length?`<span>${S.LANDS[i].name}</span>`:''}`);if(posts===6)S.pixelate(arch,360,450,S.put('end',607,'<canvas></canvas>').e.firstChild);if(best>0)S.put('best',best,'<em>Your best</em>')};
+
+let landNow=-1;S.hooks.add(()=>{const k=S.land(S.cam.x);if(k!==landNow){landNow=k;for(const e of document.querySelectorAll('#top,#dock,#sheet,.card,dialog'))e.style.setProperty('--land',['#d98a4a','#a9b865','#b987a8','#e0a35c','#a9c3dd','#8f7fc4'][k])}});
 
 /* ---------- game ---------- */
 let G=null,timer=0;
@@ -93,7 +95,7 @@ const begin=(o,resume)=>{
   ps:o.names.map((n,i)=>({name:n,c:COLOURS[i],leaps:[]}))};
  const st=load('stats2',{});dress(o.mode==='endless'?60:6,o.mode==='endless'?st.far||null:o.mode==='daily'&&o.count?tally().best||null:null);
  G.ps.forEach(p=>p.bug=newBug(0,p.c));
- if(G.mode==='party')G.ps.forEach((p,i)=>{const lane=(i-G.turn+G.ps.length)%G.ps.length;p.bug.dx=-52*lane;p.bug.e.classList.toggle('back',lane>0);const t=document.createElement('span');t.className='who';t.textContent=lane?p.name:'You';p.bug.e.append(t);
+ if(G.mode==='party')G.ps.forEach((p,i)=>{const lane=(i-G.turn+G.ps.length)%G.ps.length;p.bug.dx=-44*lane;p.bug.e.classList.toggle('back',lane>0);const t=document.createElement('span');t.className='who';t.textContent=lane?p.name:'You';p.bug.e.append(t);
   for(const l of(o.past&&o.past[i])||[]){p.leaps.push(l);if(l.s&&!lane)reach(total(p))}p.bug.move(total(p))});
  if(resume){const p=player();for(const l of resume.leaps){p.leaps.push(l);if(l.s)reach(total(p))}G.round=p.leaps.length;p.bug.move(total(p));G.fresh=true}
  S.cam.cut(total(player()));screen('game');head();
@@ -130,7 +132,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!G||G.busy||$('ask').hidden)r
  say(`We can’t find “${text}” for this prompt. Check the spelling or try another.`,true)};
 // One leap per answer: crouch, fly, land. Its length is the score, and the nickname climbs on the way
 const PETALS=['#e4703a','#f3e3b4','#f0b45e'],DUST=['#e8bd7c','#f3dcae'];
-const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(80+s*1.7,Math.max(55,S.FEET-186*S.zoom.x-(base.w<=760?200:166)/S.u)),D=1.25+s*.021,CROUCH=.26;
+const fly=(p,from,s,onStep,lead=true)=>new Promise(done=>{const me=run,b=p.bug,H=Math.min(80+s*1.7,Math.max(55,S.FEET-136*S.zoom.x-(base.w<=760?200:166)/S.u)),D=1.25+s*.021,CROUCH=.26;
  if(calm){b.move(from+s,0);if(lead)go(from+s);onStep(from+s,0,s);return done(true)}
  const sh=S.put('shadow',from);let t=-CROUCH,up=false,down=false,puff=0;sh.dx=b.dx||0;b.e.classList.remove('sad');
  // Lift off gently, drift on small wings, then settle like a seed
@@ -209,7 +211,7 @@ const finish=async again=>{G.over=true;const one=solo(),rankd=G.ps.slice().sort(
   answers=(one?'<section id="curve" hidden></section>':'')+'<h2>Every possible answer</h2><p>Open a prompt to see what each answer was worth.</p><div id="answers">'+G.prompts.slice(0,p.leaps.length).map(reveal).join('')+'</div>';
  const what=G.mode==='daily'?niceDay(G.day):G.mode==='endless'?'endless':'free play',share=`Mantlas, ${what}\n${num(t)}${G.mode==='endless'?' points':' of 600'} 🌿 ${RANKS[tier(avg)].n}\n${p.leaps.slice(0,60).map(l=>SQ[tier(l.s)]).join('')}`;
  $('final').innerHTML=one?`<div class="row"><h2 class="sum">${num(t)} ${G.mode==='endless'?'points':'of 600'}</h2>${tagOf(avg)}</div>
-  <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+`
+  <p>${newBest?'<b>A new best!</b> ':''}You averaged ${Math.round(avg)} a prompt, which makes you ${/^[AEIOU]/.test(RANKS[tier(avg)].n)?'an':'a'} <b>${RANKS[tier(avg)].n}</b> mantis.</p>`.replace('an <b>Egg</b> mantis','a mantis <b>still in its egg</b>')+(G.mode==='endless'?'':`<p>${t>=600?'You crossed every land on the trail!':t>=100?`You made it to the <b>${S.LANDS[S.land(t)].name}</b>.`:'Next time, try to leave the <b>Sunset jungle</b>.'}</p>`)+`
   <div class="row"><button class="go" id="again">${G.mode==='daily'?'Free play':'Go again'}</button><button class="alt" id="copy">Copy result</button><button class="alt" id="toHome">Title screen</button></div>
   ${kept!=null&&kept!==t?`<p>Your record keeps today’s first finish, ${kept} of 600.</p>`:''}${G.count?`<p>Next daily trail in <b id="until">${untilNext()}</b>.</p>`:''}${answers}`
  :`<h2 class="sum">${party&&champ===p?'You win the swarm!':esc(champ.name)+' wins the swarm'}</h2><table><tbody>${rankd.map(q=>`<tr><td>${esc(q.name)}</td><td><span class="others">${q.leaps.map(l=>`<span class="t${tier(l.s)}">${l.s}</span>`).join('')}</span></td><td>${num(total(q))}</td></tr>`).join('')}</tbody></table>
@@ -376,6 +378,6 @@ const brought=()=>{const h=/^#record-([0-9a-z.-]+)$/.exec(location.hash);if(!h)r
 measure();home();S.focus.cut(S.focus.to);S.zoom.cut(S.zoom.to);S.lift.cut(S.lift.to);
 // Work out search keys a little at a time, so no answer ever stalls
 const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30));let warm=0;const heat=d=>{do for(let i=0;i<60&&warm<M.PLACES.length;i++){const x=M.PLACES[warm++];x.keys;x.loose;x.short}while(warm<M.PLACES.length&&d.timeRemaining()>3);warm<M.PLACES.length?idle(heat):idle(()=>M.index())};
-M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();brought();idle(heat)};
+M.ready=()=>{M.version=M.PROMPTS.length+'.'+M.PLACES.length;note();document.querySelectorAll('.modes button').forEach(b=>b.disabled=false);invited();brought();idle(heat);setTimeout(S.rest,500)};
 Object.assign(M,{state:()=>G,choose,deal,rng,tier,S});
 }
