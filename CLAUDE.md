@@ -9,3 +9,4 @@
 - When a player reports a real place that was refused, or a wrong one that was accepted, add it to `build/answers_test.js` first, then fix it. Places missing from the sources go in `EXTRA` in `build/more.py`.
 - The bell curve's database is the Supabase project `Mantlas`, set up by `build/tally.sql`. The key in `curve.js` is the publishable one and is meant to be public. Never commit a secret or service_role key. Keep test scores out of the live table.
 - Cities go by where they stand. Towns in Russia and Turkey carry a side in `atlas.js` (e Europe, a Asia): Istanbul and Edirne are in the Balkans, Ankara is not. Turkey the country is accepted there but not listed, since most of it isn't. Rebuilding `atlas.js` drifts in other places, so compare before replacing it.
+- Regular checks follow `build/AUDIT.md`, which also holds the owner's decisions on debatable places. Ask the owner about anything controversial instead of deciding it.
