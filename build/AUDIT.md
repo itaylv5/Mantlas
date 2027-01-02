@@ -1,6 +1,10 @@
 # Regular checks
 
-Each check takes the next part of the list, oldest first, reads it with `node build/read.js`, and compares it with real geography.
+Every check has two steps, in this order:
+1. **The next daily trails.** Run `node build/next.js` and go through today's remaining and the next three days' questions first, since those are
+   what people play next. Read every list, then try what a player would naturally type with `node build/try.js <id> "Answer|Answer"`
+   (20 or more obvious answers a question). A trail checked before needs another look only if its questions or answers changed.
+2. **The bank.** Then take the next part of the list below, oldest first, read it with `node build/read.js`, and compare it with real geography.
 Look for: wrong place or wrong country, a fact that is out of date, an obvious answer that is refused, two entries for one place,
 broken spelling, and points that make no sense for that question.
 
@@ -21,6 +25,8 @@ Rules
 - No new features, looks or wording in these checks. Never touch players' records or the live score table.
 - Nothing wrong found is a fine result. Do not make changes just to have some.
 
+Daily trails checked up to and including: 2027-01-06
+
 Parts, with the date last read
 - Country facts (`^country t-`, `^country (n|f|m|l|r|p|h|g|sea)-`): 2027-01-02
 - Borders, coasts, sizes and populations (`^country (b|s|w|pp|ab|as|ar|sz|ll)-`): 2027-01-02. Populations are the World Bank's for 2025, in `PEOPLE` in prompts.js; renew them once a year
@@ -38,4 +44,4 @@ Decided by the owner
 - New Zealand counts as a Pacific island country, and its cities as Pacific island cities (2 January 2027)
 
 To ask the owner
-- Nothing waiting
+- Is the Gulf of Mexico also "Gulf of America", and the South China Sea also "West Philippine Sea"? Both are refused now
