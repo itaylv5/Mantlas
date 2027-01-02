@@ -42,6 +42,7 @@ Decided by the owner
 - Turkey: accepted for 30 as a Balkan country, not listed. Istanbul, Edirne and Tekirdag are Balkan cities, Ankara is not (2 January 2027)
 - Bermuda is not a Caribbean island (2 January 2027)
 - New Zealand counts as a Pacific island country, and its cities as Pacific island cities (2 January 2027)
+- "Gulf of America" counts as the Gulf of Mexico and "West Philippine Sea" as the South China Sea. The lists keep the usual names (2 January 2027)
 
 To ask the owner
-- Is the Gulf of Mexico also "Gulf of America", and the South China Sea also "West Philippine Sea"? Both are refused now
+- Nothing waiting

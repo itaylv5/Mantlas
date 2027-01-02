@@ -63,6 +63,8 @@ for(const k in A.nature)for(const[n,o,t,c,la,lo]of A.nature[k])put(k,respell(n,k
    keep.push(p);for(const x of ks)if(!main.has(x))main.set(x,p)}
   const ok=new Set(keep);KIND[k]=KIND[k].filter(p=>ok.has(p))}
  for(const p of KIND.island)p.o={Japan:20,Philippines:24,'New Zealand':20,'British Isles':30,'West Indies':42}[p.raw]||p.o}
+// Names that depend on who you ask. Both count, the usual one is shown
+for(const[k,n,also]of[['gulf','Gulf of Mexico','Gulf of America'],['sea','South China Sea','West Philippine Sea']]){const p=KIND[k].find(p=>p.names.includes(n));if(p&&!p.names.includes(also))p.names.push(also)}
 const LISTS={};for(const l of A.lists)LISTS[l.id]=l.items.map(([n,o])=>put(l.id==='uspark'||l.id==='wpark'?l.id:l.kind==='island'||l.kind==='river'?'x'+l.kind:l.id,n,o,l.kind==='uscap'?{iso:'USA'}:{}));
 // Hand-listed islands and UK rivers also count wherever any island or river would do
 const merge=(a,b)=>{const s=new Set(a.flatMap(p=>p.keys));return a.concat(b.filter(p=>!p.keys.some(k=>s.has(k))))};
