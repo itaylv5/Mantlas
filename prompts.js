@@ -36,17 +36,22 @@ const CNAME={...A.other},CONTS={},THE=/^(United|Netherlands|Philippines|Bahamas|
 const the=n=>THE.test(n)?'the '+n:n;
 /* Corrections, from reading every list. The rule: what an ordinary atlas or quiz would say. A country sits on one
    continent, except Russia, Turkey and Cyprus, which people put on either */
-const OFF={balkans:'TUR',eu10:'KAZ AZE',eu:'KAZ AZE GEO ARM',noneu:'KAZ AZE GEO ARM',as:'EGY',mideast:'CYP',eaf:'ZMB ZWE',pacific:'FRA',atlantic:'CHL',indian:'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP',capbig:'ISR',orth:'BIH',exiber:'BLZ',flagcross:'AND PRT',small:'DJI',
+const OFF={balkans:'TUR',arabpen:'IRQ JOR',eu10:'KAZ AZE',eu:'KAZ AZE GEO ARM',noneu:'KAZ AZE GEO ARM',as:'EGY',mideast:'CYP',eaf:'ZMB ZWE',pacific:'FRA',atlantic:'CHL',indian:'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP',capbig:'ISR',orth:'BIH',exiber:'BLZ',flagcross:'AND PRT',small:'DJI',
  eeur:'ALB AUT BIH HRV DEU EST XKX LVA LTU MNE MKD SRB SVN'},
  ON={redwhite:'LVA','lang-en':'BDI',nolanguage:'BDI',onestar:'CPV IND ARG DJI GRD DMA LCA WSM YEM KEN AUS',capbig:'FSM',muslim:'CIV GNB',exiber:'MAR LKA','cur-dollar':'FSM ZWE',flagcross:'MDA',sasia:'AFG BGD BTN IND MDV NPL PAK LKA'};
 const FIXTAGS={};for(const t in OFF)for(const c of OFF[t].split(' '))(FIXTAGS[c]=FIXTAGS[c]||[]).push([t,0]);for(const t in ON)for(const c of ON[t].split(' '))(FIXTAGS[c]=FIXTAGS[c]||[]).push([t,1]);
 for(const[n,o,c,t,la,lo,b,area,pop]of A.countries){CNAME[c]=n.split('/')[0];const tags=new Set(t.split(' '));for(const[x,on]of FIXTAGS[c]||[])on?tags.add(x):tags.delete(x);CONTS[c]=[...tags].filter(k=>/^(af|as|eu|na|sa|oc)$/.test(k));put('country',n,o,{iso:c,tags,la,lo,area,pop,nb:new Set(b?b.split(' ').filter(x=>!(c==='LKA'&&x==='IND'||c==='IND'&&x==='LKA')):[])})}
-for(const c in A.towns)for(const line of A.towns[c].trim().split('\n')){const[n,o,f='',st='']=line.split('~');put('town',n,+o,{iso:c,f,st})}
+// The map data gives these small places a whole region's population
+const NOTBIG=new Set(['BudtaPHL','MalingaoPHL','SaiduPAK','DadonghaiCHN','IkareNGA','CilacapIDN']);
+for(const c in A.towns)for(const line of A.towns[c].trim().split('\n')){const[n,o,f='',st='']=line.split('~');put('town',n.replace(/,?\s*[\u0600-\u06ff][\u0600-\u06ff\s]*$/,'')||n,+o,{iso:c,f:f.includes('M')&&NOTBIG.has(n.split('/')[0]+c)?f.replace('M',''):f,st})}
 for(const[n,o,c,id]of A.regions)put('region',n,o,{iso:c,list:id});
-for(const[n,o,c]of A.adm)if(!/KEN|NPL/.test(c))put('adm',n,o,{iso:c});
-for(const k in A.nature)for(const[n,o,t,c,la,lo]of A.nature[k])put(k,n,o,{tags:new Set(t.split(' ')),in:new Set(c?c.split(' '):[]),la,lo});
+for(const[n,o,c]of A.adm)if(!/KEN|NPL/.test(c))put('adm',n,/^(Victoria|Denmark|Capital|Nacional|Northeastern)$/.test(n.split('/')[0])&&c!=='AUS'?78:o,{iso:c}); // small regions that only share a famous name
+// The map data dropped some letters. The old spelling still works as an answer
+const RESPELL={Glma:'Glomma/Glåma',Pnuco:'Pánuco',ngermanlven:'Ångermanälven',Skelleftelven:'Skellefteälven',Tornelven:'Torneälven/Torne',Mlzes:'Rivière aux Mélèzes/Mélèzes','Grande Rivire de la Baleine':'Grande Rivière de la Baleine/Great Whale',Klarlven:'Klarälven','Motala strm':'Motala ström','Chirrip del Atlntico':'Chirripó del Atlántico',Purificacin:'Purificación','Pend Orielle':'Pend Oreille',Mosel:'Moselle','Zapadnaya Dvina':'Daugava','Severnaya Dvina':'Northern Dvina',Sane:'Saône',Mio:'Miño',Zncara:'Záncara',Vavau:'Vavaʻu','Reg Nuur':'Üüreg Nuur','Kiz?lirmak':'Kızılırmak','Byk Menderes':'Büyük Menderes','Gta lv':'Göta älv','Lule lv':'Lule älv','Stora Lule lv':'Stora Lule älv',Hvannadalshnkur:'Hvannadalshnúkur','Ro Grande de Santiago':'Río Grande de Santiago','Ro Grande de Matagalpa':'Río Grande de Matagalpa','Santa Mara':'Santa María','Solomon Isands':'Solomon Islands','Mariana Isands':'Mariana Islands','Inarijrvi':'Inarijärvi','Lake Inarijrvi':'Lake Inarijärvi','Embalse de Entrepeas':'Embalse de Entrepeñas','Presa Nezahualcyotl':'Presa Nezahualcóyotl','Presa Manuel vila Camacho':'Presa Manuel Ávila Camacho',Galdhpiggen:'Galdhøpiggen','South Nevada':'Sierra Nevada, Spain/Sierra Nevada','Masif des Bongos':'Massif des Bongos','Läna‘i':'Lanai','Ryükyü Islands':'Ryukyu Islands','Mahäna Nadï':'Mahanadi','Sarïr Kalanshiyu ar Ramli al Kabi':'Calanshio Sand Sea',Lomond:'Loch Lomond','Lake Lomond':'Loch Lomond'};
+const respell=(n,k)=>n.split('/').map(x=>k==='strait'&&x==='Florida'?'Straits of Florida/Florida Strait/Florida':k==='strait'&&x==='Mozambique'?'Mozambique Channel/Mozambique':RESPELL[x]?RESPELL[x]+'/'+x:/ (Mts|Arch) ?\.$/.test(x)?x.replace(/ Mts ?\.$/,' Mountains').replace(/ Arch ?\.$/,' Archipelago')+'/'+x:/ Kli$/.test(x)?x.replace(/Kli$/,'Köli')+'/'+x:x).join('/');
+for(const k in A.nature)for(const[n,o,t,c,la,lo]of A.nature[k])put(k,respell(n,k),o,{tags:new Set(t.split(' ')),in:new Set(c?c.split(' '):[]),la,lo});
 // The map data names some places twice, such as Corsica and Corse. The better known one keeps every spelling
-{const SAME={river:'Amazonas=Amazon,Al Furat=Euphrates,Irrawaddy Delta=Irrawaddy',lake:'South Aral Sea=Aral Sea,North Aral Sea=Aral Sea,Khovsgol=Khövsgöl Nuur',range:'Ruwenzori Range=Rwenzori,Altay Mountains=Altai,Queen Maude Mountains=Queen Maud Mountains',peak:'Kanchenjunga=Kangchenjunga',island:'Hawaiian Islands=Hawaii'},NOT={lake:/^(Georgian Bay|McLeod Bay|North Channel|Whitefish Bay)$/,plateau:/^Península Ibérica$/,island:/^(Darien Gap|Pelopónnisos)$/,range:/^Calabria$/,river:/^(Iliamna Lake Outlet|Hindiyah Channel|Ferenc Csatorna)$/};
+{const SAME={river:'Minho=Miño,Corantijn=Courantyne,R. des Outaouais=Ottawa,Rhein=Rhine,Firat=Euphrates,Dicle=Tigris,Dnepre=Dnieper,Drau=Drava,Yenisey=Yenisei,Huang=Yellow,Nu=Salween,Shiquan=Indus,Bénoué=Benue,Amazonas=Amazon,Al Furat=Euphrates,Irrawaddy Delta=Irrawaddy',lake:'South Aral Sea=Aral Sea,North Aral Sea=Aral Sea,Khovsgol=Khövsgöl Nuur',range:'Appennini=Apennines,Ruwenzori Range=Rwenzori,Altay Mountains=Altai,Queen Maude Mountains=Queen Maud Mountains',peak:'Kanchenjunga=Kangchenjunga',island:'Cheju Island=Jeju,Hawaiian Islands=Hawaii'},NOT={lake:/^(Kaliningradskiy Zaliv|Georgian Bay|McLeod Bay|North Channel|Whitefish Bay)$/,plateau:/^Península Ibérica$/,island:/^(Labrador|Nova Scotia|Rifstangi|Darien Gap|Pelopónnisos)$/,range:/^(Calabria|Vatnajökull)$/,river:/^(Iliamna Lake Outlet|Hindiyah Channel|Ferenc Csatorna)$/};
  for(const k in A.nature){const main=new Map(),keep=[],to=new Map((SAME[k]||'').split(',').filter(Boolean).map(x=>x.split('=')));
   for(const p of KIND[k].slice().sort((a,b)=>a.o-b.o)){if(NOT[k]&&NOT[k].test(p.raw))continue;const ks=[...new Set(p.names.map(n=>norm(n).replace(/ /g,'')))].filter(n=>n!=='fingerlakes');let m=to.has(p.raw)?keep.find(q=>q.raw===to.get(p.raw)):null;
    if(!m&&k!=='river')for(const x of ks){const q=main.get(x);if(q&&q.la!=null&&Math.hypot(q.la-p.la,(q.lo-p.lo)*Math.cos(q.la/57.3))<(k==='range'?6:2.5)){m=q;break}}
@@ -58,6 +63,7 @@ const LISTS={};for(const l of A.lists)LISTS[l.id]=l.items.map(([n,o])=>put(l.id=
 // Hand-listed islands and UK rivers also count wherever any island or river would do
 const merge=(a,b)=>{const s=new Set(a.flatMap(p=>p.keys));return a.concat(b.filter(p=>!p.keys.some(k=>s.has(k))))};
 const ISLES=merge(KIND.island,merge(LISTS.greekisle,merge(LISTS.scotisle,LISTS.caribisle))),RIVERS=merge(KIND.river,LISTS.ukriver);
+for(const[a,b]of[['Vesuvio','Vesuvius'],['Pico del Teide','Teide'],['Unzen-dake','Unzen']]){const p=KIND.peak.find(p=>p.names.includes(a)),q=KIND.volcano.find(p=>p.raw===b);if(p&&q){q.names.push(...p.names.filter(n=>!q.names.includes(n)));KIND.peak=KIND.peak.filter(x=>x!==p)}}
 const PEAKS=merge(KIND.peak,KIND.volcano);
 
 /* ---- prompts ---- */
@@ -121,7 +127,7 @@ country('n-four','letters','Name a country with only four letters',p=>/^[A-Za-z]
 const pickFrom=(id,fam,text,l,...odd)=>{const o=new Set(l.split(' '));country(id,fam,text,p=>o.has(p.iso),6,...odd)};
 for(const iso of'ITA IND IRN IRQ SAU UKR POL HUN CHE KEN ETH ZAF SDN ARG PER COL AFG DZA LBY KAZ ROU HRV SYR MLI NER BOL BGR UGA CMR'.split(' '))if(HOME[iso].nb.size>4)country('b-'+iso,'border','Name a country that borders '+the(HOME[iso].raw),q=>HOME[iso].nb.has(q.iso)||q.nb.has(iso),5,'b-'+iso);
 for(const l of'eikluh')country('cl-'+l,'letters',`Name a country beginning with ${l.toUpperCase()}`,p=>p.flat[0]===l,6);
-country('ce-a','letters','Name a country that ends in the letter A',p=>/a$/.test(p.flat));country('ce-stan','letters','Name a country ending in “stan”',p=>/stan$/.test(p.flat));country('n-two','letters','Name a country with more than one word in its name',p=>/ /.test(p.raw)&&!/ and /.test(p.raw));
+country('ce-a','letters','Name a country that ends in the letter A',p=>/a$/.test(p.flat));country('ce-stan','letters','Name a country ending in “stan”',p=>/stan$/.test(p.flat));country('n-two','letters','Name a country with more than one word in its name',p=>/ /.test(p.raw));
 pickFrom('f-moon','flag','Name a country with a crescent moon on its flag','DZA AZE BRN COM LBY MYS MDV MRT PAK SGP TUN TUR TKM UZB');
 pickFrom('f-sun','flag','Name a country with a sun on its flag','ATG ARG BGD JPN KAZ KIR KGZ MWI NAM NPL NER MKD PHL RWA TWN URY');
 pickFrom('f-rwb','flag','Name a country whose flag is red, white and blue','GBR USA FRA NLD LUX RUS CZE SVK SVN HRV SRB NOR ISL AUS NZL CUB CHL PAN CRI DOM PRY LBR LAO KHM THA PRK WSM TWN');
@@ -137,7 +143,7 @@ for(const[iso,w]of[['FRA','France'],['ITA','Italy'],['ESP','Spain'],['JPN','Japa
 for(const[iso,w]of[['IRL','Ireland'],['PRT','Portugal'],['CUB','Cuba'],['DNK','Denmark']])country('as-'+iso,'size','Name a country smaller than '+w,p=>p.iso!==iso&&p.area<HOME[iso].area,8);
 for(const[iso,w]of[['EGY','Egypt'],['ITA','Italy'],['DEU','Germany'],['MEX','Mexico']])country('ab-'+iso,'size','Name a country bigger than '+w,p=>p.iso!==iso&&p.area>HOME[iso].area,6);
 /* Answers people could fairly argue for. They count, for 30, but are never listed as a clever find */
-const ALSO_OK={'c-eu':'GEO ARM','t-noneu':'GEO ARM','ll-eu':'ARM','s-eu-coast':'GEO','c-as':'EGY','s-as-coast':'EGY','s-as-muslim':'EGY','w-as10':'EGY TJK ISR','t-mideast':'CYP','t-eaf':'ZMB ZWE SDN','t-saf':'TZA COD','t-pacific':'FRA GBR','t-atlantic':'CHL SWE',
+const ALSO_OK={'c-eu':'GEO ARM','t-noneu':'GEO ARM','ll-eu':'ARM','s-eu-coast':'GEO','c-as':'EGY','s-as-coast':'EGY','s-as-muslim':'EGY','w-as10':'EGY TJK ISR','t-mideast':'CYP','t-eaf':'ZMB ZWE SDN MDG','n-two':'TLS CZE','f-moon':'NPL MNG HRV','t-saf':'TZA COD','t-pacific':'FRA GBR','t-atlantic':'CHL SWE',
  't-indian':'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP FRA GBR','t-capbig':'ISR SWZ NLD','t-small':'DJI CYP','t-exiber':'BLZ NLD BEL LUX PRT ITA IND OMN BHR HTI','t-flagcross':'AND PRT HRV VAT','cl-c':'COG COD CIV','cl-i':'CIV','n-five':'COG COD','t-person':'GEO CHN','t-exbrit':'AFG OMN NPL NAM TGO LBY','t-muslim':'ERI ETH TZA',
  't-orth':'KAZ EST','t-sahara':'SEN BFA ERI','csouth':'GAB COG NRU KEN','t-island':'AUS','t-caribc':'BHS','t-carib':'BLZ GUY SUR','t-eeur':'ALB BIH HRV EST XKX LVA LTU MNE MKD SRB SVN GEO','t-weur':'ISL MLT SMR VAT DNK','t-balkans':'TUR HUN MDA','t-waf':'CMR TCD','t-pacisl':'PHL IDN TLS','c-oc':'IDN TLS','f-star':'IRQ NPL','f-sun':'ECU MNG','f-rwb':'KOR NPL HTI MYS ISR','f-bars':'CAN AFG','r-naf':'MRT','r-midam':'MEX','r-arabpen':'IRQ JOR','l-german':'ITA','sz-500':'UKR SOM CAF MDG BWA KEN SSD','p-andes':'PAN','p-rhine':'BEL LUX ITA','t-left':'','t-sahel':'','g-brics':'SAU','l-sasia':'IRN MMR'};
 const closeTo=(id,key,v,c)=>{const q=byId[id];if(q){q.also=q.also||new Set();const have=new Set(q.pool.map(p=>p.iso));for(const p of C)if(!have.has(p.iso)&&Math.abs(Math.log(p[key]/v))<.08&&(!c||p.tags.has(c)))q.also.add(p.iso)}};
@@ -162,7 +168,9 @@ for(const[id,text,f]of[['ka','Name a capital city, anywhere',()=>1],['ks','Name 
 for(const[t,w]of[['landlocked','a country with no coastline'],['island','an island country'],['eumem','the European Union'],['arab','the Arab League'],['cw','a Commonwealth country'],['spanish','a Spanish-speaking country'],['french','a country where French is official'],['portuguese','a Portuguese-speaking country'],['ussr','a country that was in the Soviet Union'],['stan','a country ending in “stan”'],['med','a country with a Mediterranean coast'],['sahara','a Saharan country'],['nile','a country in the Nile basin'],['danube','a country on the Danube'],['andes','an Andean country'],['alps','an Alpine country'],['himal','a Himalayan country'],['amazonb','a country in the Amazon basin'],['equator','a country on the equator'],['monarchy','a country with a monarch'],['nato','a NATO country'],['asean','an ASEAN country'],['small','a country with fewer than a million people'],['easia','East Asia'],['arabpen','the Arabian Peninsula']])ask('ct-'+t,'city','city by country','Name a city or town in '+w,TW.filter(p=>has(p,t)),40,oddOf(t),14);
 for(const[id,text,f]of[['n','Name a city or town further north than Paris',/n/],['t','Name a city or town in the tropics',/t/],['s','Name a city or town in the southern hemisphere',/[sS]/],['N','Name a city or town north of 60°N',/N/],['q','Name a city or town within 500 km of the equator',/Q/],['m','Name a city of over a million people, anywhere',/M/]])ask('cp-'+id,'city','city by place',text,TW.filter(p=>f.test(p.f)),40);
 // States, provinces and regions across whole continents
-const ADM=KIND.adm;for(const c in CONT)ask('ad-'+c,'region','states','Name a state, province or region in '+CONT[c],ADM.filter(p=>inC(p,c)),40);
+const ASIAN=/^(Sverdlovsk|Chelyabinsk|Krasnoyarsk Krai|Kemerovo|Irkutsk|Novosibirsk|Altai.*|Primorsky Krai|Khanty-Mansi.*|Omsk|Khabarovsk Krai|Tyumen|Tomsk|Yamalo-Nenets.*|Zabaykalsky Krai|Sakha.*|Buryatia|Amur|Kurgan|Kamchatka.*|Tuva.*|Magadan|Khakassia|Jewish.*|Chukotka.*)$/,FAR=/^(Martinique|Réunion|Guadeloupe|French Guiana|Mayotte|Bonaire|Sint Eustatius|Saba)$/;
+const inEurope=p=>p.iso==='RUS'?!ASIAN.test(p.raw):p.iso==='TUR'?/^(Istanbul|Tekirdağ|Edirne|Kırklareli|Çanakkale)$/.test(p.raw):!FAR.test(p.raw);
+const ADM=KIND.adm;for(const c in CONT)ask('ad-'+c,'region','states','Name a state, province or region in '+CONT[c],ADM.filter(p=>inC(p,c)&&(c!=='eu'||inEurope(p))),40);
 for(const r in REG)ask('ar-'+r,'region','states','Name a state, province or region in '+REG[r],ADM.filter(p=>has(p,r)),40);
 ask('ad-any','region','states','Name a state, province or region, anywhere in the world',ADM);
 
@@ -223,7 +231,12 @@ for(const q of PROMPTS)q.about=THEMES.filter(t=>t[1].test(q.text)).map(t=>t[0]);
 const SIZES={};for(const[l,k,d]of[['t-big t-eu10 w-af10 w-as10 pp-CAN pp-DEU pp-AUS pp-FRA pp-ITA pp-ESP pp-JPN','pop',1],['t-small pp-nyc','pop',-1],['ar-tx ab-EGY ab-ITA ab-DEU ab-MEX w-szukb w-szes sz-500','area',1],['ar-jp as-IRL as-PRT as-CUB as-DNK w-szuk w-szbe sz-eus t-micro','area',-1]])for(const id of l.split(' '))SIZES[id]=[k,d];
 const plainly=(q,p)=>{const z=SIZES[q.id];if(!z||!p[z[0]])return 0;if(!q.line)q.line=new Map(q.pool.slice().sort((a,b)=>(a[z[0]]-b[z[0]])*z[1]).map((x,i,a)=>[x,i/Math.max(1,a.length-1)]));const at=q.line.get(p);return at==null?0:10-20*at};
 const known=p=>p.kind==='town'&&p.f.includes('C')?p.o-12:p.o; // people know a country's capital before its other cities
-const rarity=(q,p)=>{const o=known(p)+plainly(q,p);if(!q.odd)return o;let v=0;if(p.iso)v=q.odd(p.iso);else if(p.in&&p.in.size)v=Math.min(...[...p.in].map(q.odd));return o+q.pull*v};
+// Where fame misleads: France has a slice of the Amazon, but nobody says it first. Higher means later to come to mind
+const NUDGE={};for(const[id,l]of[['p-amazon','FRA95'],['b-BRA','FRA40'],['b-FRA','BRA30'],['p-alps','CHE-25 AUT-20 MCO15'],['p-arctic','NOR-22 ISL-22 FIN-6 USA6'],['sea-adri','BIH35 ALB-8'],['r-naf','SDN25 DZA-6 TUN-9 MAR-14'],['sea-pgulf','IRQ10'],['l-port','AGO12'],['p-andes','PER-22 CHL-12']])NUDGE[id]=Object.fromEntries(l.split(' ').map(x=>[x.slice(0,3),+x.slice(3)]));
+// "Capital beginning with K" is about the capital: Kuwait City gives itself away
+const capital=p=>{const c=CAPS.filter(x=>x.iso===p.iso).sort((a,b)=>a.o-b.o)[0];return c?.5*(c.o-p.o)-(c.flat.startsWith(p.flat.slice(0,5))?16:0):0};
+const nudge=(q,p)=>(NUDGE[q.id]&&NUDGE[q.id][p.iso]||0)+(/^kc-/.test(q.id)?capital(p):0);
+const rarity=(q,p)=>{const o=known(p)+plainly(q,p)+nudge(q,p);if(!q.odd)return o;let v=0;if(p.iso)v=q.odd(p.iso);else if(p.in&&p.in.size)v=Math.min(...[...p.in].map(q.odd));return o+q.pull*v};
 const scores=q=>{if(q.sc)return q.sc;const of=new Map(q.pool.map(p=>[p,rarity(q,p)]));const m=q.sc=new Map(),seen=new Map(),a=q.pool.slice().sort((x,y)=>of.get(x)-of.get(y)||x.id-y.id),u=[];
  for(const p of a)if(!seen.has(p.raw)){seen.set(p.raw,0);u.push(p)}
  const n=u.length,n100=n<200?1:n<2000?2:3,far=Math.max(0,Math.min(1,Math.log(n/10)/Math.log(20))),part=(a,b)=>(a+(b-a)*far)*n; // shares for a list of ten, and of two hundred
@@ -234,7 +247,7 @@ const scores=q=>{if(q.sc)return q.sc;const of=new Map(q.pool.map(p=>[p,rarity(q,
   if(n>220){s=Math.max(o<=25?10:o<=42?30:o<=63?60:85,i<Math.min(.15*n,Math.max(45,n*.04))?10:i<Math.min(.4*n,Math.max(130,n*.1))?30:i<Math.min(.7*n,Math.max(290,n*.25))?60:85);
    if(p.o<=20)s=Math.min(s,30);else if(p.o<=27)s=Math.min(s,60);s=Math.min(s,i<(/^nc-/.test(q.id)?8:3)?10:i<12?30:i<24?60:85)} // the best known few are always the easy ones
   else{s=i<e10?10:i<e30?30:i<e60?60:85;
-   if(p.o<=16&&n>24)s=Math.min(s,30);else if(p.o<=20)s=Math.min(s,n>40?30:60);else if(p.o<=27&&n>12)s=Math.min(s,60); // Sweden is never an 85
+   if(nudge(q,p)>=25);else if(p.o<=16&&n>24)s=Math.min(s,30);else if(p.o<=20)s=Math.min(s,n>40?30:60);else if(p.o<=27&&n>12)s=Math.min(s,60); // Sweden is never an 85
    if(n>24){if(p.o>=88)s=Math.max(s,60);else if(p.o>=66)s=Math.max(s,30)}}
   // Named after a state, a country or a big city: an easy guess, like the Delaware or the Ohio
   if(s>30&&/^(river|lake|island|peak)$/.test(p.kind)){const f=famous(p.loose[0],p.kind);if(f&&f.o<=30&&/country|region|town|uscap/.test(f.kind))s=30}
@@ -253,6 +266,10 @@ let INDEX;const index=()=>{if(INDEX)return INDEX;INDEX=new Map();for(const p of 
 const FILES=[[/^(is|ism|isp|ise|isn|is-..|l-caribisle|z-island-.*|lw-island.)$/,'island','island'],[/^(ri|river-..|z-river-.*|lw-river.)$/,'river','river'],[/^(la|lake-..|z-lake-.*|lw-lake.)$/,'lake','lake'],[/^(pe|vo|peak-..|z-peak-.*|lw-peak.)$/,'peak','peak'],[/^(nc-..|nr-.*|ct-.*|cp-[ts]|lt-.)$/,'town','town'],
  [/^gu$/,'rest','bay'],[/^sr$/,'rest','strait'],[/^l-cape$/,'rest','cape'],[/^l-waterfall$/,'rest','waterfall'],[/^l-canyon$/,'rest','canyon'],[/^l-plateau$/,'rest','plateau'],[/^l-peninsula$/,'rest','peninsula'],[/^(ra|range-..|z-range-.*)$/,'rest','range']];
 byId['mr-eeur'].wide=true; // keeps its place in the daily deal now that the Siberian cities are gone
+{const cut=(ids,names)=>{for(const id of ids.split(' ')){const q=byId[id];if(q){q.pool=q.pool.filter(p=>!p.names.some(n=>names.includes(n)));q.cut=new Set([...q.cut||[],...names.map(strip)])}}},add=(id,from,names)=>{const q=byId[id];if(q)q.pool=q.pool.concat(from.filter(p=>names.includes(p.raw)&&!q.pool.includes(p)))};
+ cut('z-island-weur','Reunion|Réunion|Martinique|Guadeloupe|Mayotte'.split('|'));cut('z-river-weur',['Maroni','Litani']);cut('z-peak-weur','Benara|Montagne Pelée|Pelee|Mont Pelée|Piton de la Fournaise|Piton des Neiges|Mount Scenery|Bellevue de L\'Inini|Pic du Paradis|Soufrière|La Soufriere|La Grande Soufriere|La Grande Soufrière'.split('|'));
+ cut('river-as z-river-mideast',['Maritsa']);cut('isp',['Alcatraz']);cut('l-caribisle',['Bermuda']);
+ add('is-af',KIND.island,['Reunion','Mayotte']);add('peak-as',PEAKS,['Mount Sinai']);add('desert-as',KIND.desert,['Sinai']);add('nr-pacisl',TW.filter(p=>p.iso==='USA'&&p.st==='HI'),TW.filter(p=>p.iso==='USA'&&p.st==='HI').map(p=>p.raw))}
 {const r=byId['range-eu'],i=byId['is-eu'],n=byId['is-as'];if(r)r.pool=r.pool.filter(p=>p.name!=='Pontic Mountains');if(i&&n)i.pool=i.pool.concat(n.pool.filter(p=>p.name==='Novaya Zemlya'&&!i.pool.includes(p)))}
 for(const q of PROMPTS){const f=FILES.find(f=>f[0].test(q.id));q.more=f?f[1]:'';q.moreKind=f?f[2]:''}
 // Lands without their own entry stand with a neighbour, so an island in Puerto Rico counts as Caribbean
@@ -282,7 +299,7 @@ const seek=(text,q)=>{const src=q.more&&TEXT[q.more];if(!src)return null;const k
  let m,past=-1,best=null;const lands={};re.lastIndex=from;while((m=re.exec(t))&&m.index<to){if(m.index<past)continue;let a=m.index;while(a>0&&t[a-1]!=='|'&&t[a-1]!==':'&&t[a-1]!=='\n')a--;let b=m.index+m[0].length;while(b<t.length&&t[b]!=='|'&&t[b]!=='\n'&&t[b]!==':')b++;past=b;if(t[b]===':'||a===0)continue;
   const n=t.slice(a,b),nk=norm(n),full=nk===k;if(!full&&strip(n)!==l)continue;const h=head(a),[kind,iso,f,lv]=t.slice(h,t.indexOf(':',h)).split('.');if(kind!==q.moreKind||!fits(q,iso,f,n))continue;
   (lands[n]=lands[n]||new Set()).add(iso);const v=(full?10:0)+ +lv[0];if(!best||v>best.v)best={n,v,lv:+lv[0],full,sure:lv[1]==='k'}}
- if(!best)return null;
+ if(!best||q.cut&&q.cut.has(strip(best.n)))return null;
  // A name famous for something else needs its full name: "Alaska" is the state, "Alaska Island" is the island, and an easy guess
  const star=famous(l,q.moreKind);if(star&&!best.sure&&(!best.full||q.moreKind!=='town'&&k===l&&star.o<=25))return null;
  // Capri is in Italy. An Isle of Capri elsewhere needs its full name
