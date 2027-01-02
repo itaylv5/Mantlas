@@ -23,7 +23,7 @@ Rules
 
 Parts, with the date last read
 - Country facts (`^country t-`, `^country (n|f|m|l|r|p|h|g|sea)-`): 2027-01-02
-- Borders, coasts, sizes and populations (`^country (b|s|w|pp|ab|as|ar|sz|ll)-`): sizes not yet read
+- Borders, coasts, sizes and populations (`^country (b|s|w|pp|ab|as|ar|sz|ll)-`): 2027-01-02. Populations are the World Bank's for 2025, in `PEOPLE` in prompts.js; renew them once a year
 - Capitals and capital letters (`^city (k|lk)`, `^country (kc|cl|ce)-`): letters not yet read
 - Cities by continent and region (`^city (nc|nr|m|mr|ct|cp)-`): 2027-01-02, easy tiers only
 - Cities by letter (`^city lt-`): not yet read
