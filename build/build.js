@@ -47,6 +47,12 @@ const isCap={ZAF:['pretoria','cape town','bloemfontein'],MMR:['naypyidaw'],CIV:[
 const twin={queenstown:'NZL',cambridge:'GBR',perth:'AUS',halifax:'CAN',granada:'ESP',valencia:'ESP',cork:'IRL',medina:'SAU',hyderabad:'IND','san jose':'USA',oxford:'GBR',bristol:'GBR',alexandria:'EGY',santiago:'CHL',georgetown:'GUY',portland:'USA',darwin:'AUS',wellington:'NZL',birmingham:'GBR',manchester:'GBR',florence:'ITA',athens:'GRC',vienna:'AUT',naples:'ITA',nice:'FRA',galway:'IRL',verona:'ITA',lyon:'FRA',porto:'PRT',columbus:'USA',phoenix:'USA',rome:'ITA',paris:'FRA',london:'GBR',dublin:'IRL',berlin:'DEU',moscow:'RUS',lisbon:'PRT',milan:'ITA',madrid:'ESP',barcelona:'ESP',toronto:'CAN',vancouver:'CAN',sydney:'AUS',melbourne:'AUS',cairo:'EGY',lima:'PER',havana:'CUB',edinburgh:'GBR',venice:'ITA',odessa:'UKR',memphis:'USA',cleveland:'USA',leeds:'GBR',belfast:'GBR',glasgow:'GBR',cardiff:'GBR',geneva:'CHE',warsaw:'POL',adelaide:'AUS',hamburg:'DEU',dresden:'DEU',frankfurt:'DEU','san antonio':'USA'};
 const CA={'01':'AB','02':'BC','03':'MB','04':'NB','05':'NL','07':'NS','08':'ON','09':'PE','10':'QC','11':'SK','12':'YT','13':'NT','14':'NU'},AU={'01':'ACT','02':'NSW','03':'NT','04':'QLD','05':'SA','06':'TAS','07':'VIC','08':'WA'};
 const admOf=(iso,a)=>iso==='USA'?a:iso==='CAN'?CA[a]:iso==='AUS'?AU[a]:iso==='GBR'&&/^(ENG|SCT|WLS|NIR)$/.test(a)?a:'';
+// Russia and Turkey sit on two continents, so their towns carry a side: e for Europe, a for Asia, both on the line itself
+const along=(line,v)=>{for(let i=1;i<line.length;i++)if(v<=line[i][0]){const[a,b]=line[i-1],[c,d]=line[i];return b+(d-b)*Math.max(0,(v-a)/(c-a))}return line[line.length-1][1]};
+const STRAIT=[[25,40],[26.2,40.03],[26.39,40.17],[26.44,40.25],[26.62,40.36],[26.75,40.46],[27.4,40.6],[27.5,40.8],[28.9,40.95]],BOSPHORUS=[[40.9,28.985],[41,28.995],[41.03,29.01],[41.05,29.035],[41.08,29.057],[41.12,29.07],[41.17,29.07],[41.22,29.12]]; // longitude to latitude, then latitude to longitude
+const URALS=[[51.8,58.6],[53,58.9],[54,59],[55,59.5],[56,59.7],[57,60],[58,59.6],[60,59.3],[64,59.7],[66,62.5],[68,66],[69.5,65]];
+const sideOf=t=>{if(t.iso==='TUR')return norm(t.names[0])==='istanbul'?'ea':t.la>along(STRAIT,t.lo)&&t.lo<along(BOSPHORUS,t.la)?'e':'a';
+ if(t.iso!=='RUS')return'';if(t.la<51.9)return t.lo<53||t.lo<0&&t.lo>-30?'e':t.lo<60?'ea':'a';const d=t.lo<-100?99:t.lo-along(URALS,t.la);return d<-.4?'e':d<.25?'ea':'a'};
 const word={},towns=[],grid={},cell=(la,lo)=>Math.floor(la)+','+Math.floor(lo);
 const near=(iso,la,lo)=>{const o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of grid[iso+cell(la+a,lo+b)]||[])o.push(t);return o};
 const addTown=t=>{towns.push(t);const k=t.iso+cell(t.la,t.lo);(grid[k]=grid[k]||[]).push(t)};
@@ -70,7 +76,7 @@ for(const t of towns){const ks=t.names.map(norm),k=ks.find(x=>famous[x]&&!first[
  o=.4*o+.36*many+.24*(lead?byWord(t.names,(o+many)/2):Math.max(o,many));
  o=Math.max(o,t.cap?16:26);if(t.cap)o=.55*o+.45*co;if(k){first[k]=1;o=famous[k]===1?Math.min(o,12+Object.keys(first).length*.05):Math.min(o,.5*o+14)}
  if(ks.includes('bloemfontein'))o=74;t.o=clamp(o,10,97);
- t.f=(t.cap?'C':'')+(t.pop>=1e6?'M':'')+(t.la>60?'N':'')+(t.la<-34.65?'S':t.la<0?'s':'')+(Math.abs(t.la)<4.5?'Q':'')+(t.la>48.87?'n':'')+(Math.abs(t.la)<23.4?'t':'')}
+ t.f=(t.cap?'C':'')+(t.pop>=1e6?'M':'')+(t.la>60?'N':'')+(t.la<-34.65?'S':t.la<0?'s':'')+(Math.abs(t.la)<4.5?'Q':'')+(t.la>48.87?'n':'')+(Math.abs(t.la)<23.4?'t':'')+sideOf(t)}
 const by={};for(const t of towns)(by[t.iso]=by[t.iso]||[]).push([[...new Map(t.names.filter(Boolean).map(n=>[norm(n)||n,n])).values()].join('/'),t.o,t.f,t.adm].join('~').replace(/~+$/,''));
 const missing=countries.map(c=>c[2]).filter(c=>!towns.some(t=>t.cap&&t.iso===c));console.log('towns',towns.length,'merged',merged,'no capital',missing.join());
 const terr={HKG:'Hong Kong',PRI:'Puerto Rico',GRL:'Greenland'};

@@ -36,7 +36,7 @@ const CNAME={...A.other},CONTS={},THE=/^(United|Netherlands|Philippines|Bahamas|
 const the=n=>THE.test(n)?'the '+n:n;
 /* Corrections, from reading every list. The rule: what an ordinary atlas or quiz would say. A country sits on one
    continent, except Russia, Turkey and Cyprus, which people put on either */
-const OFF={eu10:'KAZ AZE',eu:'KAZ AZE GEO ARM',noneu:'KAZ AZE GEO ARM',as:'EGY',mideast:'CYP',eaf:'ZMB ZWE',pacific:'FRA',atlantic:'CHL',indian:'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP',capbig:'ISR',orth:'BIH',exiber:'BLZ',flagcross:'AND PRT',small:'DJI',
+const OFF={balkans:'TUR',eu10:'KAZ AZE',eu:'KAZ AZE GEO ARM',noneu:'KAZ AZE GEO ARM',as:'EGY',mideast:'CYP',eaf:'ZMB ZWE',pacific:'FRA',atlantic:'CHL',indian:'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP',capbig:'ISR',orth:'BIH',exiber:'BLZ',flagcross:'AND PRT',small:'DJI',
  eeur:'ALB AUT BIH HRV DEU EST XKX LVA LTU MNE MKD SRB SVN'},
  ON={redwhite:'LVA','lang-en':'BDI',nolanguage:'BDI',onestar:'CPV IND ARG DJI GRD DMA LCA WSM YEM KEN AUS',capbig:'FSM',muslim:'CIV GNB',exiber:'MAR LKA','cur-dollar':'FSM ZWE',flagcross:'MDA',sasia:'AFG BGD BTN IND MDV NPL PAK LKA'};
 const FIXTAGS={};for(const t in OFF)for(const c of OFF[t].split(' '))(FIXTAGS[c]=FIXTAGS[c]||[]).push([t,0]);for(const t in ON)for(const c of ON[t].split(' '))(FIXTAGS[c]=FIXTAGS[c]||[]).push([t,1]);
@@ -139,7 +139,7 @@ for(const[iso,w]of[['EGY','Egypt'],['ITA','Italy'],['DEU','Germany'],['MEX','Mex
 /* Answers people could fairly argue for. They count, for 30, but are never listed as a clever find */
 const ALSO_OK={'c-eu':'GEO ARM','t-noneu':'GEO ARM','ll-eu':'ARM','s-eu-coast':'GEO','c-as':'EGY','s-as-coast':'EGY','s-as-muslim':'EGY','w-as10':'EGY TJK ISR','t-mideast':'CYP','t-eaf':'ZMB ZWE SDN','t-saf':'TZA COD','t-pacific':'FRA GBR','t-atlantic':'CHL SWE',
  't-indian':'BHR EGY ERI IRQ ISR JOR KWT QAT SAU SDN SGP FRA GBR','t-capbig':'ISR SWZ NLD','t-small':'DJI CYP','t-exiber':'BLZ NLD BEL LUX PRT ITA IND OMN BHR HTI','t-flagcross':'AND PRT HRV VAT','cl-c':'COG COD CIV','cl-i':'CIV','n-five':'COG COD','t-person':'GEO CHN','t-exbrit':'AFG OMN NPL NAM TGO LBY','t-muslim':'ERI ETH TZA',
- 't-orth':'KAZ EST','t-sahara':'SEN BFA ERI','csouth':'GAB COG NRU KEN','t-island':'AUS','t-caribc':'BHS','t-carib':'BLZ GUY SUR','t-eeur':'ALB BIH HRV EST XKX LVA LTU MNE MKD SRB SVN GEO','t-weur':'ISL MLT SMR VAT DNK','t-balkans':'HUN MDA','t-waf':'CMR TCD','t-pacisl':'PHL IDN TLS','c-oc':'IDN TLS','f-star':'IRQ NPL','f-sun':'ECU MNG','f-rwb':'KOR NPL HTI MYS ISR','f-bars':'CAN AFG','r-naf':'MRT','r-midam':'MEX','r-arabpen':'IRQ JOR','l-german':'ITA','sz-500':'UKR SOM CAF MDG BWA KEN SSD','p-andes':'PAN','p-rhine':'BEL LUX ITA','t-left':'','t-sahel':'','g-brics':'SAU','l-sasia':'IRN MMR'};
+ 't-orth':'KAZ EST','t-sahara':'SEN BFA ERI','csouth':'GAB COG NRU KEN','t-island':'AUS','t-caribc':'BHS','t-carib':'BLZ GUY SUR','t-eeur':'ALB BIH HRV EST XKX LVA LTU MNE MKD SRB SVN GEO','t-weur':'ISL MLT SMR VAT DNK','t-balkans':'TUR HUN MDA','t-waf':'CMR TCD','t-pacisl':'PHL IDN TLS','c-oc':'IDN TLS','f-star':'IRQ NPL','f-sun':'ECU MNG','f-rwb':'KOR NPL HTI MYS ISR','f-bars':'CAN AFG','r-naf':'MRT','r-midam':'MEX','r-arabpen':'IRQ JOR','l-german':'ITA','sz-500':'UKR SOM CAF MDG BWA KEN SSD','p-andes':'PAN','p-rhine':'BEL LUX ITA','t-left':'','t-sahel':'','g-brics':'SAU','l-sasia':'IRN MMR'};
 const closeTo=(id,key,v,c)=>{const q=byId[id];if(q){q.also=q.also||new Set();const have=new Set(q.pool.map(p=>p.iso));for(const p of C)if(!have.has(p.iso)&&Math.abs(Math.log(p[key]/v))<.08&&(!c||p.tags.has(c)))q.also.add(p.iso)}};
 const argue=()=>{for(const id in ALSO_OK)if(byId[id]&&ALSO_OK[id])byId[id].also=new Set(ALSO_OK[id].split(' '));
  for(const[id,k,v,c]of[['t-giants','area',1e6],['sz-af','area',1e6,'af'],['sz-eus','area',41285,'eu'],['w-szuk','area',242500],['w-szukb','area',242500],['w-szbe','area',30528],['w-szes','area',506000],['ar-tx','area',695660],['ar-jp','area',377970],['t-big','pop',1e8],['w-af10','pop',1e7,'af'],['w-as10','pop',1e7,'as'],['pp-nyc','pop',83e5]])closeTo(id,k,v,c);
@@ -147,12 +147,15 @@ const argue=()=>{for(const id in ALSO_OK)if(byId[id]&&ALSO_OK[id])byId[id].also=
 {const cap={};for(const p of CAPS)(cap[p.iso]=cap[p.iso]||new Set()).add(p.first);for(const l of'abcdklmnprst')country('kc-'+l,'capital fact',`Name a country whose capital begins with ${l.toUpperCase()}`,p=>!!cap[p.iso]&&cap[p.iso].has(l),8)}
 country('cland','word','Name a country ending in “land”',p=>/land$/.test(p.flat));
 
+// Russia and Turkey are on two continents, so their cities go by where they stand: Istanbul is in the Balkans, Ankara and most of Turkey are not
+const SPLIT=/^(RUS|TUR)$/,side=(p,e)=>!SPLIT.test(p.iso)||p.f.includes(e);
+const cityOn=(p,c)=>inC(p,c)&&side(p,c==='eu'?'e':'a'),cityIn=(p,r)=>(has(p,r)||r==='balkans'&&p.iso==='TUR')&&(!/eur|nordic|balkans/.test(r)||side(p,'e'));
 // Capitals and cities, by continent and region
 const REG={waf:'West Africa',eaf:'East Africa',caf:'Central Africa',naf:'North Africa',saf:'Southern Africa',mideast:'the Middle East',seasia:'Southeast Asia',casia:'Central or South Asia',sasia:'South Asia',balkans:'the Balkans',carib:'the Caribbean',midam:'Central America',nordic:'the Nordic or Baltic countries',pacisl:'the Pacific islands',weur:'Western Europe',eeur:'Eastern Europe'};
-for(const c in CONT){ask('k-'+c,'city','capital','Name a capital city in '+CONT[c],CAPS.filter(p=>inC(p,c)));
- ask('nc-'+c,'city','city','Name a city or town in '+CONT[c],TW.filter(p=>inC(p,c)));
- ask('m-'+c,'city','big city','Name a city of over a million people in '+CONT[c],TW.filter(p=>inC(p,c)&&p.f.includes('M')))}
-for(const r in REG){ask('kr-'+r,'city','regional capital','Name a capital city in '+REG[r],CAPS.filter(p=>has(p,r)),6,oddOf(r),24);ask('nr-'+r,'city','city','Name a city or town in '+REG[r],TW.filter(p=>has(p,r)),30);if(/^(mideast|seasia|sasia|weur|eeur|waf)$/.test(r))ask('mr-'+r,'city','big city','Name a city of over a million people in '+REG[r],TW.filter(p=>has(p,r)&&p.f.includes('M')),8)}
+for(const c in CONT){ask('k-'+c,'city','capital','Name a capital city in '+CONT[c],CAPS.filter(p=>cityOn(p,c)));
+ ask('nc-'+c,'city','city','Name a city or town in '+CONT[c],TW.filter(p=>cityOn(p,c)));
+ ask('m-'+c,'city','big city','Name a city of over a million people in '+CONT[c],TW.filter(p=>cityOn(p,c)&&p.f.includes('M')))}
+for(const r in REG){ask('kr-'+r,'city','regional capital','Name a capital city in '+REG[r],CAPS.filter(p=>cityIn(p,r)),6,oddOf(r),24);ask('nr-'+r,'city','city','Name a city or town in '+REG[r],TW.filter(p=>cityIn(p,r)),30);if(/^(mideast|seasia|sasia|weur|eeur|waf)$/.test(r))ask('mr-'+r,'city','big city','Name a city of over a million people in '+REG[r],TW.filter(p=>cityIn(p,r)&&p.f.includes('M')),8)}
 for(const[id,text,f]of[['ka','Name a capital city, anywhere',()=>1],['ks','Name a capital city in the southern hemisphere',p=>/[sS]/.test(p.f)],['kh','Name a capital city further north than Paris',p=>p.f.includes('n')],['kt','Name a capital city between the tropics',p=>p.f.includes('t')],['km','Name a capital city with over a million people',p=>p.f.includes('M')],['kll','Name the capital of a country with no coastline',p=>has(p,'landlocked')],['kis','Name the capital of an island country',p=>has(p,'island')],['keu','Name the capital of a country in the European Union',p=>has(p,'eumem')],['kar','Name the capital of a country in the Arab League',p=>has(p,'arab')],['kmed','Name the capital of a country with a Mediterranean coast',p=>has(p,'med')]])ask(id,'city','capital',text,CAPS.filter(f),8,oddOf({kll:'landlocked',kis:'island',keu:'eumem',kar:'arab',kmed:'med',kt:'tropics',ks:'south'}[id]||'none'),24);
 
 // Towns grouped by what their country has in common
@@ -249,16 +252,21 @@ let INDEX;const index=()=>{if(INDEX)return INDEX;INDEX=new Map();for(const p of 
    it, kept as plain text, and searched only when an answer isn't in the main list */
 const FILES=[[/^(is|ism|isp|ise|isn|is-..|l-caribisle|z-island-.*|lw-island.)$/,'island','island'],[/^(ri|river-..|z-river-.*|lw-river.)$/,'river','river'],[/^(la|lake-..|z-lake-.*|lw-lake.)$/,'lake','lake'],[/^(pe|vo|peak-..|z-peak-.*|lw-peak.)$/,'peak','peak'],[/^(nc-..|nr-.*|ct-.*|cp-[ts]|lt-.)$/,'town','town'],
  [/^gu$/,'rest','bay'],[/^sr$/,'rest','strait'],[/^l-cape$/,'rest','cape'],[/^l-waterfall$/,'rest','waterfall'],[/^l-canyon$/,'rest','canyon'],[/^l-plateau$/,'rest','plateau'],[/^l-peninsula$/,'rest','peninsula'],[/^(ra|range-..|z-range-.*)$/,'rest','range']];
+byId['mr-eeur'].wide=true; // keeps its place in the daily deal now that the Siberian cities are gone
+{const r=byId['range-eu'],i=byId['is-eu'],n=byId['is-as'];if(r)r.pool=r.pool.filter(p=>p.name!=='Pontic Mountains');if(i&&n)i.pool=i.pool.concat(n.pool.filter(p=>p.name==='Novaya Zemlya'&&!i.pool.includes(p)))}
 for(const q of PROMPTS){const f=FILES.find(f=>f[0].test(q.id));q.more=f?f[1]:'';q.moreKind=f?f[2]:''}
 // Lands without their own entry stand with a neighbour, so an island in Puerto Rico counts as Caribbean
 const NEXT={ALA:'FIN',FRO:'DNK',IMN:'GBR',JEY:'GBR',GGY:'GBR',GIB:'ESP',PRI:'DOM',VIR:'ATG',VGB:'ATG',AIA:'ATG',MSR:'ATG',GLP:'ATG',MTQ:'ATG',BLM:'ATG',MAF:'ATG',SXM:'ATG',CYM:'JAM',TCA:'BHS',CUW:'TTO',ABW:'TTO',BES:'TTO',BMU:'BHS',GRL:'CAN',SPM:'CAN',GUF:'SUR',FLK:'ARG',NCL:'VUT',PYF:'TON',WLF:'TON',ASM:'WSM',COK:'WSM',NIU:'TON',TKL:'WSM',GUM:'FSM',MNP:'FSM',NFK:'AUS',PCN:'TON',MYT:'COM',REU:'MUS',SHN:'STP',ESH:'MAR',HKG:'CHN',MAC:'CHN',SOL:'SOM'};
+// A Russian or Turkish town already in the main list keeps the side it has there
+let SIDES;const wrongSide=(iso,n,e)=>{if(!SPLIT.test(iso))return false;if(!SIDES){SIDES=new Map();for(const p of TW)if(SPLIT.test(p.iso))for(const k of p.keys)SIDES.set(p.iso+k,(SIDES.get(p.iso+k)||'')+p.f)}const f=SIDES.get(iso+norm(n));return f!=null&&!f.includes(e)};
 const fits=(q,iso,f,n)=>{const id=q.id,c=NEXT[iso]||iso,on=t=>(CONTS[c]||[]).includes(t),tag=t=>!!TAGS[c]&&TAGS[c].has(t),far=f.includes('f');
  const land=t=>t==='eu'?on('eu')&&!far&&(!/^(RUS|TUR|KAZ|ESP|PRT|DNK|GBR|GEO|AZE|GRC|CYP|FRA|NLD|NOR)$/.test(c)||f.includes('e')||NEXT[iso]!=null):t==='as'?on('as')&&(!/^(RUS|TUR|EGY|IDN|YEM)$/.test(c)||f.includes('a')||c==='IDN'||c==='YEM'):on(t);
+ if(id==='nr-balkans'&&c==='TUR')return f.includes('e')&&!wrongSide(c,n,'e');
  let m;if(/^(is|ri|la|pe|gu|sr|ra|l-(cape|waterfall|canyon|plateau|peninsula))$/.test(id))return true;if(id==='vo')return f.includes('v');
  if(m=/^(?:lw-[a-z]+|lt-)([a-z])$/.exec(id))return norm(n)[0]===m[1]||strip(n)[0]===m[1];
  if(m={ism:'m',isp:'p',ise:'i',isn:'n','l-caribisle':'c','cp-t':'t','cp-s':'s'}[id])return f.includes(m);
- if(m=/^(?:is|river|lake|peak|range|nc)-(..)$/.exec(id))return land(m[1]);
- if(m=/^(?:z-[a-z]+|nr|ct)-(.+)$/.exec(id))return tag(m[1])&&!far&&(c!=='RUS'||f.includes('e')||!/eur|nordic|balkans/.test(m[1]));return false};
+ if(m=/^(?:is|river|lake|peak|range|nc)-(..)$/.exec(id))return land(m[1])&&!(id[0]==='n'&&/eu|as/.test(m[1])&&wrongSide(c,n,m[1]==='eu'?'e':'a'));
+ if(m=/^(?:z-[a-z]+|nr|ct)-(.+)$/.exec(id))return tag(m[1])&&!far&&!(/^nr-.*(eur|nordic)/.test(id)&&wrongSide(c,n,'e'))&&(!/^(RUS|TUR)$/.test(c)||f.includes('e')||!/eur|nordic|balkans/.test(m[1]));return false};
 const TEXT={},JOBS={};
 const gotMore=(file,t)=>{const at=[];let i=t.indexOf('\n');let a='';const part={};while(i>=0&&i+1<t.length){if(t[i+1]==='#'){if(a)part[a][1]=i;a=t[i+2];part[a]=[i+3,t.length]}else at.push(i+1);i=t.indexOf('\n',i+1)}TEXT[file]={t,at,part}};
 const moreIn=q=>!q.more||!!TEXT[q.more],loadMore=q=>!q.more||TEXT[q.more]?Promise.resolve(true):JOBS[q.more]??=new Promise(done=>{const e=document.createElement('script');e.src='more-'+q.more+'.js?2';e.onload=()=>done(true);e.onerror=()=>{JOBS[q.more]=null;e.remove();done(false)};document.head.append(e)});
