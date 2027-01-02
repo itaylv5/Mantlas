@@ -4,6 +4,16 @@ Each check takes the next part of the list, oldest first, reads it with `node bu
 Look for: wrong place or wrong country, a fact that is out of date, an obvious answer that is refused, two entries for one place,
 broken spelling, and points that make no sense for that question.
 
+What the owner has asked for, to check every time
+- Points fit the question: the same country can be easy in one and a find in another. Every question with five answers or more uses 10, 30, 60, 85 and 100, with few 100s and not mostly 10s and 30s.
+- A household name is never a rare find (Sweden is not an 85), and a surprising fact is worth more (Iraq has a coast).
+- Places go by where they really are (Kazakhstan is not in Europe, Ankara is not in the Balkans).
+- Real, legally named places count, small islands included (South Padre Island, Hans Lollik), with the short names people use (Antigua for Antigua Guatemala).
+- Nothing that sounds made up or borrows a famous name (Alaska Island).
+- Questions are simple, natural and not too niche: one idea each, no castles or landmarks, nothing inside one country for now.
+- No two questions on the same theme in one trail.
+- A question that breaks these is not removed in a check, since that would change the daily trails. Put it under "To ask the owner".
+
 Rules
 - Clear factual mistakes: fix them, add the example to `build/answers_test.js`, run every test in CLAUDE.md, push only if all pass.
 - Debatable: change nothing. Write it under "To ask the owner" and ask in chat.
