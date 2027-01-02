@@ -43,6 +43,7 @@ Decided by the owner
 - Bermuda is not a Caribbean island (2 January 2027)
 - New Zealand counts as a Pacific island country, and its cities as Pacific island cities (2 January 2027)
 - "Gulf of America" counts as the Gulf of Mexico and "West Philippine Sea" as the South China Sea. The lists keep the usual names (2 January 2027)
+- Flag questions mean the national flag. A version only the government flies does not count, so Peru, Venezuela and Bolivia have no animal (2 January 2027)
 
 To ask the owner
 - Nothing waiting
