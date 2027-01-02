@@ -25,14 +25,14 @@ Rules
 - No new features, looks or wording in these checks. Never touch players' records or the live score table.
 - Nothing wrong found is a fine result. Do not make changes just to have some.
 
-Daily trails checked up to and including: 2027-01-06
+Daily trails checked up to and including: 2027-01-09
 
 Parts, with the date last read
 - Country facts (`^country t-`, `^country (n|f|m|l|r|p|h|g|sea)-`): 2027-01-02
 - Borders, coasts, sizes and populations (`^country (b|s|w|pp|ab|as|ar|sz|ll)-`): 2027-01-02. Populations are the World Bank's for 2025, in `PEOPLE` in prompts.js; renew them once a year
-- Capitals and capital letters (`^city (k|lk)`, `^country (kc|cl|ce)-`): letters not yet read
+- Capitals and capital letters (`^city (k|lk)`, `^country (kc|cl|ce)-`): 2027-01-02, letters included
 - Cities by continent and region (`^city (nc|nr|m|mr|ct|cp)-`): 2027-01-02, easy tiers only
-- Cities by letter (`^city lt-`): not yet read
+- Cities by letter (`^city lt-`): 2027-01-02, easy tiers only
 - Rivers and lakes (`^wild (ri|river|la|lake|lw-river|lw-lake|z-river|z-lake)`): 2027-01-02
 - Mountains, volcanoes, ranges, deserts (`^wild (pe|vo|ra|de|peak|range|desert|lw-peak|z-peak)`): 2027-01-02, easy tiers only
 - Islands, seas, straits, bays (`^wild (is|se|sr|gu|lw-island|z-island)`): 2027-01-02, easy tiers only
@@ -46,4 +46,5 @@ Decided by the owner
 - Flag questions mean the national flag. A version only the government flies does not count, so Peru, Venezuela and Bolivia have no animal (2 January 2027)
 
 To ask the owner
-- Nothing waiting
+- Honolulu for "a city or town in Oceania": refused now. Hawaii is in Oceania on the map but belongs to the United States
+- "A country with an active volcano" (daily trail of 8 January): China, Canada, Turkey, Uganda and Myanmar are refused now. Scientists count volcanoes there as active, but they have not erupted in living memory or hardly at all
